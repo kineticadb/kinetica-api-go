@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Revoke a system-level permission from a user or role",
-    "doc": "Revokes a system-level permission from a user or role.",
+    "doc": "[DEPRECATED--please use @{endpoint /revoke/permission} instead]  Revokes a system-level permission from a user or role.",
     "fields": [
         {
             "name": "name",
@@ -41,6 +41,11 @@
                     "system_read" :
                     {
                         "doc" : "Read-only access to all tables.",
+                        "value" : {}
+                    },
+                    "system_send_alert" :
+                    {
+                        "doc" : "Send system alerts.",
                         "value" : {}
                     }
                 }

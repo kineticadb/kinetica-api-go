@@ -12,7 +12,9 @@
         {
             "name": "table_name",
             "type": "string",
-            "doc": "Name of a table, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}. Must be an existing table.",
+            "doc": "Name of a table, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.
+Must be an existing table.  A value of '*' clears statistics on every user table the caller may read (excluding system schemas, views, and temporary tables);
+when used, @{input column_name} must be empty.",
             "value":
             {
                 "is_input_table_name": true,
@@ -22,7 +24,8 @@
         {
             "name": "column_name",
             "type": "string",
-            "doc": "Name of the column in @{input table_name} for which to clear statistics. The column must be from an existing table. An empty string clears statistics for all columns in the table.",
+            "doc": "Name of the column in @{input table_name} for which to clear statistics. The column must be from an existing table.
+An empty string clears statistics for all columns in the table.  Must be empty when @{input table_name} is '*'.",
             "value":
             {
                 "default": ""

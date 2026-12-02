@@ -25,7 +25,24 @@
             "doc": "Optional parameters.",
             "value":
             {
-                "default": {}
+                "default": {},
+                "valid_keys" :
+                {
+                    "cascade_delete" :
+                    {
+                        "type" : "boolean",
+                        "doc" : "If {true}@{choice of input.key options.cascade_delete}, delete any existing entities owned by this group. Otherwise this request will return an error of any such entities exist.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true" : { "doc" : "", "value" : {} },
+                                "false" : { "doc" : "", "value" : {} }
+                            }
+                        }
+                    }
+                }
             }
         }
     ]

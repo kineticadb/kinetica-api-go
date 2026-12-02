@@ -1,0 +1,38 @@
+{
+    "endpoint": "/admin/ha/offline",
+    "type": "record", 
+    "name": "admin_ha_offline_request",
+    "desc_name": "Administration: HA Offline",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Pauses consumption of messages from other HA clusters",
+    "doc": "Pauses consumption of messages from other HA clusters to support
+data repair/recovery scenarios. In-flight queries may fail to replicate to
+other clusters in the ring when going offline.",
+    "fields": [
+        {
+            "name": "offline",
+            "type": "boolean",
+            "doc": "Set to true if desired state is offline.",
+            "value":
+            {
+                "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} }
+                }
+            }
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type":   "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {}
+            }
+        }
+    ]
+}

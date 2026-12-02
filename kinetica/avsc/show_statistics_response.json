@@ -25,7 +25,7 @@
                     }
                 }
             }, 
-            "doc": "A list of maps which contain the column statistics of the table @{input table_names}. ", 
+            "doc": "A list of maps which contain the column statistics of the table @{input table_names}.", 
             "value": {}
         },
         {

@@ -1,0 +1,28 @@
+{
+    "endpoint": "/show/resource/objects",
+    "type": "record",
+    "name": "show_resource_objects_response",
+    "doc": "Returns detailed information about the requested resource objects.",
+    "fields": [
+        {
+            "name": "rank_objects",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Tier usage across ranks. Layout is: response.rank_usage[rank_number][resource_group_name] = group_usage (as stringified JSON).",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

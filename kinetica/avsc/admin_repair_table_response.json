@@ -14,14 +14,34 @@
             "value": {}
         },
         {
+            "name": "repair_status",
+            "type": {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of repair status by table.",
+            "value": {}
+        },
+        {
             "name": "info",
             "type":
             {
                 "type" : "map",
                 "values" : "string"
             }, 
-            "doc": "Additional information.", 
-            "value": {}
+            "doc": "Additional information.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "repaired_replicated_tables":
+                    {
+                        "doc" : "If {repair_policy}@{key of input options} is {resync_replicas}@{choice of input.key options.repair_policy}, comma-separated list of the replicated tables that were repaired.",
+                        "value" : {}
+                    }
+                }
+            }
         }
     ]
 }

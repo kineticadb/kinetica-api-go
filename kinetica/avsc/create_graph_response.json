@@ -30,7 +30,7 @@
                 "type": "array",
                 "items": "long"
             },
-          "doc": "Edges given as pairs of node indices. Only populated if {export_create_results}@{key of input options} is set to {true}@{choice of input.key options.export_create_results}.",
+          "doc": "[Deprecated] Edges given as pairs of node indices. Only populated if export_create_results internal option is set to true.",
             "value": {}
         },
         {

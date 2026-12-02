@@ -1,18 +1,21 @@
 package kinetica
 
+// Hand-written helpers for /show/table, built on the generated ShowTable.
+
 import (
 	"context"
 	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
-	"sync"
 
 	"go.opentelemetry.io/otel/trace"
 )
 
+// ShowTableDistributionType is how a table's records are distributed.
 type ShowTableDistributionType string
 
+// The distribution types.
 const (
 	Replicated       ShowTableDistributionType = "Replicated"
 	Sharded                                    = "Sharded"
@@ -21,11 +24,13 @@ const (
 	LogicalView                                = "Logical View"
 )
 
+// ShowTableChar is a charN column type and its length.
 type ShowTableChar struct {
 	TypeName string
 	Length   int
 }
 
+// CharTypes are the charN column types.
 var CharTypes = []ShowTableChar{
 	{"char1", 1},
 	{"char2", 2},
@@ -38,6 +43,7 @@ var CharTypes = []ShowTableChar{
 	{"char256", 256},
 }
 
+// ShowTableColumn describes a column of a table.
 type ShowTableColumn struct {
 	ColumnName     string
 	IsChar         bool
@@ -52,6 +58,7 @@ type ShowTableColumn struct {
 	StoreOnlyFlag  bool
 }
 
+// ShowTableResource describes a table, view or external table.
 type ShowTableResource struct {
 	Name                    string
 	TableType               ShowTableDistributionType
@@ -65,6 +72,7 @@ type ShowTableResource struct {
 	ShowTableAdditionalInfo *ShowTableAdditionalInfo
 }
 
+// ShowTableResourcesBySchema holds the resources of a schema, by kind.
 type ShowTableResourcesBySchema struct {
 	Tables                     []ShowTableResource
 	MaterializedViews          []ShowTableResource
@@ -73,6 +81,8 @@ type ShowTableResourcesBySchema struct {
 	LogicalViews               []ShowTableResource
 }
 
+// ShowTableAdditionalInfo is the additional information /show/table gives
+// about a table.
 type ShowTableAdditionalInfo struct {
 	AttributeIndexes         []string // sep by ;
 	CollectionNames          string
@@ -105,34 +115,9 @@ type ShowTableAdditionalInfo struct {
 	IndexMemoryUsage         map[string]int64
 }
 
-func NewDefaultShowTableOptions() *ShowTableOptions {
-	return &ShowTableOptions{
-		ForceSynchronous:   true,
-		GetSizes:           true,
-		ShowChildren:       true,
-		NoErrorIfNotExists: false,
-		GetColumnInfo:      true,
-	}
-}
-
-func (gpudb *Kinetica) buildShowTableOptionsMap(ctx context.Context, options *ShowTableOptions) map[string]string {
-	var (
-		childSpan trace.Span
-	)
-
-	_, childSpan = gpudb.tracer.Start(ctx, "gpudb.buildShowTableOptionsMap()")
-	defer childSpan.End()
-
-	mapOptions := make(map[string]string)
-	mapOptions["force_synchronous"] = strconv.FormatBool(options.ForceSynchronous)
-	mapOptions["get_sizes"] = strconv.FormatBool(options.GetSizes)
-	mapOptions["show_children"] = strconv.FormatBool(options.ShowChildren)
-	mapOptions["no_error_if_not_exists"] = strconv.FormatBool(options.NoErrorIfNotExists)
-	mapOptions["get_column_info"] = strconv.FormatBool(options.GetColumnInfo)
-
-	return mapOptions
-}
-
+// ShowTableRaw returns the /show/table information of table, with the
+// options ShowTableRaw has always sent: synchronous sizes, children and
+// column information.
 func (gpudb *Kinetica) ShowTableRaw(ctx context.Context, table string) (*ShowTableResponse, error) {
 	var (
 		childCtx  context.Context
@@ -142,34 +127,26 @@ func (gpudb *Kinetica) ShowTableRaw(ctx context.Context, table string) (*ShowTab
 	childCtx, childSpan = gpudb.tracer.Start(ctx, "gpudb.ShowTableRaw()")
 	defer childSpan.End()
 
-	return gpudb.ShowTableRawWithOpts(childCtx, table, NewDefaultShowTableOptions())
+	return gpudb.ShowTableRawWithOpts(childCtx, table, &ShowTableOptions{
+		ForceSynchronous:   true,
+		GetSizes:           true,
+		ShowChildren:       true,
+		NoErrorIfNotExists: false,
+		GetColumnInfo:      true,
+	})
 }
 
-func (gpudb *Kinetica) ShowTableRawWithOpts(
-	ctx context.Context, table string, options *ShowTableOptions) (*ShowTableResponse, error) {
-	var (
-		childCtx       context.Context
-		childSpan      trace.Span
-		showTableMutex *sync.Mutex
-	)
-
-	childCtx, childSpan = gpudb.tracer.Start(ctx, "gpudb.ShowTableRawWithOpts()")
-	defer childSpan.End()
-	showTableMutex = &sync.Mutex{}
-
-	showTableMutex.Lock()
-	mapOptions := gpudb.buildShowTableOptionsMap(childCtx, options)
-	showTableMutex.Unlock()
-
-	response := ShowTableResponse{}
-	request := ShowTableRequest{TableName: table, Options: mapOptions}
-	err := gpudb.submitRawRequest(
-		childCtx, "/show/table", &Schemas.showTableRequest, &Schemas.showTableResponse, &request, &response)
-
-	return &response, err
+// ShowTableRawWithOpts returns the /show/table information of table, with
+// options (the default options when nil).
+func (kinetica *Kinetica) ShowTableRawWithOpts(ctx context.Context, table string, options *ShowTableOptions) (*ShowTableResponse, error) {
+	if options == nil {
+		options = NewDefaultShowTableOptions()
+	}
+	return kinetica.ShowTable(ctx, &ShowTableRequest{TableName: table, Options: options.ToMap()})
 }
 
-// Might be required for 7.0 which does not support /show/schemas
+// ShowTableSchemas returns the names of the schemas (collections), from
+// /show/table. Might be required for 7.0 which does not support /show/schemas.
 func (gpudb *Kinetica) ShowTableSchemas(ctx context.Context) (*[]string, error) {
 	var (
 		childCtx  context.Context
@@ -199,6 +176,8 @@ func (gpudb *Kinetica) ShowTableSchemas(ctx context.Context) (*[]string, error) 
 	return &schemas, nil
 }
 
+// ShowTableSchemasCleaned returns the names of the schemas, less the system
+// schemas.
 func (gpudb *Kinetica) ShowTableSchemasCleaned(ctx context.Context) (*[]string, error) {
 	var (
 		childCtx  context.Context
@@ -222,6 +201,8 @@ func (gpudb *Kinetica) ShowTableSchemasCleaned(ctx context.Context) (*[]string, 
 	return &schemas, err
 }
 
+// ShowTableResourcesBySchema returns the tables, views and external tables
+// of schema, by kind, optionally without the temporary tables.
 func (gpudb *Kinetica) ShowTableResourcesBySchema(
 	ctx context.Context, schema string, hideTempTables bool) (*ShowTableResourcesBySchema, error) {
 	var (
@@ -469,6 +450,7 @@ func resolveTableType(properties *map[string][]string, replicated bool) ShowTabl
 	return ShardedRandomly
 }
 
+// ContainsAnyCharType reports whether s holds a charN type, and its length.
 func ContainsAnyCharType(s *[]string) (bool, int) {
 	if s == nil {
 		return false, -1
@@ -483,6 +465,7 @@ func ContainsAnyCharType(s *[]string) (bool, int) {
 	return false, -1
 }
 
+// ContainsAnyStr reports whether s holds any of e.
 func ContainsAnyStr(s *[]string, e *[]string) bool {
 	if s == nil {
 		return false
@@ -497,6 +480,7 @@ func ContainsAnyStr(s *[]string, e *[]string) bool {
 	return false
 }
 
+// ContainsStr reports whether s holds e.
 func ContainsStr(s *[]string, e string) bool {
 	return ContainsAnyStr(s, &[]string{e})
 }

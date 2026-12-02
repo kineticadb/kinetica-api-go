@@ -13,13 +13,13 @@
         {
             "name": "type_id", 
             "type": "string", 
-            "doc": "ID of the currently registered table structure {type}@{link /concepts/types/} for the target table",
+            "doc": "ID of the currently registered table structure {type}@{link /concepts/types/} for the target table.",
             "value": {}
         },
         {
             "name": "type_definition",
             "type": "string",
-            "doc": "A JSON string describing the columns of the target table",
+            "doc": "A JSON string describing the columns of the target table.",
             "value":
             {
                 "semantics" :
@@ -32,7 +32,7 @@
         {
             "name": "type_label",
             "type": "string",
-            "doc": "The user-defined description associated with the target table's structure",
+            "doc": "The user-defined description associated with the target table's structure.",
             "value":
             {
                 "semantics" :
@@ -51,7 +51,7 @@
                     "items": "string"
                 }
             },
-            "doc": "A mapping of each target table column name to an array of column properties associated with that column",
+            "doc": "A mapping of each target table column name to an array of column properties associated with that column.",
             "value":
             {
                 "semantics" :

@@ -72,6 +72,21 @@ build to service a request that specifies a {value_column}@{key of input options
                         "doc"  : "The name of the column to use when calculating the bin values (values are summed).  The column must be a numerical type (int, double, long, float).",
                         "value" : {}
                     },
+                    "start":
+                    {
+                        "doc" : "The start parameter for char types.",
+                        "value" : {}
+                    },
+                    "end":
+                    {
+                        "doc" : "The end parameter for char types.",
+                        "value" : {}
+                    },
+                    "interval":
+                    {
+                        "doc" : "The interval parameter for char types.",
+                        "value" : {}
+                    },
                     "use_cache":
                     {
                         "doc" : "<DEVELOPER>",
@@ -91,6 +106,14 @@ build to service a request that specifies a {value_column}@{key of input options
                     "do_copy_if":
                     {
                         "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "ordered_bits":
+                    {
+                        "doc" : "<DEVELOPER> For a float or double column: when true, start, end and interval are 64-bit integers, and each value is binned by its ordered bits (an integer that sorts as the values do, with -0.0 equal to 0.0) rather than by its value.  The histogram sort uses it to narrow an edge bin.",
                         "value" :
                         {
                             "internal_option": true

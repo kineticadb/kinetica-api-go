@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Grant a KiFS directory-level permission to a user or role",
-    "doc": "Grants a {KiFS}@{link /tools/kifs/} directory-level permission to a user or role.",
+    "doc": "[DEPRECATED--please use @{endpoint /grant/permission} instead]  Grants a {KiFS}@{link /tools/kifs/} directory-level permission to a user or role.",
     "fields": [
         {
             "name": "name",
@@ -25,12 +25,12 @@
                 {
                     "directory_read" :
                     {
-                        "doc" : "For files in the directory, access to list files, download files, or use files in server side functions",
+                        "doc" : "For files in the directory, access to list files, download files, or use files in server side functions.",
                         "value" : {}
                     },
                     "directory_write" :
                     {
-                        "doc" : "Access to upload files to, or delete files from, the directory. A user or role with write access automatically has read access",                        
+                        "doc" : "Access to upload files to, or delete files from, the directory. A user or role with write access automatically has read access.",                        
                         "value" : {}
                     }
                 }
@@ -39,7 +39,7 @@
         {
             "name": "directory_name",
             "type": "string",
-            "doc": "Name of the KiFS directory to which the permission grants access. An empty directory name grants access to all KiFS directories",
+            "doc": "Name of the KiFS directory to which the permission grants access. An empty directory name grants access to all KiFS directories.",
             "value": {}
         },
         {

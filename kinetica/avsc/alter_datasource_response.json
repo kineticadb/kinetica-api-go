@@ -11,7 +11,7 @@
             	"type" : "map",
             	"values" : "string"
             },
-            "doc": "Map of values updated",
+            "doc": "Map of values updated.",
             "value": {}
         },
         {

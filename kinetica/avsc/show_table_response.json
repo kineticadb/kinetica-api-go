@@ -16,7 +16,12 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "If @{input table_name} is a table or view, then the single element of the array is @{input table_name}. If @{input table_name} is a schema and {show_children}@{key of input options} is set to {true}@{choice of input.key options.show_children}, then this array is populated with the names of all tables and views in the given schema; if {show_children}@{key of input options} is {false}@{choice of input.key options.show_children} then this array will only include the schema name itself. If @{input table_name} is an empty string, then the array contains the names of all tables in the user's default schema.",
+            "doc": "If @{input table_name} is a table or view, then the single element of the array is @{input table_name}.
+If @{input table_name} is a schema and {show_children}@{key of input options} is set to {true}@{choice of input.key options.show_children},
+then this array is populated with the names of all tables and views in the given schema;
+if {show_children}@{key of input options} is {false}@{choice of input.key options.show_children},
+then this array will only include the schema name itself.
+If @{input table_name} is an empty string, then the array contains the names of all tables in the user's default schema.",
             "value": {}
         },
         {
@@ -102,7 +107,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "Type ids of the respective tables in @{output table_names}.",
+            "doc": "Type IDs of the respective tables in @{output table_names}.",
             "value":
             {
                 "semantics":
@@ -252,6 +257,11 @@
                                     "doc" : "The number of in-memory bytes per record which is the sum of the byte sizes of all columns with property  'data'.",
                                     "value" : {}
                                 },
+                                "total_bytes" :
+                                {
+                                    "doc" : "The total size in bytes of all data stored in the table.",
+                                    "value" : {}
+                                },
                                 "collection_names" :
                                 {
                                     "doc" : "[DEPRECATED--use schema_name instead]  This will now contain the name of the schema for the table.  There can only be one schema for a table.",
@@ -280,6 +290,18 @@
                                        "internal_option": true
                                     }
                                 },
+                                "primary_key_type" :
+                                {
+                                    "doc": "The primary key type of the table (if it has a primary key).",
+                                    "value":
+                                    {
+                                        "valid_choices" :
+                                        {
+                                            "memory": { "doc": "In-memory primary key.", "value": {} },
+                                            "disk": { "doc": "On-disk primary key.", "value": {} }
+                                        }
+                                    }
+                                },
                                 "foreign_keys" :
                                 {
                                     "doc" : "Semicolon-separated list of {foreign keys}@{link /concepts/tables/#foreign-key}, of the format 'source_column references target_table(primary_key_column)'. Not present for schemas.",
@@ -298,7 +320,7 @@
                                 },
                                 "partition_type" :
                                 {
-                                    "doc" : "{Partitioning}@{link /concepts/tables/#partitioning} scheme used for this table",
+                                    "doc" : "{Partitioning}@{link /concepts/tables/#partitioning} scheme used for this table.",
                                     "value":
                                     {
                                         "default": "NONE",
@@ -306,17 +328,17 @@
                                         { 
                                             "RANGE":
                                             {
-                                                "doc" : "Using {range partitioning}@{link /concepts/tables/#partitioning-by-range}",
+                                                "doc" : "Using {range partitioning}@{link /concepts/tables/#partitioning-by-range}.",
                                                 "value" : {}
                                             },
                                             "INTERVAL":
                                             {
-                                                "doc" : "Using {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}",
+                                                "doc" : "Using {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}.",
                                                 "value" : {}
                                             },
                                             "LIST":
                                             {
-                                                "doc" : "Using {manual list partitioning}@{link /concepts/tables/#partitioning-by-list-manual}",
+                                                "doc" : "Using {manual list partitioning}@{link /concepts/tables/#partitioning-by-list-manual}.",
                                                 "value" : {}
                                             },
                                             "HASH" :
@@ -331,7 +353,7 @@
                                             },
                                             "NONE":
                                             {
-                                                "doc" : "Using no partitioning",
+                                                "doc" : "Using no partitioning.",
                                                 "value" : {}
                                             }
                                         }
@@ -339,7 +361,7 @@
                                 },
                                 "partition_keys" :
                                 {
-                                    "doc" : "Comma-separated list of partition keys",
+                                    "doc" : "Comma-separated list of partition keys.",
                                     "value":
                                     {
                                         "default": ""
@@ -355,7 +377,7 @@
                                 },
                                 "partition_definitions_json" :
                                 {
-                                    "doc" : "JSON formatted partition definitions of the form: { <partition_name> : <partition_definition> ',' ... }",
+                                    "doc" : "JSON formatted partition definitions of the form: { <partition_name> : <partition_definition> ',' ... }.",
                                     "value":
                                     {
                                         "default": "",
@@ -364,7 +386,7 @@
                                 },
                                 "is_automatic_partition" :
                                 {
-                                    "doc" : "True if partitions will be created for LIST VALUES which don't fall into existing partitions",
+                                    "doc" : "True if partitions will be created for LIST VALUES which don't fall into existing partitions.",
                                     "value":
                                     {
                                         "default": ""
@@ -372,7 +394,10 @@
                                 },
                                 "attribute_indexes" :
                                 {
-                                    "doc" : "Semicolon-separated list of columns that have {indexes}@{link /concepts/indexes/#column-index}. Not present for schemas.",
+                                    "doc" : "Semicolon-separated list of indexes.
+For {column (attribute) indexes}@{link /concepts/indexes/#column-index}, only the indexed column name will be listed.
+For other index types, the index type will be listed with the colon-delimited indexed column(s) and the comma-delimited index option(s)
+using the form:  <index_type>@<column_list>@<column_options>.  Not present for schemas.",
                                     "value":
                                     {
                                         "default": ""
@@ -383,12 +408,13 @@
                                     "doc" : "No longer supported.",
                                     "value":
                                     {
-                                        "default": ""
+                                        "default": "",
+                                        "internal_option": true
                                     }
                                 },
                                 "column_info" :
                                 {
-                                    "doc" : "JSON-encoded string representing a map of column name to information including memory usage if if the {get_column_info}@{key of input options} option is {true}@{choice of input.key options.get_sizes}.",
+                                    "doc" : "JSON-encoded string representing a map of column name to information including memory usage if the {get_column_info}@{key of input options} option is {true}@{choice of input.key options.get_sizes}.",
                                     "value":
                                     {
                                         "default": ""
@@ -426,7 +452,7 @@
                                 },
                                 "view_table_name" :
                                 {
-                                    "doc" : "For materialized view the name of the view this member table is part of - if same as the table_name then this is the root of the view",
+                                    "doc" : "For materialized view the name of the view this member table is part of - if same as the table_name then this is the root of the view.",
                                     "value":
                                     {
                                         "default": ""
@@ -434,7 +460,7 @@
                                 },
                                 "is_view_persisted" :
                                 {
-                                    "doc" : "True if the view named view_table_name is persisted - reported for each view member.  Means method of recreating this member is saved - not the members data",
+                                    "doc" : "True if the view named view_table_name is persisted - reported for each view member.  Means method of recreating this member is saved - not the members data.",
                                     "value":
                                     {
                                         "default": ""
@@ -442,7 +468,7 @@
                                 },
                                 "is_dirty" :
                                 {
-                                    "doc" : "True if some input table of the materialized view that affects this member table has been modified since the last refresh",
+                                    "doc" : "True if some input table of the materialized view that affects this member table has been modified since the last refresh.",
                                     "value":
                                     {
                                         "default": ""
@@ -450,7 +476,7 @@
                                 },
                                 "refresh_method" :
                                 {
-                                    "doc" : "For materialized view current refresh_method - one of manual, periodic, on_change",
+                                    "doc" : "For materialized view current refresh_method - one of manual, periodic, on_change.",
                                     "value":
                                     {
                                         "default": ""
@@ -458,7 +484,7 @@
                                 },
                                 "refresh_start_time" :
                                 {
-                                    "doc" : "For materialized view with periodic refresh_method the current intial datetime string that periodic refreshes began",
+                                    "doc" : "For materialized view with periodic refresh_method the initial datetime string that periodic refreshes began.",
                                     "value":
                                     {
                                         "default": ""
@@ -474,7 +500,7 @@
                                 },
                                 "refresh_period" :
                                 {
-                                    "doc" : "For materialized view with periodic refresh_method the current refresh period in seconds",
+                                    "doc" : "For materialized view with periodic refresh_method the current refresh period in seconds.",
                                     "value":
                                     {
                                         "default": ""
@@ -482,7 +508,7 @@
                                 },
                                 "last_refresh_time" :
                                 {
-                                    "doc" : "For materialized view the a datatime string indicating the last time the view was refreshed",
+                                    "doc" : "For materialized view the datetime string indicating the last time the view was refreshed.",
                                     "value":
                                     {
                                         "default": ""
@@ -490,7 +516,7 @@
                                 },
                                 "next_refresh_time" :
                                 {
-                                    "doc" : "For materialized view with periodic refresh_method a datetime string indicating the next time the view is to be refreshed",
+                                    "doc" : "For materialized view with periodic refresh_method a datetime string indicating the next time the view is to be refreshed.",
                                     "value":
                                     {
                                         "default": ""
@@ -498,7 +524,23 @@
                                 },
                                 "user_chunk_size" :
                                 {
-                                    "doc" : "User-specified number of records per chunk, if provided at table creation time",
+                                    "doc" : "User-specified number of records per chunk, if provided at table creation time.",
+                                    "value":
+                                    {
+                                        "default":""
+                                    }
+                                },
+                                "user_chunk_column_max_memory" :
+                                {
+                                    "doc" : "User-specified target max bytes per column in a chunk, if provided at table creation time.",
+                                    "value":
+                                    {
+                                        "default":""
+                                    }
+                                },
+                                "user_chunk_max_memory" :
+                                {
+                                    "doc" : "User-specified target max bytes for all columns in a chunk, if provided at table creation time.",
                                     "value":
                                     {
                                         "default":""
@@ -506,7 +548,7 @@
                                 },
                                 "owner_resource_group" :
                                 {
-                                    "doc" : "Name of the owner resource group",
+                                    "doc" : "Name of the owner resource group.",
                                     "value":
                                     {
                                         "default":""
@@ -527,13 +569,114 @@
                                     {
                                         "default": ""
                                     }
+                                },
+                                "null_modifying_columns" :
+                                {
+                                    "doc" : "Comma-separated list of null modifying column names.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "compression_codec" :
+                                {
+                                    "doc" : "Default {compression codec}@{link /concepts/column_compression/} for the table.",
+                                    "value": { "default":"" }
+                                },
+                                "created_by" :
+                                {
+                                    "doc" : "User that created this table or view.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "created_time" :
+                                {
+                                    "doc" : "Time (UTC) when this table or view was created.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "last_read_by" :
+                                {
+                                    "doc" : "User that last read this table or view.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "last_read_time" :
+                                {
+                                    "doc" : "Time (UTC) when this table or view was last read.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "read_count" :
+                                {
+                                    "doc" : "Count of times this table or view was read.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "last_write_by" :
+                                {
+                                    "doc" : "User that last wrote to this table.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "last_write_time" :
+                                {
+                                    "doc" : "Time (UTC) when this table was last written.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "write_count" :
+                                {
+                                    "doc" : "Count of times this table was written.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "last_alter_by" :
+                                {
+                                    "doc" : "User that last altered this table or view.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "last_alter_time" :
+                                {
+                                    "doc" : "Time (UTC) when this table or view was last altered.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "alter_count" :
+                                {
+                                    "doc" : "Count of times this table or view was altered.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-          },
+        },
         {
             "name": "sizes",
             "type": {

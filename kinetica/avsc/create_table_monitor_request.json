@@ -65,6 +65,14 @@ For more information on table monitors, see
                                 {
                                     "doc": "Get notifications of delete operations. The deleted row count information is forwarded to the subscribers.",
                                     "value": {}
+                                },
+                                "all":
+                                {
+                                    "doc": "Get notifications of insertion, update and delete operations. A unique @{output topic_id} is returned for each operation type in the response info map.",
+                                    "value" :
+                                    {
+                                        "internal_option": true
+                                    }
                                 }
                             },
                             "default": "insert"
@@ -72,12 +80,26 @@ For more information on table monitors, see
                     },
                     "monitor_id":
                     {
-                        "doc": "ID to to use for this monitor instead of a randomly generated one",
+                        "doc": "ID to use for this monitor instead of a randomly generated one.",
                         "value": {}
                     },
                     "datasink_name":
                     {
-                        "doc": "Name of an existing {data sink}@{link /concepts/data_sinks/} to send change data notifications to",
+                        "doc": "Name of an existing {data sink}@{link /concepts/data_sinks/} to send change data notifications to.",
+                        "value": {}
+                    },
+                    "max_consecutive_failures":
+                    {
+                        "doc": "Maximum number of consecutive failed notification attempts before suspending the stream. 
+A value of -1 (default) disables auto-suspend. This value is by rank and not overall.",
+                        "value": {}
+                    },
+                    "failed_notifications_table_name":
+                    {
+                        "doc" : "Name of a {table}@{link /concepts/tables/} to which failed stream notifications are written when the stream is suspended. 
+The database will attempt to send notifications persisted in this table when the stream is resumed. 
+The table has the following columns: rank (long), job_id (long), uuid (uuid), timestamp (timestamp), error_msg (string), payload (bytes). 
+Leave this option empty to disable persisting failed notification events.",
                         "value": {}
                     },
                     "destination":
@@ -87,7 +109,7 @@ For more information on table monitors, see
                     },
                     "kafka_topic_name":
                     {
-                        "doc": "Name of the Kafka topic to publish to if {destination}@{key of input options} in @{input options} is specified and is a Kafka broker",
+                        "doc": "Name of the Kafka topic to publish to if {destination}@{key of input options} in @{input options} is specified and is a Kafka broker.",
                         "value": {}
                     },
                     "increasing_column":
@@ -97,16 +119,61 @@ For more information on table monitors, see
                     },
                     "expression":
                     {
-                        "doc": "Filter expression to limit records for notification",
+                        "doc": "Filter expression to limit records for notification.",
+                        "value": {}
+                    },
+                    "join_table_names":
+                    {
+                        "doc": "A comma-separated list of tables (optionally with aliases) to include in the join. The monitored table @{input table_name} must be included, representing only the newly inserted rows (deltas) since the last notification. Other tables can be any existing tables or views. Aliases can be used with the 'table_name as alias' syntax.",
+                        "value": {}
+                    },
+                    "join_column_names":
+                    {
+                        "doc": "A comma-separated list of columns or expressions to include from the joined tables. Column references can use table names or aliases defined in 'join_table_names'. Each column can optionally be aliased using 'as'. The selected columns will also appear in the notification output.",
+                        "value": {}
+                    },
+                    "join_expressions":
+                    {
+                        "doc": "Filter or join expressions to apply when combining the tables. Expressions are standard SQL-style conditions and can reference any table or alias listed in 'join_table_names'. This corresponds to the WHERE clause of the underlying join, and can include conditions to filter the delta rows.",
                         "value": {}
                     },
                     "create_change_detector_if_needed":
                     {
-                        "doc"  : "for testing purposes only - allow creation of table monitor on a materialized view to not create a change_detector on that materialized view.",
+                        "doc"  : "For testing purposes only - allow creation of table monitor on a materialized view to not create a change_detector on that materialized view.",
                         "value" :
                         {
                             "internal_option": true
                         }
+                    },
+                    "refresh_method" :
+                    {
+                        "doc"  : "Method controlling when the table monitor reports changes to the @{input table_name}.",
+                        "value" : {
+                            "default" : "on_change",
+                            "valid_choices" :
+                            {
+                                "on_change" :
+                                {
+                                    "doc": "Report changes as they occur.",
+                                    "value" : {}
+                                },
+                                "periodic" :
+                                {
+                                    "doc": "Report changes periodically at rate specified by {refresh_period}@{key of input options}.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "refresh_period" :
+                    {
+                        "doc"  : "When {refresh_method}@{key of input options} is {periodic}@{choice of input.key options.refresh_method}, specifies the period in seconds at which changes are reported.",
+                        "value" : {}
+                    },
+                    "refresh_start_time" :
+                    {
+                        "doc"  : "When {refresh_method}@{key of input options} is {periodic}@{choice of input.key options.refresh_method}, specifies the first time at which changes are reported.  Value is a datetime string with format 'YYYY-MM-DD HH:MM:SS'.",
+                        "value" : {}
                     }
                 }
             }

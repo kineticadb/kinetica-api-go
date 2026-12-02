@@ -19,6 +19,16 @@
             "value": {}
         },
         {
+            "name": "rank_usage",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Tier usage across ranks. Layout is: response.rank_usage[rank_number][resource_group_name] = group_usage (as stringified JSON).",
+            "value": {"semantics": {"encoding": "json", "type": "none"}}
+        },
+        {
             "name": "info",
             "type":
             {

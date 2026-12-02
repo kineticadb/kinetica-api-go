@@ -11,7 +11,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "Names of the files downloaded from KiFS",
+            "doc": "Names of the files downloaded from KiFS.",
             "value" : {}
         },
         {
@@ -21,7 +21,7 @@
                 "type":"array",
                 "items": "bytes"
             },
-            "doc": "Data for the respective downloaded files listed in @{output file_names}",
+            "doc": "Data for the respective downloaded files listed in @{output file_names}.",
             "value": { "managed": "zero_copy" }
         },
         {

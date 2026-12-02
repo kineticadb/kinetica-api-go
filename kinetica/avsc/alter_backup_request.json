@@ -1,0 +1,113 @@
+{
+    "endpoint": "/alter/backup",
+    "type": "record",
+    "name": "alter_backup_request",
+    "desc_name": "Alter Backup",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Alter a database backup",
+    "doc": "Alters an existing database {backup}@{link /admin/backup_restore/#database-backup},
+accessible via the {data sink}@{link /concepts/data_sinks/} specified by @{input datasink_name}.",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Name of the backup to be altered.",
+            "value": {}
+        },
+        {
+            "name": "action",
+            "type": "string",
+            "doc": "Operation to be applied.",
+            "value": 
+            {
+                "valid_choices": 
+                {
+                    "checksum":
+                    {
+                        "doc" : "Calculate checksum for backed-up files.",
+                        "value": {}
+                    },
+                    "ddl_only":
+                    {
+                        "doc": "Whether or not to only save DDL and not back up table data, when taking future snapshots;
+set @{input value} to 'true' or 'false' for DDL only or DDL and table data, respectively.",
+                        "value": {}
+                    },
+                    "max_incremental_backups_to_keep":
+                    {
+                        "doc" : "Maximum number of incremental snapshots to keep, when taking future snapshots;
+set @{input value} to the number of snapshots to keep.",
+                        "value": {}
+                    },
+                    "merge":
+                    {
+                        "doc": "Merges all snapshots within a backup and creates a single full snapshot.",
+                        "value": {}
+                    },
+                    "purge":
+                    {
+                        "doc" : "Deletes a snapshot from a backup;
+set @{input value} to the snapshot ID to purge.",
+                        "value": {}
+                    },
+                    "none":
+                    {
+                        "doc" : "No operation.",
+                        "value": 
+                        {
+                            "internal_option": true
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "value",
+            "type": "string",
+            "doc": "Value of the modification, depending on @{input action}.",
+            "value": {}
+        },
+        {
+            "name": "datasink_name",
+            "type": "string",
+            "doc": "Data sink through which the backup is accessible.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "comment":
+                    {
+                        "doc" : "Comments to store with the backup.",
+                        "value": {}
+                    },
+                    "dry_run":
+                    {
+                        "doc" : "Whether or not to perform a dry run of a backup alteration.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

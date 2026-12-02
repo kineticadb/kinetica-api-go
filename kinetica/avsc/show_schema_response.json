@@ -16,7 +16,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "A list of all schema names for which information is returned",
+            "doc": "A list of all schema names for which information is returned.",
             "value": {}
         },
         {

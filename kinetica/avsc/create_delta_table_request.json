@@ -13,7 +13,7 @@
         {
             "name": "delta_table_name",
             "type": "string",
-            "doc": "Name of the table to be created",
+            "doc": "Name of the table to be created.",
             "value":
             {
                 "is_new_table_name": true
@@ -22,7 +22,7 @@
         {
             "name": "table_name",
             "type": "string",
-            "doc": "Name of the input table whose changes will be forwared to the delta_table_name output",
+            "doc": "Name of the input table whose changes will be forwared to the delta_table_name output.",
             "value":
             {
                 "is_input_table_name": true
@@ -58,6 +58,14 @@
                         }
                     },
                     "view_id":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "multihead_table_name":
                     {
                         "doc" : "<DEVELOPER>",
                         "value" :

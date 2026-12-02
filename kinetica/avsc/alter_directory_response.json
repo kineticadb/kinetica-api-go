@@ -1,0 +1,24 @@
+{
+    "endpoint": "/alter/directory", 
+    "type": "record", 
+    "name": "alter_directory_response", 
+    "doc": "", 
+    "fields": [
+        {
+            "name": "directory_name",
+            "type": "string",
+            "doc": "Value of @{input directory_name}.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

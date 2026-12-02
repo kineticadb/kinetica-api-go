@@ -27,7 +27,7 @@
             "type" : "bytes",
             "doc"  : "Generated heatmap image data.",
             "value": {
-                "managed": true
+                "managed": "zero_copy"
             }
         },
         {

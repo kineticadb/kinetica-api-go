@@ -16,9 +16,8 @@ containing equality or relational operators on indexed columns. This only
 applies to tables.
 
 Manage a table's columns--a column can be added, removed, or have its
-{type and properties}@{link /concepts/types/} modified.
-
-Set or unset {compression}@{link /concepts/compression/} for a column.",
+{type and properties}@{link /concepts/types/} modified, including whether it is
+{dictionary encoded}@{link /concepts/dictionary_encoding/} or not.",
     "fields": [
         {
             "name": "table_name",
@@ -32,7 +31,7 @@ Set or unset {compression}@{link /concepts/compression/} for a column.",
         {
             "name": "column_alterations",
 
-            "doc": "List of alter table add/delete/change column requests - all for the same table. Each request is a map that includes 'column_name', 'action' and the options specific for the action. Note that the same options as in alter table requests but in the same map as the column name and the action. For example: [{'column_name':'col_1','action':'change_column','rename_column':'col_2'},{'column_name':'col_1','action':'add_column', 'type':'int','default_value':'1'}]",
+            "doc": "List of alter table add/delete/change column requests - all for the same table. Each request is a map that includes 'column_name', 'action' and the options specific for the action. Note that the same options as in alter table requests but in the same map as the column name and the action. For example: [{'column_name':'col_1','action':'change_column','rename_column':'col_2'},{'column_name':'col_1','action':'add_column', 'type':'int','default_value':'1'}].",
             "type":
             {
                 "type": "array",
@@ -41,7 +40,7 @@ Set or unset {compression}@{link /concepts/compression/} for a column.",
                     "values": "string"
                 }
             },
-            "default" : {},
+            "default" : [],
             "value":{}
 
         },

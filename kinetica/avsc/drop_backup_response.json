@@ -1,0 +1,34 @@
+{
+    "endpoint": "/drop/backup", 
+    "type": "record", 
+    "name": "drop_backup_response", 
+    "doc": "", 
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Value of @{input backup_name}.",
+            "value": {}
+        },
+        {
+            "name": "backup_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "Names of backups that were deleted.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

@@ -27,7 +27,7 @@
             "type" : "bytes",
             "doc"  : "Generated contour image data.",
             "value": {
-                "managed": true
+                "managed": "zero_copy"
             }
         },
         {
@@ -35,7 +35,7 @@
             "type" : "bytes",
             "doc"  : "Grid used to build the contour.",
             "value": {
-                "managed": true
+                "managed": "zero_copy"
             }
         },
         {

@@ -1,0 +1,93 @@
+{
+    "endpoint": "/alter/tablemonitor",
+    "type": "record",
+    "name": "alter_table_monitor_request",
+    "desc_name": "Alter Table Monitor",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Alter an existing table monitor",
+    "doc": "Alters a table monitor previously created with @{endpoint /create/tablemonitor}.",
+    "fields":
+    [
+        {
+            "name": "topic_id",
+            "type": "string",
+            "doc": "The topic ID returned by @{endpoint /create/tablemonitor}.",
+            "value": {}
+        },
+        {
+            "name": "monitor_updates_map",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Map containing the properties of the table monitor to be updated. Error if empty.",
+            "value":
+            {
+                "valid_keys":
+                {
+                    "schema_name":
+                    {
+                        "doc" : "Updates the schema name.  If {schema_name}@{key of input monitor_updates_map}
+doesn't exist, an error will be thrown. If {schema_name}@{key of input monitor_updates_map} is empty, then the user's
+default schema will be used.",
+                        "value" : {}
+                    },
+                    "max_consecutive_failures":
+                    {
+                        "doc" : "Updates the maximum number of consecutive failures before suspending the stream. 
+A value of '-1' to disables auto-suspend. This value is by rank and not overall.",
+                        "value" : {}
+                    },
+                    "notifications":
+                    {
+                        "doc": "Updates the state of the monitor.",
+                        "value":
+                        {
+                            "default": {},
+                            "valid_choices":
+                            {
+                                "resume": { "doc": "", "value": {} },
+                                "suspend": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys":
+                {
+                    "reason":
+                    {
+                        "doc" : "Additional information about this update.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "log_level":
+                    {
+                        "doc" : "Log level.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

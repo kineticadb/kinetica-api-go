@@ -1,0 +1,52 @@
+{
+    "endpoint": "/alter/directory",
+    "type": "record",
+    "name": "alter_directory_request",
+    "desc_name": "Alter Directory",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Alter an existing directory in KiFS",
+    "doc": "Alters an existing directory in {KiFS}@{link /tools/kifs/}.",
+    "fields": [
+        {
+            "name": "directory_name",
+            "type": "string",
+            "doc": "Name of the directory in KiFS to be altered.",
+            "value": {}
+        },
+        {
+            "name": "directory_updates_map",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Map containing the properties of the directory to be altered. Error if empty.",
+            "value":
+            {
+                "valid_keys":
+                {
+                    "data_limit" :
+                    {
+                        "doc" : "The maximum capacity, in bytes, to apply to the directory. Set to -1 to indicate no upper limit.",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Optional parameters.",
+            "value": 
+            {
+                "default": {}
+            }
+        }
+    ]
+}

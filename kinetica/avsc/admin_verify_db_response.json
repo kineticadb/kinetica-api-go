@@ -20,14 +20,31 @@
             "value": { "default": [] }
         },
         {
+            "name": "orphaned_tables_total_size",
+            "type": "long",
+            "doc": "If {verify_persist}@{key of input options} is {true}@{choice of input.key options.verify_persist}, {verify_orphaned_tables_only}@{key of input options} is {true}@{choice of input.key options.verify_orphaned_tables_only} or {delete_orphaned_tables}@{key of input options} is {true}@{choice of input.key options.delete_orphaned_tables}, this is the sum in bytes of all orphaned tables found.  Otherwise, -1.",
+            "value": {}
+        },
+        {
             "name": "info",
             "type":
             {
                 "type" : "map",
                 "values" : "string"
             }, 
-            "doc": "Additional information.", 
-            "value": {}
+            "doc": "Additional information.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "repaired_replicated_tables":
+                    {
+                        "doc" : "If {repair_replicated_tables}@{key of input options} is {true}@{choice of input.key options.repair_replicated_tables}, comma-separated list of the replicated tables that were repaired.",
+                        "value" : { "internal_option": "true" }
+                    }
+                }
+            }
         }
     ]
 }

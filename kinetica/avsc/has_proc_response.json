@@ -7,7 +7,7 @@
         {
             "name": "proc_name",
             "type": "string",
-            "doc": "Value of @{input proc_name}",
+            "doc": "Value of @{input proc_name}.",
             "value": {}
         },
         {

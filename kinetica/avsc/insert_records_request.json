@@ -122,45 +122,80 @@ database should return the unique identifiers of inserted records.",
                 {
                     "update_on_existing_pk" :
                     {
-                        "doc"  : "Specifies the record collision policy for inserting into a table with a {primary key}@{link /concepts/tables/#primary-keys}.  If set to {true}@{choice of input.key options.update_on_existing_pk}, any existing table record with primary key values that match those of a record being inserted will be replaced by that new record.  If set to {false}@{choice of input.key options.update_on_existing_pk}, any existing table record with primary key values that match those of a record being inserted will remain unchanged and the new record discarded.  If the specified table does not have a primary key, then this option has no affect.",
-                        "value" : 
-                        {
-                            "valid_choices" :
+                        "doc": "Specifies the record collision policy for inserting into a table
+with a {primary key}@{link /concepts/tables/#primary-keys}. If set to
+{true}@{choice of input.key options.update_on_existing_pk}, any existing table record with primary
+key values that match those of a record being inserted will be replaced by that new record (the new
+data will be \"upserted\"). If set to {false}@{choice of input.key options.update_on_existing_pk},
+any existing table record with primary key values that match those of a record being inserted will
+remain unchanged, while the new record will be rejected and the error handled as determined by
+{ignore_existing_pk}@{key of input options}, {allow_partial_batch}@{key of input options}, and 
+{return_individual_errors}@{key of input options}.  If the specified table does not have a primary
+key, then this option has no effect.",
+                        "value": {
+                            "valid_choices":
                             {
-                                "true" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                }
+                                "true": { "doc": "Upsert new records when primary keys match existing records.", "value": {} },
+                                "false": { "doc": "Reject new records when primary keys match existing records.", "value": {} }
                             },
                             "default": "false"
                         }
                     },
-                    "ignore_existing_pk" :
+                    "enable_inplace_updates" :
                     {
-                        "doc"  : "Specifies the record collision policy for inserting into a table with a {primary key}@{link /concepts/tables/#primary-keys}.  If set to {true}@{choice of input.key options.ignore_existing_pk}, any record being inserted with primary key values that match those of an existing table record will be ignored with no error generated.  If the specified table does not have a primary key, then this option has no affect.",
+                        "doc"  : "Applies only when upserting (when {update_on_existing_pk}@{key of input options} is {true}@{choice of input.key options.update_on_existing_pk}). If set to {true}@{choice of input.key options.enable_inplace_updates}, an existing record matched by primary key is modified in place. If set to {false}@{choice of input.key options.enable_inplace_updates}, it is updated by deleting the existing record and inserting a replacement (delete and insert), which prevents the change from being reflected in dependent materialized views until they are refreshed.",
                         "value" :
                         {
+                            "default": "true",
                             "valid_choices" :
                             {
-                                "true" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                }
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "disable_update_lock" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" : { "internal_option": true }
+                    },
+                    "debug_phase_delay_seconds" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" : { "internal_option": true }
+                    },
+                    "ignore_existing_pk" :
+                    {
+                        "doc": "Specifies the record collision error-suppression policy for
+inserting into a table with a {primary key}@{link /concepts/tables/#primary-keys}, only used when
+not in upsert mode (upsert mode is disabled when {update_on_existing_pk}@{key of input options} is
+{false}@{choice of input.key options.update_on_existing_pk}).  If set to
+{true}@{choice of input.key options.ignore_existing_pk}, any record being inserted that is rejected
+for having primary key values that match those of an existing table record will be ignored with no
+error generated.  If {false}@{choice of input.key options.ignore_existing_pk}, the rejection of any
+record for having primary key values matching an existing record will result in an error being
+reported, as determined by {allow_partial_batch}@{key of input options} and
+{return_individual_errors}@{key of input options}.  If the specified table does not
+have a primary key or if upsert mode is in effect ({update_on_existing_pk}@{key of input options} is
+{true}@{choice of input.key options.update_on_existing_pk}), then this option has no effect.",
+                        "value": {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "Ignore new records whose primary key values collide with those of existing records.", "value": {} },
+                                "false": { "doc": "Treat as errors any new records whose primary key values collide with those of existing records.", "value": {} }
                             },
                             "default": "false"
                         }
+                    },
+                    "pk_conflict_predicate_higher": 
+                    { 
+                        "doc" : "The record with higher value for the column resolves the primary-key insert conflict.", 
+                        "value": {"default": ""} 
+                    },
+                    "pk_conflict_predicate_lower": 
+                    { 
+                        "doc":"The record with lower value for the column resolves the primary-key insert conflict.", 
+                        "value":{"default": ""} 
                     },
                     "return_record_ids" :
                     {
@@ -214,7 +249,7 @@ database should return the unique identifiers of inserted records.",
                     },
                     "return_individual_errors" :
                     {
-                        "doc"  : "If set to {true}@{choice of input.key options.return_individual_errors}, success will always be returned, and any errors found will be included in the info map.  The \"bad_record_indices\" entry is a comma-separated list of bad records (0-based).  And if so, there will also be an \"error_N\" entry for each record with an error, where N is the index (0-based).",
+                        "doc"  : "If set to {true}@{choice of input.key options.return_individual_errors}, success will always be returned, and any errors found will be included in the info map.  The \"bad_record_indices\" entry is a comma-separated list of bad records (0-based).  If so, there will also be an \"error_N\" entry for each record with an error, where N is the index (0-based).",
                         "value" :
                         {
                             "valid_choices" :
@@ -252,6 +287,32 @@ database should return the unique identifiers of inserted records.",
                                 }
                             },
                             "default": "false"
+                        }
+                    },
+                    "error_handling" :
+                    {
+                        "doc"  : "Specifies how errors should be handled upon insertion.  When set, this option is authoritative; supplying a contradictory {allow_partial_batch}@{key of input options} is an error.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "permissive" :
+                                {
+                                    "doc" : "Records with bad column values are kept when possible: the offending column is filled with its default value if one exists, otherwise with null if the column is nullable; if neither is possible the record is skipped and reported.",
+                                    "value" : {}
+                                },
+                                "skip" :
+                                {
+                                    "doc" : "Records with bad values are skipped and reported; the rest of the batch is inserted.",
+                                    "value" : {}
+                                },
+                                "abort" :
+                                {
+                                    "doc" : "Stops the insertion and rejects the remaining batch when any record is incorrect.",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "abort"
                         }
                     },
                     "dry_run" :
@@ -312,6 +373,42 @@ database should return the unique identifiers of inserted records.",
                         {
                             "default" : "false",
                             "internal_option": true
+                        }
+                    },
+                    "reserve_record_count" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "request_schema_str" :
+                    {
+                        "doc"  : "Type schema of  @{input list}
+(when @{input list_encoding} is {binary}@{choice of input list_encoding}),
+in [[\"{column_name}\",\"{column_type}\"]] format.
+When non-empty and different from the table's schema, the server remaps the
+incoming records to the table's full schema.  Columns present in the table
+but absent from this schema are filled using their default values, NULL (if
+nullable), or an error is returned.  If empty, records must match the
+table's full schema.",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "transformations" :
+                    {
+                        "doc"  : "Comma-separated expressions, one per target
+table column.  Each expression is evaluated per record.  Empty entries (two
+consecutive commas) mean no transformation for that column -- the value is
+resolved from the input record, table default, NULL, or an error.
+Expressions may reference input columns by name or by position ($1 for the
+first input column, $2 for the second, etc.).",
+                        "value" :
+                        {
+                            "default": ""
                         }
                     }
                 }

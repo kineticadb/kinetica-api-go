@@ -1,0 +1,87 @@
+{
+    "endpoint": "/repartition/graph",
+    "name": "repartition_graph_request",
+    "desc_name": "Repartition Graph",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "type": "record",
+    "doc": "Rebalances an existing partitioned graph.
+    
+IMPORTANT: It's highly recommended that you review the
+{Graphs and Solvers}@{link /graph_solver/network_graph_solver/}
+concepts documentation, the
+{Graph REST Tutorial}@{link /guides/graph_rest_guide/},
+and/or some {graph examples}@{link /guide-tags/graph/} before
+using this endpoint.",
+    "short_doc": "Rebalance existing partitioned graph network.",
+    "fields": [
+        {
+          "name": "graph_name",
+          "type": "string",
+          "doc": "Name of the graph resource to rebalance.",
+          "value": {}
+        },       
+        {
+            "name": "options",
+            "doc": "Optional parameters.",
+            "type": {
+                "type": "map",
+                "values": "string"
+            },
+            "value": {
+                "default": {},
+                "valid_keys": {      
+                    "new_graph_name" : {
+                        "type": "string",
+                        "doc": "If a non-empty value is specified, the original graph will be kept
+(non-default behavior) and a new balanced graph will be created under this given name.  When the
+value is empty (default), the generated 'balanced' graph will replace the original 'unbalanced'
+graph under the same graph name.",
+                        "value":
+                        {
+                            "default": ""
+                        }
+                    },
+                    "source_node": {
+                        "type" : "string",
+                        "doc": "The distributed shortest path solve is run from this source node to
+all the nodes in the graph to create balanced partitions using the iso-distance levels of the
+solution.  The source node is selected by the rebalance algorithm automatically (default case when
+the value is an empty string). Otherwise, the user specified node is used as the source.",
+                        "value":
+                        {
+                            "default": ""
+                        }
+                    },
+                    "keep_derived_tables": {
+                        "type": "boolean",
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false"                            
+                        }
+                    },                    
+                    "sql_request_avro_json": {
+                        "type": "string",
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default":""
+                        }
+                    },
+                    "internal_security_token" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

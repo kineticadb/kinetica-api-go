@@ -53,6 +53,27 @@ evaluated to be true, which is equivalent to the size of the result view.",
                 "default": {},
                 "valid_keys" :
                 {
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of @{input view_name}. This is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_view_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
                         "doc": "[DEPRECATED--please specify the containing schema for the view as part of @{input view_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema for the newly created view. If the schema is non-existent, it will be automatically created.",
@@ -76,7 +97,7 @@ evaluated to be true, which is equivalent to the size of the result view.",
                     },
                     "view_id" :
                     {
-                        "doc"  : "view this filtered-view is part of",
+                        "doc"  : "View this filtered-view is part of.",
                         "value" :
                         {
                             "default": ""
@@ -98,7 +119,7 @@ evaluated to be true, which is equivalent to the size of the result view.",
                     },
                     "no_count" :
                     {
-                        "doc"  : "return a count of 0 for the join table for logging and for show_table. optimization needed for large overlapped equi-join stencils",
+                        "doc"  : "Return a count of 0 for the join table for logging and for show_table.  Optimization needed for large overlapped equi-join stencils.",
                         "value" :
                         {
                             "default": "false",
@@ -133,32 +154,32 @@ evaluated to be true, which is equivalent to the size of the result view.",
                             {
                                 "on_worker_creation":
                                 {
-                                    "doc": "throw an error from the worker when the table is initially created",
+                                    "doc": "Throw an error from the worker when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_worker_refresh" :
                                 {
-                                    "doc": "throw an error from the worker when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the worker when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_worker_restart" :
                                 {
-                                    "doc": "throw an error from the worker when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the worker when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_creation":
                                 {
-                                    "doc": "throw an error from the head node when the table is initially created",
+                                    "doc": "Throw an error from the head node when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_head_node_refresh" :
                                 {
-                                    "doc": "throw an error from the head node when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the head node when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_restart" :
                                 {
-                                    "doc": "throw an error from the head node when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the head node when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 }
                             }

@@ -1,0 +1,36 @@
+{
+    "endpoint": "/export/query/metrics",
+    "type": "record",
+    "name": "export_query_metrics_response",
+    "doc": "Returns query metrics.",
+    "fields": [
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value":
+            {
+                "default": {},
+                "managed": true,
+                "valid_keys" :
+                {
+                    "exported_files" :
+                    {
+                        "doc"  : "Comma separated list of filenames exported if applicable.",
+                        "value": {}
+                    },
+                    "output" :
+                    {
+                        "doc"  : "Exported metrics if no other destination specified.",
+                        "value": {}
+                    }
+                }
+            }
+        }
+    ]
+}
+

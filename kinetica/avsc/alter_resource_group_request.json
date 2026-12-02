@@ -7,12 +7,12 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Alter an existing resource group",
-    "doc": "Alters the properties of an exisiting resource group to facilitate resource management.",
+    "doc": "Alters the properties of an existing resource group to facilitate resource management.",
     "fields": [
         {
             "name": "name",
             "type": "string",
-            "doc": "Name of the group to be altered. Must be an existing resource group name.",
+            "doc": "Name of the group to be altered. Must be an existing resource group name or an empty string when used in conjunction with {is_default_group}@{key of input options}.",
             "value": {}
         },
         {
@@ -26,9 +26,9 @@
                     "values": "string"
                 }
             },
-            "doc": "Optional map containing tier names and their respective attribute group limits.  The only valid attribute limit that can be set is max_memory (in bytes) for the VRAM & RAM tiers.
+            "doc": "Optional map containing tier names and their respective attribute group limits.  The only valid attribute limit that can be set is max_memory (in bytes) for the VRAM and RAM tiers.
 
-For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:  {'VRAM':{'max_memory':'1000000000'}, 'RAM':{'max_memory':'10000000000'}}",
+For instance, to set max VRAM capacity to 1GB per rank per GPU and max RAM capacity to 10GB per rank, use:  {'VRAM':{'max_memory':'1000000000'}, 'RAM':{'max_memory':'10000000000'}}",
             "value":
             {
                 "default": {},
@@ -36,7 +36,7 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
                 {
                     "max_memory" :
                     {
-                        "doc"  : "Maximum amount of memory usable in the given tier at one time for this group.",
+                        "doc"  : "Maximum amount of memory usable at one time, per rank, per GPU, for the VRAM tier; or maximum amount of memory usable at one time, per rank, for the RAM tier.",
                         "value" : {}
                     }
                 }
@@ -45,17 +45,17 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
         {
             "name": "ranking",
             "type": "string",
-            "doc": "If the resource group ranking is to be updated, this indicates the relative ranking among existing resource groups where this resource group will be moved; leave blank if not changing the ranking.  When using {before}@{choice of input ranking} or {after}@{choice of input ranking}, specify which resource group this one will be inserted before or after in @{input adjoining_resource_group}.",
+            "doc": "If the resource group ranking is to be updated, this indicates the relative ranking among existing resource groups where this resource group will be placed.",
             "value" :
             {
                 "default": "",
                 "valid_choices":
                 {
-                    "":  { "doc": "", "value": {} },
-                    "first":  { "doc": "", "value": {} },
-                    "last":   { "doc": "", "value": {} },
-                    "before": { "doc": "", "value": {} },
-                    "after":  { "doc": "", "value": {} }
+                    "":       { "doc": "Don't change the ranking.", "value": {} },
+                    "first":  { "doc": "Make this resource group the new first one in the ordering.", "value": {} },
+                    "last":   { "doc": "Make this resource group the new last one in the ordering.", "value": {} },
+                    "before": { "doc": "Place this resource group before the one specified by @{input adjoining_resource_group} in the ordering.", "value": {} },
+                    "after":  { "doc": "Place this resource group after the one specified by @{input adjoining_resource_group} in the ordering.", "value": {} }
                 }
             }
         },
@@ -83,8 +83,13 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
                 {
                     "max_cpu_concurrency" :
                     {
-                        "doc" : "Maximum number of simultaneous threads that will be used to execute a request for this group.",
+                        "doc" : "Maximum number of simultaneous threads that will be used to execute a request, per rank, for this group.",
                         "value" : {"min" : "4"}
+                    },
+                    "max_data" :
+                    {
+                        "doc" : "Maximum amount of data, per rank, in bytes, that can be used by all database objects within this group.  Set to -1 to indicate no upper limit.",
+                        "value" : {"min" : "-1"}
                     },
                     "max_scheduling_priority" :
                     {
@@ -116,6 +121,15 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
                                     "value" : {}
                                 }
                             }
+                        }
+                    },
+                    "persist" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.persist} and a system-level change was requested, the system configuration will be written to disk upon successful application of this request. This will commit the changes from this request and any additional in-memory modifications.",
+                        "value":
+                        {
+                            "default": "true",
+                            "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
                         }
                     }
                 }

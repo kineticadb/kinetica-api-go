@@ -7,8 +7,11 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Insert records from one or more files into the specified target table",
-    "doc": "Reads from one or more files located on the server and inserts the data into a new or
-existing table.
+    "doc": "Reads from one or more files and inserts the data into a new or existing table.
+The source data can be located either in {KiFS}@{link /tools/kifs/}; on the cluster, accessible to
+the database; or remotely, accessible via a pre-defined external
+{data source}@{link /concepts/data_sources/}.
+
 
 For delimited text files, there are two loading schemes: positional and name-based. The name-based
 loading scheme is enabled when the file has a header present and
@@ -20,6 +23,10 @@ than the target table has columns. If {error_handling}@{key of input options} is
 than the target table has columns. If the name-based loading scheme is being used, names matching
 the file header's names may be provided to {columns_to_load}@{key of input options} instead of
 numbers, but ranges are not supported.
+
+Note: Due to data being loaded in parallel, there is no insertion order guaranteed.  For tables with
+primary keys, in the case of a primary key collision, this means it is indeterminate which record
+will be inserted first and remain, while the rest of the colliding key records are discarded.
 
 Returns once all files are processed.",
     "fields": [
@@ -42,19 +49,36 @@ file, and the new table name will have to meet standard
                 "type": "array",
                 "items": "string"
             },
-            "doc": "Absolute or relative filepath(s) from where files will be loaded. Relative filepaths are relative to the defined {external_files_directory}@{link /config/#external-files} parameter in the server configuration. The filepaths may include wildcards (*). If the first path ends in .tsv, the text delimiter will be defaulted to a tab character. If the first path ends in .psv, the text delimiter will be defaulted to a pipe character (|). 
-            
-For paths in {KiFS}@{link /tools/kifs/}, use the uri prefix of kifs:// followed by the full path to a file or directory",
+            "doc": "A list of file paths from which data will be sourced;
+
+For paths in {KiFS}@{link /tools/kifs/}, use the URI prefix of kifs:// followed by the path to
+a file or directory. File matching by prefix is supported, e.g. kifs://dir/file would match dir/file_1
+and dir/file_2. When prefix matching is used, the path must start with a full, valid KiFS directory name.
+
+If an external data source is specified in {datasource_name}@{key of input options}, these file
+paths must resolve to accessible files at that data source location. Prefix matching is supported.
+If the data source is hdfs, prefixes must be aligned with directories, i.e. partial file names will
+not match.
+
+If no data source is specified, the files are assumed to be local to the database and must all be
+accessible to the gpudb user, residing on the path (or relative to the path) specified by the
+external files directory in the Kinetica
+{configuration file}@{link /config/#config-main-external-files}. Wildcards (*) can be used to
+specify a group of files.  Prefix matching is supported, the prefixes must be aligned with
+directories.
+
+If the first path ends in .tsv, the text delimiter will be defaulted to a tab character.
+If the first path ends in .psv, the text delimiter will be defaulted to a pipe character (|).",
+
             "value": {}
         },
         {
             "name": "modify_columns",
-
-            "doc": "Not implemented yet",
+            "doc": "Not implemented yet.",
             "type":
             {
                 "type": "map",
-        		"values":
+                "values":
                 {
                     "type" : "map",
                     "values" : "string"
@@ -73,20 +97,105 @@ For paths in {KiFS}@{link /tools/kifs/}, use the uri prefix of kifs:// followed 
                 "type": "map",
                 "values": "string"
             },
-            "doc": "Options used when creating the target table.",
+            "doc": "Options from @{endpoint /create/table}, allowing the structure of the table to
+be defined independently of the data source, when creating the target table",
             "value":
             {
                 "default": {},
-                "valid_keys": {
-                    "type_id": {
-                        "doc": "ID of a currently registered {type}@{link /concepts/types/}.",
-                        "value": {
-                            "default": ""
+                "valid_keys":
+                {
+                    "avro_json":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
                         }
                     },
-                    "no_error_if_exists" :
+                    "avro_type" :
                     {
-                        "doc" : "If {true}@{choice of input.key create_table_options.no_error_if_exists}, prevents an error from occurring if the table already exists and is of the given type.  If a table with the same ID but a different type exists, it is still an error.",
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "is_table" :                     { "doc": "", "value": {} },
+                                "is_join" :                      { "doc": "", "value": {} },
+                                "is_filter_view" :               { "doc": "", "value": {} },
+                                "is_other_view" :                { "doc": "", "value": {} },
+                                "is_projection" :                { "doc": "", "value": {} },
+                                "is_union" :                     { "doc": "", "value": {} },
+                                "is_unique" :                    { "doc": "", "value": {} },
+                                "is_unpivot" :                   { "doc": "", "value": {} },
+                                "is_merge" :                     { "doc": "", "value": {} },
+                                "is_group_by" :                  { "doc": "", "value": {} },
+                                "is_filter_by_area" :            { "doc": "", "value": {} },
+                                "is_filter_by_area_geometry" :   { "doc": "", "value": {} },
+                                "is_filter_by_box_geometry" :    { "doc": "", "value": {} },
+                                "is_filter_by_box" :             { "doc": "", "value": {} },
+                                "is_filter_by_geometry" :        { "doc": "", "value": {} },
+                                "is_filter_by_list" :            { "doc": "", "value": {} },
+                                "is_filter_by_radius" :          { "doc": "", "value": {} },
+                                "is_filter_by_radius_geometry" : { "doc": "", "value": {} },
+                                "is_filter_by_range" :           { "doc": "", "value": {} },
+                                "is_filter_by_series" :          { "doc": "", "value": {} },
+                                "is_filter_by_string" :          { "doc": "", "value": {} },
+                                "is_filter_by_table" :           { "doc": "", "value": {} },
+                                "is_filter_by_value" :           { "doc": "", "value": {} },
+                                "is_create_view" :               { "doc": "", "value": {} },
+                                "is_external_table" :            { "doc": "", "value": {} },
+                                "is_create_sql_proc" :           { "doc": "", "value": {} }
+                            },
+                            "default": "is_table"
+                        }
+                    },
+                    "chunk_column_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for each column in a chunk to be used for this table.",
+                        "value" : {}
+                    },
+                    "chunk_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for all columns in a chunk to be used for this table.",
+                        "value" : {}
+                    },
+                    "chunk_size" :
+                    {
+                        "doc"  : "Indicates the number of records per chunk to be used for this table.",
+                        "value" : {}
+                    },
+                    "compression_codec" :
+                    {
+                        "doc"  : "The default {compression codec}@{link /concepts/column_compression/} for this table's columns.",
+                        "value" : {}
+                    },
+                    "foreign_keys" :
+                    {
+                        "doc" : "Semicolon-separated list of
+{foreign keys}@{link /concepts/tables/#foreign-keys}, of the format
+'(source_column_name [, ...]) references target_table_name(primary_key_column_name [, ...]) [as foreign_key_name]'.",
+                        "value": {}
+                    },
+                    "foreign_shard_key" :
+                    {
+                        "doc" : "Foreign shard key of the format
+'source_column references shard_by_column from target_table(primary_key_column)'.",
+                        "value": {}
+                    },
+                    "internal_token" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "is_automatic_partition" :
+                    {
+                        "doc" : "If {true}@{choice of input.key create_table_options.is_automatic_partition},
+a new partition will be created for values which don't fall into an existing partition.  Currently,
+only supported for {list partitions}@{link /concepts/tables/#partitioning-by-list}.",
                         "value" :
                         {
                             "valid_choices" :
@@ -94,12 +203,20 @@ For paths in {KiFS}@{link /tools/kifs/}, use the uri prefix of kifs:// followed 
                                 "true": { "doc": "", "value": {} },
                                 "false": { "doc": "", "value": {} }
                             },
-                            "default": "false"
+                            "default" : "false"
                         }
                     },
                     "is_replicated" :
                     {
-                        "doc" : "Affects the {distribution scheme}@{link /concepts/tables/#distribution} for the table's data.  If {true}@{choice of input.key create_table_options.is_replicated} and the given type has no explicit {shard key}@{link /concepts/tables/#shard-key} defined, the table will be {replicated}@{link /concepts/tables/#replication}.  If {false}@{choice of input.key create_table_options.is_replicated}, the table will be {sharded}@{link /concepts/tables/#sharding} according to the shard key specified in the given {type_id}@{key of input create_table_options}, or {randomly sharded}@{link /concepts/tables/#random-sharding}, if no shard key is specified.  Note that a type containing a shard key cannot be used to create a replicated table.",
+                        "doc" : "Affects the {distribution scheme}@{link /concepts/tables/#distribution}
+for the table's data.  If {true}@{choice of input.key create_table_options.is_replicated} and the
+given table has no explicit {shard key}@{link /concepts/tables/#shard-key} defined, the
+table will be {replicated}@{link /concepts/tables/#replication}.  If
+{false}@{choice of input.key create_table_options.is_replicated}, the table will be
+{sharded}@{link /concepts/tables/#sharding} according to the shard key specified in the
+given {type_id}@{key of input create_table_options}, or
+{randomly sharded}@{link /concepts/tables/#random-sharding}, if no shard key is specified.
+Note that a type containing a shard key cannot be used to create a replicated table.",
                         "value":
                         {
                             "valid_choices" :
@@ -110,14 +227,53 @@ For paths in {KiFS}@{link /tools/kifs/}, use the uri prefix of kifs:// followed 
                             "default": "false"
                         }
                     },
-                    "foreign_keys" :
+                    "is_result_table" :
                     {
-                        "doc" : "Semicolon-separated list of {foreign keys}@{link /concepts/tables/#foreign-keys}, of the format '(source_column_name [, ...]) references target_table_name(primary_key_column_name [, ...]) [as foreign_key_name]'.",
+                        "doc" : "Indicates whether the table is a
+{memory-only table}@{link /concepts/tables_memory_only/}. A result table cannot contain
+columns with text_search {data-handling}@{link /concepts/types/#data-handling},
+and it will not be retained if the server is restarted.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "no_error_if_exists" :
+                    {
+                        "doc" : "If {true}@{choice of input.key create_table_options.no_error_if_exists},
+prevents an error from occurring if the table already exists and is of the given type.  If a table with
+the same name but a different type exists, it is still an error.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "partition_definitions" :
+                    {
+                        "doc" : "Comma-separated list of partition definitions, whose format depends
+on the choice of {partition_type}@{key of input create_table_options}.  See
+{range partitioning}@{link /concepts/tables/#partitioning-by-range},
+{interval partitioning}@{link /concepts/tables/#partitioning-by-interval},
+{list partitioning}@{link /concepts/tables/#partitioning-by-list},
+{hash partitioning}@{link /concepts/tables/#partitioning-by-hash}, or
+{series partitioning}@{link /concepts/tables/#partitioning-by-series} for example formats.",
                         "value": {}
                     },
-                    "foreign_shard_key" :
+                    "partition_keys" :
                     {
-                        "doc" : "Foreign shard key of the format 'source_column references shard_by_column from target_table(primary_key_column)'.",
+                        "doc" : "Comma-separated list of partition keys, which are the columns or
+column expressions by which records will be assigned to partitions defined by
+{partition_definitions}@{key of input create_table_options}.",
                         "value": {}
                     },
                     "partition_type" :
@@ -155,231 +311,23 @@ For paths in {KiFS}@{link /tools/kifs/}, use the uri prefix of kifs:// followed 
                             }
                         }
                     },
-                    "partition_keys" :
+                    "strategy_definition":
                     {
-                        "doc" : "Comma-separated list of partition keys, which are the columns or column expressions by which records will be assigned to partitions defined by {partition_definitions}@{key of input create_table_options}.",
+                        "doc" : "The {tier strategy}@{link /rm/concepts/#tier-strategies}
+for the table and its columns.",
                         "value": {}
-                    },
-                    "partition_definitions" :
-                    {
-                        "doc" : "Comma-separated list of partition definitions, whose format depends on the choice of {partition_type}@{key of input create_table_options}.  See {range partitioning}@{link /concepts/tables/#partitioning-by-range}, {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}, {list partitioning}@{link /concepts/tables/#partitioning-by-list}, {hash partitioning}@{link /concepts/tables/#partitioning-by-hash}, or {series partitioning}@{link /concepts/tables/#partitioning-by-series} for example formats.",
-                        "value": {}
-                    },
-                    "is_automatic_partition" :
-                    {
-                        "doc" : "If {true}@{choice of input.key create_table_options.is_automatic_partition}, a new partition will be created for values which don't fall into an existing partition.  Currently only supported for {list partitions}@{link /concepts/tables/#partitioning-by-list}.",
-                        "value" :
-                        {
-                            "valid_choices" :
-                            {
-                                "true": { "doc": "", "value": {} },
-                                "false": { "doc": "", "value": {} }
-                            },
-                            "default" : "false"
-                        }
                     },
                     "ttl" :
                     {
                         "doc" : "Sets the {TTL}@{link /concepts/ttl/} of the table specified in @{input table_name}.",
                         "value" : {}
                     },
-                    "chunk_size" :
+                    "type_id":
                     {
-                        "doc"  : "Indicates the number of records per chunk to be used for this table.",
-                        "value" : {}
-                    },
-                    "chunk_column_max_memory" :
-                    {
-                        "doc"  : "Indicates the target maximum data size for each column in a chunk to be used for this table.",
-                        "value" : {}
-                    },
-                    "is_result_table" :
-                    {
-                        "doc" : "Indicates whether the table is a {memory-only table}@{link /concepts/tables_memory_only/}. A result table cannot contain columns with store_only or text_search {data-handling}@{link /concepts/types/#data-handling} or that are {non-charN strings}@{link /concepts/types/#primitive-types}, and it will not be retained if the server is restarted.",
-                        "value" :
-                        {
-                            "valid_choices" :
-                            {
-                                "true": { "doc": "", "value": {} },
-                                "false": { "doc": "", "value": {} }
-                            },
-                            "default": "false"
-                        }
-                    },
-                    "strategy_definition":
-                    {
-                        "doc" : "The {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns.",
+                        "doc": "ID of a currently registered {type}@{link /concepts/types/}.",
                         "value": {}
                     },
-                    "avro_type" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true,
-                            "default": "is_table",
-                            "valid_choices" :
-                            {
-                                "is_table" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_join" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_view" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_other_view" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_projection" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_union" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_unique" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_unpivot" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_merge" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_group_by" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_area" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_area_geometry" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_box_geometry" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_box" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_geometry" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_list" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_radius" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_radius_geometry" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_range" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_series" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_series_values" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_string" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_table" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_filter_by_value" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_update_records_by_series" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_create_view" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_external_table" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "is_create_sql_proc" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                }
-                            }
-                        }
-                    },
-                    "avro_json":
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    },
                     "view_id":
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    },
-                    "internal_token" :
                     {
                         "doc" : "<DEVELOPER>",
                         "value" :
@@ -403,74 +351,275 @@ For paths in {KiFS}@{link /tools/kifs/}, use the uri prefix of kifs:// followed 
                 "default": {},
                 "valid_keys":
                 {
-                    "bad_record_table_name" :
+                    "avro_header_bytes" :
                     {
-                        "doc" : "Optional name of a table to which records that were rejected are written.  The bad-record-table has the following columns: line_number (long), line_rejected (string), error_message (string).",
-                        "default": "",
-                        "value": {}
+                        "doc" : "Number of bytes to skip when reading an Avro record.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "0"
+                        }
+                    },
+                    "avro_num_records" :
+                    {
+                        "doc" : "Number of Avro records, if data includes only records.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "0"
+                        }
+                    },
+                    "avro_schema" :
+                    {
+                        "doc" : "String representing the Avro schema, for data that includes only records (i.e. does not embed its own schema).",
+                        "value" : {}
+                    },
+                    "avro_schema_no_inference" :
+                    {
+                        "doc" : "Create table solely from the Avro schema definition, when {avro_schema}@{key of input options} exists; do not infer from data.",
+                        "value" : {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "avro_schemaless" :
+                    {
+                        "doc" : "When user provides {avro_schema}@{key of input options}, Avro data
+is assumed to be schemaless, unless specified. Default is {true}@{choice of input.key options.avro_schemaless}
+when given {avro_schema}@{key of input options}. Ignored when {avro_schema}@{key of input options} is not given.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
                     },
                     "bad_record_table_limit" :
                     {
-                        "doc" : "A positive integer indicating the maximum number of records that can be  written to the bad-record-table.   Default value is 10000",
-                        "default": "10000",
-                        "value": {}
+                        "doc" : "A positive integer indicating the maximum number of records that can be
+written to the bad-record-table.",
+                        "value" :
+                        {
+                            "default": "10000"
+                        }
+                    },
+                    "bad_record_table_limit_per_input" :
+                    {
+                        "doc" : "For subscriptions, a positive integer indicating the maximum number
+of records that can be written to the bad-record-table per file/payload. Default value will be
+{bad_record_table_limit}@{key of input options} and total size of the table per rank is limited to
+{bad_record_table_limit}@{key of input options}.",
+                        "value" : {}
+                    },
+                    "bad_record_table_name" :
+                    {
+                        "doc" : "Name of a table to which records that were rejected are written.
+The bad-record-table has the following columns: line_number (long), line_rejected (string),
+error_message (string).  When {error_handling}@{key of input options} is
+{abort}@{choice of input.key options.error_handling}, bad records table is not populated.",
+                        "value" : {}
                     },
                     "batch_size":
                     {
-                        "doc": "Internal tuning parameter--number of records per batch when inserting data.",
-                        "default": "200000",
-                        "value": {}
+                        "doc": "Number of records to insert per batch when inserting data.",
+                        "value" :
+                        {
+                            "default": "50000"
+                        }
                     },
                     "column_formats":
                     {
-                        "doc": "For each target column specified, applies the column-property-bound format to the source data
-loaded into that column.  Each column format will contain a mapping of one or more of its column
-properties to an appropriate format for each property.  Currently supported column properties
-include date, time, & datetime. The parameter value must be formatted as a JSON string of maps of
-column names to maps of column properties to their corresponding column formats, e.g.,
+                        "doc": "For each target column specified, applies the column-property-bound
+format to the source data loaded into that column.  Each column format will contain a mapping of one
+or more of its column properties to an appropriate format for each property.  Currently supported
+column properties include date, time, and datetime. The parameter value must be formatted as a JSON
+string of maps of column names to maps of column properties to their corresponding column formats,
+e.g.,
 '{ \"order_date\" : { \"date\" : \"%Y.%m.%d\" }, \"order_time\" : { \"time\" : \"%H:%M:%S\" } }'.
 
 See {default_column_formats}@{key of input options} for valid format syntax.",
                         "value": {}
                     },
+                    "column_values_from_path":
+                    {
+                        "doc": "Column names read from file path.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
                     "columns_to_load":
                     {
-                        "doc": "Specifies a comma-delimited list of columns from the source data to
-load.  If more than one file is being loaded, this list applies to all files.
+                        "doc": "Specifies a comma-delimited list of source-data columns that supply
+the target table's columns. If more than one file is being loaded, this list applies to all files.
 
-Column numbers can be specified discretely or as a range.  For example, a value of '5,7,1..3' will
-insert values from the fifth column in the source data into the first column in the target table,
-from the seventh column in the source data into the second column in the target table, and from the
-first through third columns in the source data into the third through fifth columns in the target
-table.
+Mutually exclusive with {columns_to_skip}@{key of input options}.
 
-If the source data contains a header, column names matching the file header names may be provided
-instead of column numbers.  If the target table doesn't exist, the table will be created with the
-columns in this order.  If the target table does exist with columns in a different order than the
-source data, this list can be used to match the order of the target table.  For example, a value of
-'C, B, A' will create a three column table with column C, followed by column B, followed by column
-A; or will insert those fields in that order into a table created with columns in that order.  If
-the target table exists, the column names must match the source data field names for a name-mapping
-to be successful.",
+This list is a positional mapping onto the target table rather than a filter: the i-th entry
+identifies the source column that feeds the i-th column of the target table.
+
+Entries may be column numbers, column names, or empty.
+
+Column numbers are 1-based, specified discretely or as a range. For example, '5,7,,1..3' inserts the
+fifth source column into the first target column, the seventh into the second, null into the third,
+and the first through third into the fourth through sixth. A range may descend ('3..1') to reverse
+that group's order.  Zero is not a valid column number. Numbers are supported only for
+delimited-text and Avro sources.
+
+Column names are strings, matching the source-data field names -- either the file's header names or
+the names supplied by {name_columns_from_file}@{key of input options}. Requires that the source data
+have column names. Names are matched case-sensitively, and a name not present in the source will
+fail.
+
+An empty entry, acting as a placeholder meaning that no source column feeds the corresponding target
+column.
+
+Numbers and names cannot be mixed: a single non-numeric entry causes the entire list to be
+interpreted as names.
+
+If the target table does not exist, it is created with these columns in this order, and the list may
+name any subset of the source columns.
+
+If the target table already exists, the number of entries must equal the target table's column
+count. Use empty entries to pad the list to the target's width. Because the mapping is positional,
+this option can also reorder source columns into the target's column order -- for example 'C, B, A'
+for a target table whose columns are C, B, A.
+
+Note: specifying {columns_to_load}@{key of input options} disables server-side population of target
+columns that no source column feeds. Such columns receive NULL instead of their default value,
+'init_with_now', or 'init_with_uuid' value; if the column is non-nullable, the record is rejected.
+To have unfed target columns take their defaults, omit {columns_to_load}@{key of input options}
+and rely on name-based matching, optionally with {columns_to_skip}@{key of input options}.",
                         "value": {}
                     },
                     "columns_to_skip":
                     {
-                        "doc": "Specifies a comma-delimited list of columns from the source data to
-skip.  Mutually exclusive to columns_to_load. ",
+                        "doc": "Specifies a comma-delimited list of source-data columns to exclude
+from the load. If more than one file is being loaded, this list applies to all files.
+
+Mutually exclusive with {columns_to_load}@{key of input options}.
+
+Entries may be column names matching the source-data field names (the file's header names, or the
+names supplied by {name_columns_from_file}@{key of input options}, matched case-sensitively), or
+1-based column numbers. Numbers are supported only for delimited-text sources. Name-based entries
+require the source data to have column names.
+
+Unlike {columns_to_load}@{key of input options}, this option does not change how the remaining
+source columns are matched to the target table. Matching remains by name and is case-insensitive, so
+the order and number of source columns need not correspond to the target table's columns.
+
+Excluding a source column that corresponds to a target table column causes that target column to be
+populated from its default value, 'init_with_*' property, or null.  This makes
+{columns_to_skip}@{key of input options} the means of preferring a target column's default over a
+value present in the source data.
+
+Source columns that don't correspond to any target table column need not be listed; they are
+ignored.
+
+If the target table does not exist, the non-excluded source columns define the new table's columns,
+in source-data order.
+
+If the source data has no column names (no header row and no
+{name_columns_from_file}@{key of input options}) and this option is given as numbers, the remaining
+source columns are matched to target columns by position; the source column count must then equal
+the target table's column count plus the number of columns skipped.",
                         "value": {}
+                    },
+                    "compression_type":
+                    {
+                        "doc": "Source data compression type: which files are checked for compression. A checked file compressed as gzip, bzip2, zstd or lz4 is recognized by its format and decompressed; other files are read as is, so a load can mix compressed and uncompressed files. Compressed data that is corrupt or truncated fails the load. Only delimited_text and json files are decompressed; other file types accept only auto and none, and are read as is.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "none":
+                                {
+                                    "doc": "No decompression: files are read as is.",
+                                    "value": {}
+                                },
+                                "auto":
+                                {
+                                    "doc": "Decompress files whose names end in .gz, .bz2, .zst or .lz4.",
+                                    "value": {}
+                                },
+                                "gzip":
+                                {
+                                    "doc": "Check every file, whatever its name. Named for gzip, but any supported format is decompressed.",
+                                    "value": {}
+                                },
+                                "bzip2":
+                                {
+                                    "doc": "Check every file, whatever its name. Named for bzip2, but any supported format is decompressed.",
+                                    "value": {}
+                                },
+                                "zstd":
+                                {
+                                    "doc": "Check every file, whatever its name. Named for zstd, but any supported format is decompressed.",
+                                    "value": {}
+                                }
+                            },
+                            "default": "auto"
+                        }
+                    },
+                    "create_table_if_not_exists":
+                    {
+                        "doc": "If set to {true}@{choice of input.key options.create_table_if_not_exists}, creates the table specified by @{input table_name} if it does not already exist.  If set to {false}@{choice of input.key options.create_table_if_not_exists}, returns an error if the table does not already exist.  Not supported with {table_per_file}@{choice of input.key options.table_insert_mode}.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "true"
+                        }
+                    },
+                    "datalake_expression":
+                    {
+                        "doc": "Used by SQL planner, for datalake chunkskip optimization.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "datalake_fast_scan":
+                    {
+                        "doc": "Datalake fast-scan path: 'false' routes the scan through the classic external-files reader (log-sourced partition values are still honored).",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "datalake_table_format":
+                    {
+                        "doc": "Used by SQL planner: datalake table format ('delta'/'iceberg') of the scan target",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
                     },
                     "datasource_name":
                     {
-                        "doc":"Name of an existing external data source from which data file(s) specified in @{input filepaths} will be loaded",
+                        "doc":"Name of an existing external data source from which data file(s) specified in @{input filepaths} will be loaded.",
                         "value": {}
+                    },
+                    "debug_phase_delay_seconds" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" : { "internal_option": true }
                     },
                     "default_column_formats":
                     {
                         "doc": "Specifies the default format to be applied to source data loaded
 into columns with the corresponding column property.  Currently supported column properties include
-date, time, & datetime.  This default column-property-bound format can be overridden by specifying a
-column property & format for a given target column in {column_formats}@{key of input options}. For
+date, time, and datetime.  This default column-property-bound format can be overridden by specifying a
+column property and format for a given target column in {column_formats}@{key of input options}. For
 each specified annotation, the format will apply to all columns with that annotation unless a custom
 {column_formats}@{key of input options} for that annotation is specified.
 
@@ -488,6 +637,49 @@ requirements. For example, '{\"datetime\" : \"%m/%d/%Y %H:%M:%S\" }' would be us
 as \"05/04/2000 12:12:11\"",
                         "value": {}
                     },
+                    "delete_file_start_offset":
+                    {
+                        "doc": "Offset into file paths indicating the start of delete files.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "distribute_all":
+                    {
+                        "doc": "When table is not sharded, whether to send records to all ranks and toms.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "true"
+                        }
+                    },
+                    "enable_inplace_updates" :
+                    {
+                        "doc"  : "Applies only when upserting (when update_on_existing_pk is true). If set to true (the default), an existing record matched by primary key is modified in place. If set to false, the matched record is updated by deleting it and inserting a replacement (delete and insert), which prevents the change from being reflected in dependent materialized views until they are refreshed.",
+                        "value" :
+                        {
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "equality_delete_file_start_offset":
+                    {
+                        "doc": "Offset into file paths indicating the start of equality delete files.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
                     "error_handling":
                     {
                         "doc": "Specifies how errors should be handled upon insertion.",
@@ -500,9 +692,14 @@ as \"05/04/2000 12:12:11\"",
                                     "doc": "Records with missing columns are populated with nulls if possible; otherwise, the malformed records are skipped.",
                                     "value": {}
                                 },
-                                "ignore_bad_records":
+                                "skip":
                                 {
                                     "doc": "Malformed records are skipped.",
+                                    "value": {}
+                                },
+                                "ignore_bad_records":
+                                {
+                                    "doc": "Deprecated. Alias for {skip}@{choice of input.key options.error_handling}.",
                                     "value": {}
                                 },
                                 "abort":
@@ -511,7 +708,23 @@ as \"05/04/2000 12:12:11\"",
                                     "value": {}
                                 }
                             },
-                            "default": "permissive"
+                            "default": "abort"
+                        }
+                    },
+                    "expression":
+                    {
+                        "doc": "Used by SQL planner, for partial loading.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "external_data_source_conf":
+                    {
+                        "doc": "Internal cold_conf broadcast.",
+                        "value":
+                        {
+                            "internal_option": true
                         }
                     },
                     "file_type":
@@ -521,28 +734,78 @@ as \"05/04/2000 12:12:11\"",
                         {
                             "valid_choices":
                             {
+                                "avro":
+                                {
+                                    "doc": "Avro file format.",
+                                    "value": {}
+                                },
                                 "delimited_text":
                                 {
                                     "doc": "Delimited text file format; e.g., CSV, TSV, PSV, etc.",
                                     "value": {}
                                 },
-                                "parquet":
+                                "gdb":
                                 {
-                                    "doc": "Apache Parquet file format",
+                                    "doc": "Esri/GDB file format.",
                                     "value": {}
                                 },
                                 "json":
                                 {
-                                    "doc": "Json file format",
+                                    "doc": "JSON file format.",
+                                    "value": {}
+                                },
+                                "parquet":
+                                {
+                                    "doc": "Apache Parquet file format.",
                                     "value": {}
                                 },
                                 "shapefile":
                                 {
-                                    "doc": "ShapeFile file format",
+                                    "doc": "ShapeFile file format.",
                                     "value": {}
                                 }
                             },
                             "default": "delimited_text"
+                        }
+                    },
+                    "flatten_columns":
+                    {
+                        "doc": "Specifies how to handle nested columns.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "Break up nested columns to multiple columns.", "value": {} },
+                                "false": { "doc": "Treat nested columns as JSON columns instead of flattening.", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "gdal_configuration_options" :
+                    {
+                        "doc":"Comma separated list of gdal conf options, for the specific requests: key=value.",
+                        "value": {}
+                    },
+                    "ignore_existing_pk" :
+                    {
+                        "doc": "Specifies the record collision error-suppression policy for
+inserting into a table with a {primary key}@{link /concepts/tables/#primary-keys}, only used when
+not in upsert mode (upsert mode is disabled when {update_on_existing_pk}@{key of input options} is
+{false}@{choice of input.key options.update_on_existing_pk}).  If set to
+{true}@{choice of input.key options.ignore_existing_pk}, any record being inserted that is rejected
+for having primary key values that match those of an existing table record will be ignored with no
+error generated.  If {false}@{choice of input.key options.ignore_existing_pk}, the rejection of any
+record for having primary key values matching an existing record will result in an error being
+reported, as determined by {error_handling}@{key of input options}.  If the specified table does not
+have a primary key or if upsert mode is in effect ({update_on_existing_pk}@{key of input options} is
+{true}@{choice of input.key options.update_on_existing_pk}), then this option has no effect.",
+                        "value": {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "Ignore new records whose primary key values collide with those of existing records.", "value": {} },
+                                "false": { "doc": "Treat as errors any new records whose primary key values collide with those of existing records.", "value": {} }
+                            },
+                            "default": "false"
                         }
                     },
                     "infer_text_delimiter":
@@ -552,13 +815,13 @@ and field names in the header (if present).
 
 For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
                         "value": {
+                            "internal_option": true,
                             "valid_choices":
                             {
                                 "true": { "doc": "", "value": {} },
                                 "false": { "doc": "", "value": {} }
                             },
-                            "default": "false",
-                            "internal_option": true
+                            "default": "false"
                         }
                     },
                     "infer_text_has_header":
@@ -566,13 +829,13 @@ For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of
                         "doc": "Infer whether the source data contains a header row.",
                         "value":
                         {
+                            "internal_option": true,
                             "valid_choices":
                             {
                                 "true": { "doc": "", "value": {} },
                                 "false": { "doc": "", "value": {} }
                             },
-                            "default": "false",
-                            "internal_option": true
+                            "default": "false"
                         }
                     },
                     "ingestion_mode" :
@@ -580,12 +843,11 @@ For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of
                         "doc"  : "Whether to do a full load, dry run, or perform a type inference on the source data.",
                         "value" :
                         {
-                            "default" : "full",
                             "valid_choices" :
                             {
                                 "full" :
                                 {
-                                    "doc": "Run a type inference on the source data (if needed) and ingest",
+                                    "doc": "Run a type inference on the source data (if needed) and ingest.",
                                     "value" : {}
                                 },
                                 "dry_run" :
@@ -598,24 +860,110 @@ For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of
                                     "doc": "Infer the type of the source data and return, without ingesting any data.  The inferred type is returned in the response.",
                                     "value" : {}
                                 }
-                            }
+                            },
+                            "default" : "full"
                         }
+                    },
+                    "insert_records_distribution":
+                    {
+                        "doc": "When table is randomly sharded, insert records policy is to distribute all records randomly between ranks.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "valid_choices":
+                            {
+                                "auto": { "doc": "Apply internal logic.", "value": {} },
+                                "all": { "doc": "All ranks.", "value": {} },
+                                "local": { "doc": "Local rank only.", "value": {} }
+                            },
+                            "default": "auto"
+                        }
+                    },
+                    "json_key":
+                    {
+                        "doc": "Key in JSON string, where to read the records from (if not root array).",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "kafka_consumers_per_rank":
+                    {
+                        "doc" : "Number of Kafka consumer threads per rank (valid range 1-6).",
+                        "value":
+                        {
+                            "default": "1"
+                        }
+                    },
+                    "kafka_group_id":
+                    {
+                        "doc": "The group id to be used when consuming data from a Kafka topic (valid only for Kafka datasource subscriptions).",
+                        "value" : {}
+                    },
+                    "kafka_offset_reset_policy":
+                    {
+                        "doc": "Policy to determine whether the Kafka data consumption starts either at earliest offset or latest offset.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "earliest": { "doc": "", "value": {} },
+                                "latest": { "doc": "", "value": {} }
+                            },
+                            "default": "earliest"
+                        }
+                    },
+                    "kafka_optimistic_ingest":
+                    {
+                        "doc": "Enable optimistic ingestion where Kafka topic offsets and table data are committed independently to achieve parallelism.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "kafka_subscription_cancel_after":
+                    {
+                        "doc": "Sets the Kafka subscription lifespan (in minutes). Expired subscription will be cancelled automatically.",
+                        "value" : {}
+                    },
+                    "kafka_subscription_endtime":
+                    {
+                        "doc" : "Time at which the Kafka subscription is automatically cancelled. No value indicates a regular subscription with no expiry.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "kafka_type_inference_fetch_timeout":
+                    {
+                        "doc": "Maximum time to collect Kafka messages before type inferencing on the set of them.",
+                        "value": {}
+                    },
+                    "layer":
+                    {
+                        "doc": "Geo files layer(s) name(s): comma separated.",
+                        "value": {}
                     },
                     "loading_mode":
                     {
-                        "doc": "Scheme for distributing the extraction and loading of data from the source data file(s).",
+                        "doc": "Scheme for distributing the extraction and loading of data from the source data file(s). This option applies only when loading files that are local to the database.",
                         "value" :
                         {
                             "valid_choices" :
                             {
                                 "head":
                                 {
-                                	"doc": "The head node loads all data. All files must be available to the head node.",
-                                	"value": {}
+                                    "doc": "The head node loads all data. All files must be available to the head node.",
+                                    "value": {}
                                 },
                                 "distributed_shared":
                                 {
-                                	"doc": "The head node coordinates loading data by worker
+                                    "doc": "The head node coordinates loading data by worker
 processes across all nodes from shared files available to all workers.
 
 NOTE:
@@ -623,11 +971,11 @@ NOTE:
 Instead of existing on a shared source, the files can be duplicated on a source local to each host
 to improve performance, though the files must appear as the same data set from the perspective of
 all hosts performing the load.",
-                                	"value": {}
+                                    "value": {}
                                 },
                                 "distributed_local":
                                 {
-                                	"doc": "A single worker process on each node loads all files
+                                    "doc": "A single worker process on each node loads all files
 that are available to it. This option works best when each worker loads files from its own file
 system, to maximize performance. In order to avoid data duplication, either each worker performing
 the load needs to have visibility to a set of files unique to it (no file is visible to more than
@@ -640,37 +988,215 @@ If the target table doesn't exist, the table structure will be determined by the
 head node has no files local to it, it will be unable to determine the structure and the request
 will fail.
 
-This mode should not be used in conjuction with a data source, as data sources are seen by all
-worker processes as shared resources with no 'local' component.
-
 If the head node is configured to have no worker processes, no data strictly accessible to the head
 node will be loaded.",
-                                	"value": {}
+                                    "value": {}
                                 }
                             },
                             "default": "head"
                         }
                     },
+                    "local_time_offset":
+                    {
+                        "doc": "Apply an offset to Avro local timestamp columns.",
+                        "value" : {}
+                    },
+                    "logical_external_table_name":
+                    {
+                        "doc": "Name of the source logical external table.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "max_consecutive_invalid_schema_failure" :
+                    {
+                        "doc": "Max records to skip due to schema related errors, before failing.",
+                        "value" : {}
+                    },
+                    "max_records_to_load":
+                    {
+                        "doc": "Limit the number of records to load in this request: if this number
+is larger than {batch_size}@{key of input options}, then the number of records loaded will be
+limited to the next whole number of {batch_size}@{key of input options} (per working thread).",
+                        "value": {}
+                    },
+                    "name_columns_from_file":
+                    {
+                        "doc": "Specifies a comma-delimited list of column names to be used as the
+source-data column names. Supported for delimited-text sources only.
+
+The i-th name in this list applies to the i-th column in the file. If the file has a header row
+(i.e., {text_has_header}@{key of input options} is
+{true}@{choice of input.key options.text_has_header}), these names override the file's header names.
+If the file has no header row, these names become the source-data column names.
+
+Naming the source columns enables name-based matching against the target table's columns, and
+permits name-based {columns_to_load}@{key of input options} /
+{columns_to_skip}@{key of input options}, which otherwise require a header row.
+
+Note: for a source with no header row, supplying this option changes how source columns are matched
+to target columns -- from positional matching to matching by name. Target columns with no matching
+source column are then populated from their defaults or null rather than being filled positionally.
+
+The list is not validated against the file's actual column count. If it is shorter, the trailing
+source columns are left unnamed.",
+                        "value": {}
+                    },
+                    "num_readers_limit" :
+                    {
+                        "doc": "Number of readers limit, LOE than num_tasks_per_rank. Default is num_tasks_per_rank/4.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "num_tasks_per_rank":
+                    {
+                        "doc": "Number of tasks for reading file per rank. Default will be system configuration parameter, {external_file_reader_num_tasks}@{link /config/#config-main-external-files}.",
+                        "value": {}
+                    },
+                    "parquet_columns_concurrency":
+                    {
+                        "doc": "Multithread columns reading from parquet files true|false (default true).",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "pk_conflict_predicate_higher" :
+                    {
+                        "doc" : "The record with higher value for the column resolves the primary-key insert conflict.",
+                        "value": {"default": ""}
+                    },
+                    "pk_conflict_predicate_lower" :
+                    {
+                        "doc":"The record with lower value for the column resolves the primary-key insert conflict.",
+                        "value":{"default": ""}
+                    },
+                    "poll_interval":
+                    {
+                        "doc": "If {true}@{choice of input.key options.subscribe}, the number of
+seconds between attempts to load external files into the table.  If zero, polling will be continuous
+as long as data is found.  If no data is found, the interval will steadily increase to a maximum of
+60 seconds.",
+                        "value" :
+                        {
+                            "default": "0"
+                        }
+                    },
                     "primary_keys":
                     {
-                        "doc": "Optional: comma separated list of column names, to set as primary keys, when not specified in the type.",
-                        "value": {
-                            "default": ""
+                        "doc": "Comma separated list of column names to set as primary keys, when not specified in the type.",
+                        "value": {}
+                    },
+                    "puffin_delete_vectors":
+                    {
+                        "doc": "JSON-encoded map of data file paths to deleted row positions from iceberg v3 puffin deletion vectors.",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "randomize_file_order":
+                    {
+                        "doc": "Shuffle files list.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "schema_registry_connection_retries" :
+                    {
+                        "doc": "Confluent Schema registry connection timeout (in secs).",
+                        "value" : {}
+                    },
+                    "schema_registry_connection_timeout" :
+                    {
+                        "doc": "Confluent Schema registry connection timeout (in secs).",
+                        "value" : {}
+                    },
+                    "schema_registry_max_consecutive_connection_failures" :
+                    {
+                        "doc": "Max records to skip due to SR connection failures, before failing.",
+                        "value" : {}
+                    },
+                    "schema_registry_schema_id":
+                    {
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "schema_registry_schema_name":
+                    {
+                        "doc": "Name of the Avro schema in the schema registry to use when reading Avro records.",
+                        "value" : {}
+                    },
+                    "schema_registry_schema_version":
+                    {
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true
                         }
                     },
                     "shard_keys":
                     {
-                        "doc": "Optional: comma separated list of column names, to set as primary keys, when not specified in the type.",
-                        "value": {
-                            "default": ""
-                        }
+                        "doc": "Comma separated list of column names to set as shard keys, when not specified in the type.",
+                        "value": {}
                     },
-                    "test_head_loading_mode":
+                    "skip_lines":
                     {
-                        "doc": "When true rank0 loads all data. Same as loading_mode = head when no worker ranks are on same processor as rank0.",
-                        "value" :
+                        "doc": "Skip a number of lines from the beginning of the file.",
+                        "value" : {}
+                    },
+                    "start_offsets":
+                    {
+                        "doc": "Starting offsets by partition to fetch from kafka. A comma separated list of partition:offset pairs.",
+                        "value" : {}
+                    },
+                    "storage_provider_properties":
+                    {
+                        "doc" : "Storage provider specific properties in a JSON string.",
+                        "value":
                         {
                             "internal_option": true
+                        }
+                    },
+                    "store_points_as_xy":
+                    {
+                        "doc": "Ingest geometry objects into x,y[,z] columns, of type double, instead of into a geometry WKT/WKB type column. Only Point objects are ingested in this mode.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "store_points_as_xyz":
+                    {
+                        "doc": "Ingest geometry objects into x,y[,z] columns, of type double, instead of into a geometry WKT/WKB type column. Only Point objects are ingested in this mode.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
                         }
                     },
                     "subscribe":
@@ -686,11 +1212,34 @@ node will be loaded.",
                             "default": "false"
                         }
                     },
-                    "poll_interval":
+                    "table_insert_mode":
                     {
-                        "doc": "If {true}@{choice of input.key options.subscribe}, the number of seconds between attempts to load external files into the table.  If zero, polling will be continuous as long as data is found.  If no data is found, the interval will steadily increase to a maximum of 60 seconds.",
-                        "default": "0",
-                        "value":{}
+                        "doc": "Insertion scheme to use when inserting records from multiple shapefiles.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "single":
+                                {
+                                    "doc": "Insert all records into a single table.",
+                                    "value": {}
+                                },
+                                "table_per_file":
+                                {
+                                    "doc": "Insert records from each file into a new table corresponding to that file.",
+                                    "value": {}
+                                }
+                            },
+                            "default": "single"
+                        }
+                    },
+                    "test_head_loading_mode":
+                    {
+                        "doc": "When true, rank0 loads all data. Same as loading_mode = head when no worker ranks are on same processor as rank0.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "text_comment_string":
                     {
@@ -720,7 +1269,7 @@ For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of
 the source data.
 
 An 'a', 'b', 'f', 'n', 'r', 't', or 'v' preceded by an escape character will be interpreted as the
-ASCII bell, backspace, form feed, line feed, carriage return, horizontal tab, & vertical tab,
+ASCII bell, backspace, form feed, line feed, carriage return, horizontal tab, and vertical tab,
 respectively.  For example, the escape character followed by an 'n' will be interpreted as a newline
 within a field value.
 
@@ -754,7 +1303,7 @@ present).  Cannot be set to same value as {text_delimiter}@{key of input options
 For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
                         "value":
                         {
-                        	"default": "|"
+                            "default": "|"
                         }
                     },
                     "text_null_string":
@@ -765,7 +1314,7 @@ value in the source data.
 For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
                         "value":
                         {
-                        	"default": ""
+                            "default": "\\N"
                         }
                     },
                     "text_quote_character":
@@ -779,7 +1328,59 @@ character, effectively escaping it.  To not have a quote character, specify an e
 For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
                         "value":
                         {
-                        	"default": "\""
+                            "default": "\""
+                        }
+                    },
+                    "text_search_columns":
+                    {
+                        "doc": "Add 'text_search' property to internally inferenced string columns.
+Comma separated list of column names or '*' for all columns. To add 'text_search' property only to
+string columns greater than or equal to a minimum size, also set the
+{text_search_min_column_length}@{key of input options}",
+                        "value" : {}
+                    },
+                    "text_search_min_column_length":
+                    {
+                        "doc": "Set the minimum column size for strings to apply the 'text_search' property to. Used only when {text_search_columns}@{key of input options} has a value.",
+                        "value" : {}
+                    },
+                    "transformations" :
+                    {
+                        "doc"  : "Comma-separated expressions, one per target
+table column.  Each expression is evaluated per record.  Empty entries (two
+consecutive commas) mean no transformation for that column -- the value is
+resolved from the input record, table default, NULL, or an error.
+Expressions may reference input columns by name or by position ($1 for the
+first input column, $2 for the second, etc.).",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "trim_space":
+                    {
+                        "doc": "If set to {true}@{choice of input.key options.trim_space}, remove leading or trailing space from fields.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "truncate_strings":
+                    {
+                        "doc": "If set to {true}@{choice of input.key options.truncate_strings}, truncate string values that are longer than the column's type size.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
                         }
                     },
                     "truncate_table":
@@ -797,170 +1398,92 @@ For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of
                     },
                     "type_id":
                     {
-                        "doc": "Optional: ID of a currently registered type.",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "num_tasks_per_rank":
-                    {
-                        "doc": "Optional: number of tasks for reading file per rank. Default will be external_file_reader_num_tasks",
-                        "value": {}
-                    },
-                    "expression":
-                    {
-                        "doc": "used by sql plannar, for partial loading",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "type_inference_mode" :
-                    {
-                        "doc": "optimize type inference for:",
+                        "doc": "ID of a currently registered type.",
                         "value":
                         {
-                            "default" : "accuracy",
-                            "valid_choices" :
-                            {
-                                "accuracy" :
-                                {
-                                    "doc": "scans all data to get exactly-typed & sized columns for all data present",
-                                    "value" : {}
-                                },
-                                "speed" :
-                                {
-                                    "doc": "picks the widest possible column types so that 'all' values will fit with minimum data scanned",
-                                    "value" : {}
-                                }
-                            }
-                        }
-                    },
-                    "type_inference_num_records_per_scan":
-                    {
-                        "doc": "",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "type_inference_max_records_read":
-                    {
-                        "doc": "",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
+                            "internal_option": true
                         }
                     },
                     "type_inference_div_factor":
                     {
                         "doc": "",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
+                        "value":
+                        {
+                            "internal_option": true
                         }
                     },
-                    "max_records_to_load":
+                    "type_inference_max_records_read":
                     {
-                        "doc": "limit the number of records to load in this request",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
+                        "doc": "",
+                        "value":
+                        {
                         }
                     },
-                    "store_points_as_xy":
+                    "type_inference_mode" :
                     {
-                        "doc": "ingest geometry objects into x,y[,z] columns, of type double, instead of into a geometry WKT/WKB type column. Only Point objects are ingested in this mode.",
-                        "value": {
-                            "internal_option": true,
+                        "doc": "Optimize type inferencing for either speed or accuracy.",
+                        "value":
+                        {
                             "valid_choices" :
                             {
-                                "true": { "doc": "", "value": {} },
-                                "false": { "doc": "", "value": {} }
+                                "accuracy" :
+                                {
+                                    "doc": "Scans data to get exactly-typed and sized columns for all data scanned.",
+                                    "value" : {}
+                                },
+                                "speed" :
+                                {
+                                    "doc": "Scans data and picks the widest possible column types so that 'all' values will fit with minimum data scanned.",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "accuracy"
+                        }
+                    },
+                    "type_inference_num_records_per_scan":
+                    {
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "update_on_existing_pk":
+                    {
+                        "doc": "Specifies the record collision policy for inserting into a table
+with a {primary key}@{link /concepts/tables/#primary-keys}. If set to
+{true}@{choice of input.key options.update_on_existing_pk}, any existing table record with primary
+key values that match those of a record being inserted will be replaced by that new record (the new
+data will be 'upserted'). If set to {false}@{choice of input.key options.update_on_existing_pk},
+any existing table record with primary key values that match those of a record being inserted will
+remain unchanged, while the new record will be rejected and the error handled as determined by
+{ignore_existing_pk}@{key of input options} and {error_handling}@{key of input options}.  If the
+specified table does not have a primary key, then this option has no effect.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "Upsert new records when primary keys match existing records.", "value": {} },
+                                "false": { "doc": "Reject new records when primary keys match existing records.", "value": {} }
                             },
                             "default": "false"
                         }
                     },
-                    "store_points_as_xyz":
+                    "use_vended_credentials":
                     {
-                        "doc": "ingest geometry objects into x,y[,z] columns, of type double, instead of into a geometry WKT/WKB type column. Only Point objects are ingested in this mode.",
-                        "value": {
-                            "internal_option": true,
-                            "valid_choices" :
-                            {
-                                "true": { "doc": "", "value": {} },
-                                "false": { "doc": "", "value": {} }
-                            },
-                            "default": "false"
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true
                         }
                     },
-                    "logical_external_table_name":
+                    "uuid":
                     {
-                        "doc": "Optional: Name of the source logical external table ",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
+                        "doc": "",
+                        "value":
+                        {
+                            "internal_option": true
                         }
-                    },
-                    "column_values_from_path":
-                    {
-                        "doc": "Optional: column names read from file path ",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "external_data_source_conf":
-                    {
-                        "doc": "Optional: internal cold_conf broadcast",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "table_insert_mode":
-                    {
-                        "doc": "Optional: table_insert_mode. When inserting records from multiple files: if table_per_file then insert from each file into a new table. Currently supported only for shapefiles.",
-                        "value": {
-                            "default": "single",
-                            "valid_choices" :
-                            {
-                                "single": { "doc": "", "value": {} },
-                                "table_per_file": { "doc": "", "value": {} }
-                            }
-                        }
-                    },
-                    "layer":
-                    {
-                        "doc": "Optional: shapefile layer name",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "kafka_group_id":
-                    {
-                        "doc": "The group id to be used consuming data from a kakfa topic (valid only for kafka datasource subscriptions).",
-                        "value" : {}
-                    },
-                    "kafka_type_inference_fetch_timeout":
-                    {
-                        "doc": "<DEVELOPER>",
-                        "value": {
-                            "internal_option": true,
-                            "default": ""
-                        }
-                    },
-                    "text_search_columns":
-                    {
-                        "doc": "Add 'text_search' property to internally inferenced string columns. Comma seperated list of column names or '*' for all columns. To add text_search property only to string columns of minimum size, set also the option 'text_search_min_column_length'",
-                        "value" : {}
-                    },
-                    "text_search_min_column_length":
-                    {
-                        "doc": "Set minimum column size. Used only when 'text_search_columns' has a value.",
-                        "value" : {}
                     }
                 }
             }

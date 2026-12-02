@@ -21,7 +21,7 @@ column and value columns in the result table indicate the pivoted column name
 and values respectively. 
 
 The response is returned as a dynamic schema. For details see:
-{dynamic schemas documentation}@{link /api/#dynamic-schemas}.",
+{dynamic schemas documentation}@{link /api/concepts/#dynamic-schemas}.",
     "fields": [
         {
             "name": "table_name",
@@ -77,7 +77,12 @@ The response is returned as a dynamic schema. For details see:
                     },
                     "json" :
                     {
-                    "doc": "Indicates that the returned records should be json encoded.",
+                    "doc": "Indicates that the returned records should be JSON-encoded.",
+                    "value" : {}
+                    },
+                    "arrow" :
+                    {
+                    "doc": "Indicates that the returned records should be encoded as an Arrow IPC stream, returned in @{output binary_encoded_response}.",
                     "value" : {}
                     }
                 },
@@ -100,6 +105,27 @@ The response is returned as a dynamic schema. For details see:
                 "default": {},
                 "valid_keys" :
                 {
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of {result_table}@{key of input options}. If {result_table_persist}@{key of input options} is {false}@{choice of input.key options.result_table_persist} (or unspecified), then this is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_result_table_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
                         "doc": "[DEPRECATED--please specify the containing schema as part of {result_table}@{key of input options} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema which is to contain the table specified in {result_table}@{key of input options}. If the schema is non-existent, it will be automatically created.",
@@ -158,6 +184,16 @@ The response is returned as a dynamic schema. For details see:
                         "doc"  : "Indicates the target maximum data size for each column in a chunk to be used for the result table. Must be used in combination with the {result_table}@{key of input options} option.",
                         "value" : {}
                     },
+                    "chunk_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for all columns in a chunk to be used for the result table. Must be used in combination with the {result_table}@{key of input options} option.",
+                        "value" : {}
+                    },
+                    "compression_codec" :
+                    {
+                        "doc"  : "The default {compression codec}@{link /concepts/column_compression/} for the result table's columns.",
+                        "value" : {}
+                    },
                     "limit" :
                     {
                         "doc": "The number of records to keep.",
@@ -181,7 +217,7 @@ The response is returned as a dynamic schema. For details see:
                     },
                     "view_id" :
                     {
-                        "doc"  : "view this result table is part of",
+                        "doc"  : "View this result table is part of.",
                         "value" :
                         {
                             "default": ""

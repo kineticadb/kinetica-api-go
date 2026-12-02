@@ -511,9 +511,18 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
             "value":
             {
                 "default": {},
-		"valid_keys" :
-		{
-	            "chunk_skipping" :
+                "valid_keys" :
+                {
+                    "apply_log" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "chunk_skipping" :
                     {
                         "doc"  : "<DEVELOPER>",
                         "value" :
@@ -521,8 +530,26 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
                             "default" : "true",
                             "internal_option": true
                         }
+                    },
+                    "heatmap_mode" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "count",
+                            "internal_option": true
+                        }
+                    },
+                    "reverse_colormap" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
                     }
-		}
+                }
             }
         }
     ]

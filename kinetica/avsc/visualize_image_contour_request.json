@@ -146,20 +146,20 @@
                     },
                     "bg_color": {
                         "value_type": "long",
-                        "doc": "Background color of the generated image. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value)",
+                        "doc": "Background color of the generated image. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value).",
                         "value": {
                             "default": "00000000"
                         }
                     },
                     "text_color": {
                         "value_type": "long",
-                        "doc": "Color for the labels when enabled. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value)",
+                        "doc": "Color for the labels when enabled. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value).",
                         "value": {
                             "default": "FF000000"
                         }
                     },
                     "colormap": {
-                        "doc": "Colormap for contours or fill-in regions when enabled. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value)",
+                        "doc": "Colormap for contours or fill-in regions when enabled. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value).",
                         "value": {
                             "default": "jet",
                             "valid_choices": {
@@ -539,7 +539,7 @@
                                     "value": {}
                                 },
                                 "FILL_RATIO": {
-                                    "doc": "Internal Use Only: Used when auto-adjust is on; gives density and distribution estimates to adjust the grid size",
+                                    "doc": "Internal Use Only: Used when auto-adjust is on; gives density and distribution estimates to adjust the grid size.",
                                     "value": {}
                                 }
                             },

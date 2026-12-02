@@ -13,7 +13,7 @@
         {
             "name": "type_name",
             "type": "string",
-            "doc": "",
+            "doc": "The name of the type of the returned records.",
             "value":
             {
                 "semantics":
@@ -26,7 +26,7 @@
         {
             "name": "type_schema",
             "type": "string",
-            "doc": "Avro schema of @{output records_binary} or @{output records_json}",
+            "doc": "Avro schema of @{output records_binary} or @{output records_json}.",
             "value":
             {
                 "semantics":
@@ -102,7 +102,17 @@
                 {
                     "data_rerouted" :
                     {
-                        "doc" : "When present, indicates that data retrieved in a multi-head get was rerouted internally due to shard assignments changing. The value will be the shard array version used to re-route",
+                        "doc" : "When present, indicates that data retrieved in a multi-head get was rerouted internally due to shard assignments changing. The value will be the shard array version used to re-route.",
+                        "value": { "internal_option": "true" }
+                    },
+                    "chunks_processed" :
+                    {
+                        "doc" : "When present of form N:M where N and M are integers and N is the number of chunks not skipped and M is the total number of chunks.",
+                        "value": { "internal_option": "true" }
+                    },
+                    "sort_algorithm" :
+                    {
+                        "doc" : "Describes the algorithm used to sort the data, either top_values_sort or histogram_sort.",
                         "value": { "internal_option": "true" }
                     }
                 }

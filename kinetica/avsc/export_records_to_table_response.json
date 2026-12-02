@@ -1,0 +1,42 @@
+{
+    "endpoint": "/export/records/totable",
+    "type": "record",
+    "name": "export_records_to_table_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "table_name", 
+            "type": "string", 
+            "doc": "Value of @{input table_name}.", 
+            "value": {}
+        }, 
+        {
+            "name": "count_inserted",
+            "type": "long",
+            "doc":  "Number of records inserted into the target table.",
+            "value": {}
+        },
+        {
+            "name": "count_skipped",
+            "type": "long",
+            "doc":  "Number of records skipped.",
+            "value": {}
+        },
+        {
+            "name": "count_updated",
+            "doc":  "[Not yet implemented]  Number of records updated within the target table.",
+            "type": "long",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

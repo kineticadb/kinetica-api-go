@@ -12,7 +12,9 @@
         {
             "name": "table_name",
             "type": "string",
-            "doc": "Name of a table, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.  Must be an existing table.",
+            "doc": "Name of a table, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.
+Must be an existing table.  A value of '*' collects statistics on every user table the caller may read (excluding system schemas, views, and temporary tables);
+when used, @{input column_names} must be '*'.",
             "value":
             {
                 "is_input_table_name": true
@@ -24,7 +26,8 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of one or more column names in @{input table_name} for which to collect statistics (cardinality, mean value, etc.).",
+            "doc": "List of one or more column names in @{input table_name} for which to collect statistics (cardinality, mean value, etc.).
+A single entry of '*' expands to every collectable column on the table (geometry, vector, JSON, and array columns are skipped).",
             "value": {}
         },
         {

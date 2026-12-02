@@ -30,7 +30,7 @@
                 {
                     "job_tag":
                     {
-                        "doc": "Job tag returned in call to create the job",
+                        "doc": "Job tag returned in call to create the job.",
                         "value": {}
                     }
                 }

@@ -1,0 +1,134 @@
+{
+    "endpoint": "/show/environment",
+    "type": "record",
+    "name": "show_environment_request",
+    "desc_name": "Show Environment",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Show information about a environment.",
+    "doc": "Shows information about a specified {user-defined function}@{link /concepts/udf/} (UDF) environment or all environments.",
+    "fields": [
+        {
+            "name": "environment_name",
+            "type": "string",
+            "doc": "Name of the environment on which to retrieve information. The name must refer to a currently existing environment. If '*' or an empty value is specified, information about all environments will be returned.",
+            "value": 
+            {
+                "default": ""
+            }
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+             {
+                "default": {},
+                "valid_keys" :
+                {
+                    "no_error_if_not_exists":
+                    {
+                        "doc" : "If {true}@{choice of input.key options.no_error_if_not_exists} and if the environment specified in @{input environment_name} does not exist, no error is returned. If {false}@{choice of input.key options.no_error_if_not_exists} and if the environment specified in @{input environment_name} does not exist, then an error is returned.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "show_names_only":
+                    {
+                        "doc" : "If {true}@{choice of input.key options.show_names_only} only return the names of the installed environments and omit package listing.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "check":
+                    {
+                        "doc": "<INTERNAL> Checks the environment for broken or missing dependencies, etc.",
+                        "value" :
+                        {
+                            "internal_option":true,
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "show_path":
+                    {
+                        "doc": "<INTERNAL> Returns absolute path of directories where each environment is installed",
+                        "value" :
+                        {
+                            "internal_option":true,
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "show_package_requirements":
+                    {
+                        "doc": "<INTERNAL> Returns output of packages suitable for a requirements file",
+                        "value" :
+                        {
+                            "internal_option":true,
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "show_python_path":
+                    {
+                        "doc": "<INTERNAL> Returns absolute installation path of packaged python3",
+                        "value" :
+                        {
+                            "internal_option":true,
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "local_packages_only":
+                    {
+                        "doc": "<INTERNAL> Returns only packages installed in the virutal environment",
+                        "value" :
+                        {
+                            "internal_option":true,
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+             }
+        }
+    ]
+}

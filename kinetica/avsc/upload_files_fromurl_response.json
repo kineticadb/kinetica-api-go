@@ -1,0 +1,38 @@
+{
+    "endpoint": "/upload/files/fromurl", 
+    "type": "record", 
+    "name": "upload_files_fromurl_response", 
+    "doc": "", 
+    "fields": [
+        {
+            "name": "successful_file_names",
+            "type":
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of @{input file_names} that were successfully uploaded.",
+            "value": {}
+        },
+        {
+            "name": "successful_urls",
+            "type":
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of @{input urls} that were successfully uploaded.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

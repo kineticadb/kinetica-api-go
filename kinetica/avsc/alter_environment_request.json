@@ -1,0 +1,101 @@
+{
+    "endpoint": "/alter/environment",
+    "type": "record",
+    "name": "alter_environment_request",
+    "desc_name": "Alter UDF environment",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Alter an existing UDF environment",
+    "doc": "Alters an existing environment which can be referenced by a {user-defined function}@{link /concepts/udf/} (UDF).",
+    "fields": [
+        {
+            "name": "environment_name",
+            "type": "string",
+            "doc": "Name of the environment to be altered.",
+            "value": {}
+        },
+        {
+            "name": "action",
+            "type": "string",
+            "doc": "Modification operation to be applied.",
+            "value":
+            {
+                "valid_choices" :
+                {
+                    "install_package":
+                    {
+                        "doc" : "Install a python package from PyPI, an external data source or KiFS.",
+                        "value" : {}
+                    },
+                    "install_requirements":
+                    {
+                        "doc" : "Install packages from a requirements file.",
+                        "value" : {}
+                    },
+                    "uninstall_package":
+                    {
+                        "doc" : "Uninstall a python package.",
+                        "value" : {}
+                    },
+                    "uninstall_requirements":
+                    {
+                        "doc" : "Uninstall packages from a requirements file.",
+                        "value" : {}
+                    },
+                    "reset":
+                    {
+                        "doc" : "Uninstalls all packages in the environment and resets it to the original state at time of creation.",
+                        "value" : {}
+                    },
+                    "rebuild":
+                    {
+                        "doc" : "Recreates the environment and re-installs all packages, upgrades the packages if necessary based on dependencies.",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
+            "name": "value",
+            "type": "string",
+            "doc": "The value of the modification, depending on @{input action}.  For example, if @{input action} is {install_package}@{choice of input action}, this would be the python package name.
+
+If @{input action} is {install_requirements}@{choice of input action}, this would be the path of a requirements file from which to install packages.
+
+If an external data source is specified in {datasource_name}@{key of input options}, this can be the path to a wheel file or source archive.
+Alternatively, if installing from a file (wheel or source archive), the value may be a reference to a file in {KiFS}@{link /tools/kifs/}.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Optional parameters.",
+            "value": 
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "datasource_name":
+                    {
+                        "doc":"Name of an existing external data source from which packages specified in @{input value} can be loaded.",
+                        "value": {}
+                    },
+                    "data_source_conf":
+                    {
+                        "doc": "Internal cold_conf broadcast.",
+                        "value": 
+                        {
+                            "internal_option": true,
+                            "default": ""
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

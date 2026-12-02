@@ -8,8 +8,7 @@
     "is_single_table_oriented": false,
     "short_doc" : "Generate vector tiles from specified tables",
     "generate" : "NO_DOCS",
-    "doc"  : "For internal use only. Generates the vector tiles requested using the given tables and parameters",
-
+    "doc"  : "For internal use only. Generates the vector tiles requested using the given tables and parameters.",
     "fields" : [
         {
             "name" : "table_names",

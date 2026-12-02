@@ -13,7 +13,7 @@
         {
             "name": "registry_name",
             "type": "string",
-            "doc": "Name of the container registry" ,
+            "doc": "Name of the container registry.",
             "value":{}
         } ,
         {

@@ -13,22 +13,22 @@
         {
             "name": "model_name",
             "type": "string",
-            "doc": "Name of the model to be evaluated" ,
+            "doc": "Name of the model to be evaluated.",
             "value":{}
 
         },
         {
             "name": "replicas",
             "type": "int",
-            "doc": "Number of replicas" ,
-            "default" : {},
+            "doc": "Number of replicas.",
+            "default" : 1,
             "value":{}
 
         },     
         {
             "name": "deployment_mode",
             "type": "string",
-            "doc": "Type of the deployment" ,
+            "doc": "Type of the deployment.",
             "default" : "BATCH",
             "value":{}
 
@@ -36,14 +36,14 @@
         {
             "name": "source_table",
             "type": "string",
-            "doc": "Name of the source table",
+            "doc": "Name of the source table.",
             "value":{}
 
         },       
         {
             "name": "destination_table",
             "type": "string",
-            "doc": "Output table" ,
+            "doc": "Output table.",
             "value":{}
 
         },

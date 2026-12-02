@@ -11,13 +11,13 @@
         {
             "name": "registry_name",
             "type": "string",
-            "doc": "Name of the registry to be created",
+            "doc": "Name of the registry to be created.",
             "value":{}
         },
         {
             "name": "entity_id",
             "type": "int",
-            "doc": "The entity id of the container registry",
+            "doc": "The entity id of the container registry.",
             "value":{}
 
         },
@@ -34,7 +34,7 @@
                 "valid_keys" : {
                     "kml_response" :
                     {
-                        "doc": "KML response",
+                        "doc": "KML response.",
                         "value" : {}
                     } 
                 }

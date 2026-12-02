@@ -12,7 +12,7 @@
         {
             "name": "directory_name",
             "type": "string",
-            "doc": "Name of the directory in KiFS to be deleted. The directory must contain no files, unless {recursive}@{key of input options} is {true}@{choice of input.key options.recursive}",
+            "doc": "Name of the directory in KiFS to be deleted. The directory must contain no files, unless {recursive}@{key of input options} is {true}@{choice of input.key options.recursive}.",
             "value": {}
         },
         {
@@ -51,7 +51,7 @@
                     },
                     "no_error_if_not_exists": 
                     {
-                        "doc" : "If {true}@{choice of input.key options.no_error_if_not_exists}, no error is returned if specified directory does not exist",
+                        "doc" : "If {true}@{choice of input.key options.no_error_if_not_exists}, no error is returned if specified directory does not exist.",
                         "value" : 
                         {
                             "valid_choices" : 
@@ -72,7 +72,7 @@
                     },
                     "delete_all_directories":
                     {
-                        "doc": "<INTERNAL> If true all directories are deleted except for system-created directories. All files in all directories are deleted.",
+                        "doc": "<INTERNAL> If true all directories are deleted except for home directories. All files in all directories are deleted.",
                         "value":
                         {
                             "valid_choices" : 

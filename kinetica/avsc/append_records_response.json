@@ -8,7 +8,7 @@
         {
             "name": "table_name",
             "type": "string",
-            "doc": "",
+            "doc": "The name of the table to which the records were appended.",
             "value": {}
         },
         {
@@ -19,7 +19,38 @@
                 "values" : "string"
             }, 
             "doc": "Additional information.", 
-            "value": {}
-        }
+              "value": 
+            {
+                "default" : {},
+                "valid_keys" :
+                {
+                    "fast_path" :
+                    {
+                        "doc": "True if the fast path was used.",
+                        "value": { "internal_option": true }
+                    },
+                    "reshard" :
+                    {
+                        "doc" : "True if the append required a reshard.",
+                        "value": { "internal_option": true }
+                    },
+                    "replicate" :
+                    {
+                        "doc" : "True if the append required replicating.",
+                        "value": { "internal_option": true }
+                    },
+                    "has_more_records" :
+                    {
+                        "doc" : "True if the append was truncated by the input limit.",
+                        "value": { "internal_option": true }
+                    },
+                    "window_prefilter_dropped" :
+                    {
+                        "doc" : "Number of source rows the window function qualify pre-filter dropped.  Present only when the pre-filter ran.",
+                        "value": { "internal_option": true }
+                    }
+                }
+	    }
+	}
     ]
 }

@@ -16,7 +16,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of model names",
+            "doc": "List of model names.",
             "value":
             {
                 "default":{}

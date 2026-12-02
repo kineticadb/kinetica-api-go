@@ -107,10 +107,27 @@ will be invoked.",
                             "default": "0"
                         }
                     },
+                    "set_environment":
+                    {
+                        "doc"  : "A python environment to use when executing the proc. Must be an existing environment, else an error will be returned.",
+                        "value":
+                        {
+                            "default": ""
+                        }
+                    },
                     "type_id" :
                     {
                         "doc": "<DEVELOPER>",
                         "value":  { "internal_option": true }
+                    },
+                    "last_modified_time" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "0"
+                        }
                     }
                 }
             }

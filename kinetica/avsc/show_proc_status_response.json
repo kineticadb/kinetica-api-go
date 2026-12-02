@@ -112,6 +112,10 @@
                     "error": {
                         "doc": "The proc instance failed with an error.",
                         "value": {}
+                    },
+                    "none": {
+                        "doc": "The proc instance does not have a status, i.e. it has not yet ran.",
+                        "value": {}
                     }
                 }
             }
@@ -146,6 +150,10 @@
                                 },
                                 "error": {
                                     "doc": "The proc instance failed with an error.",
+                                    "value": {}
+                                },
+                                "none": {
+                                    "doc": "The proc instance does not have a status, i.e. it has not yet ran.",
                                     "value": {}
                                 }
                             }

@@ -1,0 +1,78 @@
+{
+    "endpoint": "/export/query/metrics",
+    "type": "record",
+    "name": "export_query_metrics_request",
+    "desc_name": "Export Query Metrics",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Export query metrics to a given destination.",
+    "doc": "Export query metrics to a given destination.",
+    "fields": [
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "expression":
+                    {
+                        "doc" : "Filter for multi query export.",
+                        "value": {}
+                    },
+                    "filepath":
+                    {
+                        "doc" : "Path to export target specified as a filename or existing directory.",
+                        "value": {}
+                    },
+                    "format" :
+                    {
+                        "doc"  : "Specifies which format to export the metrics.",
+                        "value":
+                        {
+                            "default": "json",
+                            "valid_choices" :
+                            {
+                                "json" : { "doc" : "Generic JSON output.", "value" : {} },
+                                "json_trace_event" : { "doc" : "Chromium/Perfetto trace event format.", "value" : {} }
+                            }
+                        }
+                    },
+                    "job_id" :
+                    {
+                        "doc" : "Export query metrics for the currently running job.",
+                        "value": {}
+                    },
+                    "limit" :
+                    {
+                        "doc"  : "Record limit per file for multi query export.",
+                        "value": {}
+                    },
+                    "min_duration_ms":
+                    {
+                        "doc": "Minimum duration of an event to be exported (in milliseconds).",
+                        "value": { "internal_option" : true }
+                    },
+                    "rank":
+                    {
+                        "doc": "Only show information for the given rank number.",
+                        "value": { "internal_option" : true }
+                    },
+                    "source_table":
+                    {
+                        "doc": "Source of metric records.",
+                        "value": { "internal_option" : true }
+                    }
+                }
+            }
+        }
+    ]
+}
+

@@ -1,0 +1,149 @@
+{
+    "endpoint": "/export/records/totable",
+    "type": "record",
+    "name": "export_records_to_table_request",
+    "desc_name": "Export Records to External Database Table",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Exports records from source table to the specified target table in an external database",
+    "doc": "Exports records from source table to the specified target table in an external database.",
+    "fields": [
+        {
+            "name": "table_name",
+            "type": "string",
+            "doc": "Name of the table from which the data will be exported to remote database, in
+[schema_name.]table_name format, using standard
+{name resolution rules}@{link /concepts/tables/#table-name-resolution}.",
+            "value": {}
+        },
+        {
+            "name": "remote_query",
+            "type": "string",
+            "doc": "Parameterized insert query to export gpudb table data into remote database." ,
+            "value": {
+                "default": ""
+            }
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys":
+                {
+                    "batch_size":
+                    {
+                        "doc": "Batch size, which determines how many rows to export per round trip.",
+                        "value": {
+                            "default": "200000"
+                        }
+                    },
+                    "datasink_name":
+                    {
+                        "doc":"Name of an existing external data sink to which table name specified in @{input table_name} will be exported.",
+                        "value": {}
+                    },
+                    "jdbc_session_init_statement":
+                    {
+                        "doc": "Executes the statement per each JDBC session before doing actual load.",
+                        "value": {
+                            "default": ""
+                        }
+                    },
+                    "jdbc_connection_init_statement":
+                    {
+                        "doc": "Executes the statement once before doing actual load.",
+                        "value": {
+                            "default": ""
+                        }
+                    },
+                    "remote_table": 
+                    {
+                        "doc": "Name of the target table to which source table is exported. When this option is specified remote_query cannot be specified." ,
+                        "value": {
+                            "default": ""
+                        }
+                    },
+                    "split_input_data":
+                    {
+                        "doc": "Internal cold_conf broadcast.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false"
+                        }
+                    },
+                    "use_st_geomfrom_casts":
+                    {
+                        "doc": "Wraps parameterized variables with st_geomfromtext or st_geomfromwkb based on source column type.",
+                        "value": {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "use_indexed_parameters":
+                    {
+                        "doc": "Uses $n style syntax when generating insert query for remote_table option.",
+                        "value": {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "offset" :
+                    {
+                        "doc": "A positive integer indicating the number of initial results to skip from @{input source_table_name}. The minimum allowed value is 0. The maximum allowed value is MAX_INT.",
+                        "value" :
+                        {
+                            "default": "0",
+                            "internal_option": true
+
+                        }
+                    },
+                    "limit" :
+                    {
+                        "doc": "A positive integer indicating the maximum number of results to be returned from @{input source_table_name}, or END_OF_SET (-9999) to indicate that the max number of results should be returned.",
+                        "value" :
+                        {
+                            "default": "-9999",
+                            "internal_option": true
+                        }
+                    },
+                    "split_size" :
+                    {
+                        "doc": "",
+                        "value" :
+                        {
+                            "default": "",
+                            "internal_option": true
+                        }
+                    },
+                    "quote_character" :
+                    {
+                        "doc": "",
+                        "value" :
+                        {
+                            "default": "",
+                            "internal_option": true
+                        }
+                    }
+
+
+                }
+            }
+        }
+    ]
+}

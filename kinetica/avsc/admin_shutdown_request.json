@@ -23,7 +23,6 @@
         },
         {
             "name": "options",
-            "doc": "Optional parameters.",
             "type":
             {
                 "type": "map",

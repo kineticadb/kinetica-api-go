@@ -28,7 +28,31 @@
             "doc": "Optional parameters.",
             "value":
             {
-                "default": {}
+                "default" : {},
+                "valid_keys" :
+                {
+                    "show_current_user" :
+                    {
+                        "doc": "If {true}@{choice of input.key options.show_current_user}, returns only security information for the current user.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     ]

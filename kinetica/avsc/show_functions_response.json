@@ -57,12 +57,14 @@
             {
                 "valid_choices" :
                 {
-                    "scalar" : {"doc" : "Scalar Function - 1", "value" : {}},
-                    "aggregate" : {"doc" : "Aggregate Function - 2", "value" : {}},
-                    "sql" : {"doc" : "SQL Procedure - 4", "value" : {}},
-                    "udf" : {"doc" : "User Defined Function - 8", "value" : {}},
-                    "cast" : {"doc" : "Cast Function - 16", "value" : {}},
-                    "nondeterministic" : {"doc" : "Non-deterministic Function - 256", "value" : {}}
+                    "scalar" : {"doc" : "Scalar Function - 1.", "value" : {}},
+                    "aggregate" : {"doc" : "Aggregate Function - 2.", "value" : {}},
+                    "sql" : {"doc" : "SQL Procedure - 4.", "value" : {}},
+                    "udf" : {"doc" : "User Defined Function - 8.", "value" : {}},
+                    "cast" : {"doc" : "Cast Function - 16.", "value" : {}},
+                    "never_null" : {"doc" : "Never returns NULL, even for NULL arguments - 32.", "value" : {}},
+                    "varies_per_row" : {"doc" : "Non-deterministic Function whose value varies per row, not only per query - 64.", "value" : {}},
+                    "nondeterministic" : {"doc" : "Non-deterministic Function - 256.", "value" : {}}
                 }
             } 
         },

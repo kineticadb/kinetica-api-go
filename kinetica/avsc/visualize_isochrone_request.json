@@ -11,7 +11,7 @@
 existing graph. Isolines represent curves of equal cost, with cost typically
 referring to the time or distance assigned as the weights of the underlying
 graph. See
-{Network Graphs & Solvers}@{link /graph_solver/network_graph_solver/}
+{Graphs and Solvers}@{link /graph_solver/network_graph_solver/}
 for more information on graphs.",
     "fields": [
         {
@@ -117,20 +117,20 @@ for more information on graphs.",
                     },
                     "bg_color": {
                         "value_type": "long",
-                        "doc": "When @{input generate_image} is set to {true}@{choice of input generate_image}, background color of the generated image. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value)",
+                        "doc": "When @{input generate_image} is set to {true}@{choice of input generate_image}, background color of the generated image. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value).",
                         "value": {
                             "default": "00000000"
                         }
                     },
                     "text_color": {
                         "value_type": "long",
-                        "doc": "When {add_labels}@{key of input contour_options} is set to {true}@{choice of input.key contour_options.add_labels}, color for the labels. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value)",
+                        "doc": "When {add_labels}@{key of input contour_options} is set to {true}@{choice of input.key contour_options.add_labels}, color for the labels. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value).",
                         "value": {
                             "default": "FF000000"
                         }
                     },
                     "colormap": {
-                        "doc": "Colormap for contours or fill-in regions when applicable. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value)",
+                        "doc": "Colormap for contours or fill-in regions when applicable. All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha value).",
                         "value": {
                             "default": "jet",
                             "valid_choices": {
@@ -442,7 +442,7 @@ for more information on graphs.",
         },
         {
             "name": "solve_options",
-            "doc": "Solver specific parameters",
+            "doc": "Solver specific parameters.",
             "type": {
                 "type": "map",
                 "values": "string"
@@ -485,7 +485,7 @@ for more information on graphs.",
         },        
         {
             "name": "contour_options",
-            "doc": "Solver specific parameters",
+            "doc": "Contour specific parameters.",
             "type": {
                 "type": "map",
                 "values": "string"
@@ -647,7 +647,7 @@ for more information on graphs.",
         },
         {
             "name": "options",
-            "doc": "Additional parameters",
+            "doc": "Additional parameters.",
             "type": {
                 "type": "map",
                 "values": "string"
@@ -710,16 +710,16 @@ for more information on graphs.",
                     },
                     "use_priority_queue_solvers": {
                         "type": "boolean",
-                        "doc": "sets the solver methods explicitly if true",
+                        "doc": "Sets the solver methods explicitly if true.",
                         "value": {
                             "default": "false",
                             "valid_choices": {
                               "true": {
-                                "doc": "uses the solvers scheduled for 'shortest_path' and 'inverse_shortest_path' based on solve_direction",
+                                "doc": "Uses the solvers scheduled for 'shortest_path' and 'inverse_shortest_path' based on {solve_direction}@{key of input options}.",
                                 "value": {}
                               },
                               "false": {
-                                "doc": "uses the solvers 'priority_queue' and 'inverse_priority_queue' based on solve_direction",
+                                "doc": "Uses the solvers 'priority_queue' and 'inverse_priority_queue' based on {solve_direction}@{key of input options}.",
                                 "value": {}
                               }
                             }
@@ -731,15 +731,15 @@ for more information on graphs.",
                         "value": {
                             "valid_choices": {
                                 "from_source": {
-                                    "doc": "Shortest path to get to the source (inverse Dijkstra)",
+                                    "doc": "Shortest path to get to the source (inverse Dijkstra).",
                                     "value": {}
                                 },
                                 "to_source": {
-                                    "doc": "Shortest path to source (Dijkstra)",
-                                    "value": {}                                    
+                                    "doc": "Shortest path to source (Dijkstra).",
+                                    "value": {}
                                 }
                             },
-                            "default": "from_source"                            
+                            "default": "from_source"
                         }
                     }
                 }

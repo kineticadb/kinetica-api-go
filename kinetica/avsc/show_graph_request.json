@@ -7,7 +7,7 @@
     "is_single_table_oriented": false,
     "type": "record",
     "doc": "Shows information and characteristics of graphs that exist on the graph server.",
-    "short_doc": "Info about graphs.",
+    "short_doc": "Show information about graphs.",
     "fields": [
         {
             "name": "graph_name",
@@ -52,6 +52,57 @@
                     "server_id": {
                         "doc": "Indicates which graph server(s) to send the request to. Default is to send to get information about all the servers.",
                         "value": {} 
+                    },
+                    "export_graph_schema": {
+                        "type": "boolean",
+                        "doc": "If true, generates the graph ontology (schema) as a DOT format string in the response info field under the key 'dot'.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_node_labelkeys": {
+                        "type": "boolean",
+                        "doc": "Collapses schema nodes based on the nodes' label keys if true. Otherwise, schema nodes are created from the node labels. Only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_edge_labelkeys": {
+                        "type": "boolean",
+                        "doc": "Collapses schema edges based on the edges' label keys if true. Otherwise, schema edges are created from the edge labels. Only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_full_search": {
+                        "type": "boolean",
+                        "doc": "If true, performs exhaustive edge search for accurate per-combo percentages. If false, uses single cached edge per label for faster generation. Only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
                     },
                     "bypass_client_check": {
                         "type": "boolean",

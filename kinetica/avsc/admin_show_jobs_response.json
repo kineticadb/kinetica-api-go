@@ -11,7 +11,7 @@
                 "type": "array",
                 "items": "long"
             },
-            "doc"  : "",
+            "doc"  : "The identifiers of the running or completed jobs.",
             "value" : { }
         },
         {
@@ -21,7 +21,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc"  : "",
+            "doc"  : "The current status of each job.",
             "value" : { }
         },
         {
@@ -31,7 +31,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc"  : "",
+            "doc"  : "The endpoint each job is executing (e.g. \"/insert/records\").",
             "value" : { }
         },
         {
@@ -41,7 +41,7 @@
                 "type": "array",
                 "items": "long"
             },
-            "doc"  : "",
+            "doc"  : "The epoch time, in milliseconds, at which each job was received.",
             "value" : { }
         },
         {
@@ -51,7 +51,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc"  : "",
+            "doc"  : "The identifier of the submitting or execute-as user for each job.",
             "value" : { }
         },
         {
@@ -60,7 +60,17 @@
                 "type" : "array",
                 "items" : "string"
             },
-            "doc"  : "",
+            "doc"  : "The IP address from which each job request originated.",
+            "value" : { }
+        },
+        {
+            "name" : "query_text",
+            "type" :  
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc"  : "The text of the query associated with each job, when applicable.",
             "value" : { }
         },
         {
@@ -70,7 +80,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc"  : "",
+            "doc"  : "Arbitrary user-provided data associated with each job.",
             "value" : { }
         },
                 {
@@ -80,7 +90,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc"  : "",
+            "doc"  : "Flags associated with each job.",
             "value" : { }
         },
         {
@@ -99,6 +109,11 @@
                     "job_tag" :
                     {
                         "doc":  "The job tag specified by the user or if unspecified by user, an internally generated unique identifier for the job across clusters.",
+                        "value": {}
+                    },
+                    "worker_info" :
+                    {
+                        "doc":  "Worker job information as JSON.",
                         "value": {}
                     }
                 }

@@ -23,12 +23,12 @@
                 "valid_keys" : { 
                     "count" :
                     {
-                        "doc": "Number of records in the final table",
+                        "doc": "Number of records in the final table.",
                         "value" : {}
                     },
                     "qualified_table_name":
                     {
-                        "doc" : "The fully qualified name of the result table (i.e. including the schema)",
+                        "doc" : "The fully qualified name of the result table (i.e. including the schema).",
                         "value" :
                         {
                             "is_qualified_output_table_name": true

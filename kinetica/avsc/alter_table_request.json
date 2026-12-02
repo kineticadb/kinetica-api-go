@@ -11,15 +11,19 @@
 available modifications include the following:
 
 Manage a table's columns--a column can be added, removed, or have its
-{type and properties}@{link /concepts/types/} modified, including
-whether it is {compressed}@{link /concepts/compression/} or not.
+{type and properties}@{link /concepts/types/} modified, including whether it is
+{dictionary encoded}@{link /concepts/dictionary_encoding/} or not.
 
 External tables cannot be modified except for their refresh method.
 
-Create or delete an {index}@{link /concepts/indexes/#column-index} on a
-particular column. This can speed up certain operations when using expressions
-containing equality or relational operators on indexed columns. This only
-applies to tables.
+Create or delete a {column}@{link /concepts/indexes/#column-index},
+{low-cardinality index}@{link /concepts/indexes/#low-cardinality-index},
+{chunk skip}@{link /concepts/indexes/#chunk-skip-index},
+{geospatial}@{link /concepts/indexes/#geospatial-index},
+{CAGRA}@{link /concepts/indexes/#cagra-index}, or
+{HNSW}@{link /concepts/indexes/#hnsw-index} index.
+This can speed up certain operations when using expressions containing equality
+or relational operators on indexed columns. This only applies to tables.
 
 Create or delete a {foreign key}@{link /concepts/tables/#foreign-key}
 on a particular column.
@@ -47,7 +51,9 @@ can be set to read-only, write-only, read/write, and no access.",
         {
             "name": "table_name",
             "type": "string",
-            "doc": "Table on which the operation will be performed, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.  Must be an existing table or view.",
+            "doc": "Table on which the operation will be performed, in [schema_name.]table_name format,
+using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.
+Must be an existing table or view.",
             "value":
             {
                 "is_input_table_name": true
@@ -56,7 +62,7 @@ can be set to read-only, write-only, read/write, and no access.",
         {
             "name": "action",
             "type": "string",
-            "doc": "Modification operation to be applied",
+            "doc": "Modification operation to be applied.",
             "value":
             {
                 "valid_choices" :
@@ -64,16 +70,39 @@ can be set to read-only, write-only, read/write, and no access.",
                     "allow_homogeneous_tables" :
                     {
                         "doc" : "No longer supported; action will be ignored.",
-                        "value" : {}
+                        "value" :
+                        {
+                           "internal_option": true
+                        }
                     },
                     "create_index" :
                     {
-                        "doc" : "Creates either a {column (attribute) index}@{link /concepts/indexes/#column-index} or {chunk skip index}@{link /concepts/indexes/#chunk-skip-index}, depending on the specified {index_type}@{key of input options}, on the column name specified in @{input value}. If this column already has the specified index, an error will be returned.",
+                        "doc" : "Creates a {column (attribute) index}@{link /concepts/indexes/#column-index},
+{low-cardinality index}@{link /concepts/indexes/#low-cardinality-index},
+{chunk skip index}@{link /concepts/indexes/#chunk-skip-index},
+{geospatial index}@{link /concepts/indexes/#geospatial-index},
+{CAGRA index}@{link /concepts/indexes/#cagra-index}, or
+{HNSW index}@{link /concepts/indexes/#hnsw-index}
+(depending on the specified {index_type}@{key of input options}), on the column name specified in @{input value}.
+If this column already has the specified index, an error will be returned.",
+                        "value" : {}
+                    },
+                    "refresh_index" :
+                    {
+                        "doc" : "Refreshes an index identified by {index_type}@{key of input options},
+on the column name specified in @{input value}. Currently applicable only to CAGRA indices.",
                         "value" : {}
                     },
                     "delete_index" :
                     {
-                        "doc" : "Deletes either a {column (attribute) index}@{link /concepts/indexes/#column-index} or {chunk skip index}@{link /concepts/indexes/#chunk-skip-index}, depending on the specified {index_type}@{key of input options}, on the column name specified in @{input value}. If this column does not have the specified index, an error will be returned.",
+                        "doc" : "Deletes a {column (attribute) index}@{link /concepts/indexes/#column-index},
+{low-cardinality index}@{link /concepts/indexes/#low-cardinality-index},
+{chunk skip index}@{link /concepts/indexes/#chunk-skip-index},
+{geospatial index}@{link /concepts/indexes/#geospatial-index},
+{CAGRA index}@{link /concepts/indexes/#cagra-index}, or
+{HNSW index}@{link /concepts/indexes/#hnsw-index}
+(depending on the specified {index_type}@{key of input options}), on the column name specified in @{input value}.
+If this column does not have the specified index, an error will be returned.",
                         "value" : {}
                     },
                     "move_to_collection" :
@@ -83,7 +112,9 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "move_to_schema" :
                     {
-                        "doc" : "Moves a table or view into a schema named @{input value}.  If the schema provided is non-existent, an error will be thrown. If @{input value} is empty, then the table or view will be placed in the user's default schema.",
+                        "doc" : "Moves a table or view into a schema named @{input value}.
+If the schema provided is nonexistent, an error will be thrown.
+If @{input value} is empty, then the table or view will be placed in the user's default schema.",
                         "value" : {}
                     },
                     "protected" :
@@ -93,7 +124,7 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "rename_table" :
                     {
-                        "doc" : "Renames a table or view within its current schema to @{input value}. Has the same naming restrictions as {tables}@{link /concepts/tables/}.",
+                        "doc" : "Renames a table or view to @{input value}. Has the same naming restrictions as {tables}@{link /concepts/tables/}.",
                         "value" : {}
                     },
                     "ttl" :
@@ -109,24 +140,49 @@ can be set to read-only, write-only, read/write, and no access.",
                            "internal_option": true
                         }
                     },
+                    "add_comment" :
+                    {
+                        "doc" : "Adds the comment specified in @{input value} to the table specified in @{input table_name}.
+Use {column_name}@{key of input options} to set the comment for a column.",
+                        "value" : {}
+                    },
                     "add_column" :
                     {
-                        "doc" : "Adds the column specified in @{input value} to the table specified in @{input table_name}.  Use {column_type}@{key of input options} and {column_properties}@{key of input options} in @{input options} to set the column's type and properties, respectively.",
+                        "doc" : "Adds the column specified in @{input value} to the table specified in @{input table_name}.
+Use {column_type}@{key of input options} and {column_properties}@{key of input options} in @{input options}
+to set the column's type and properties, respectively.",
                         "value" : {}
                     },
                     "change_column" :
                     {
-                        "doc" : "Changes type and properties of the column specified in @{input value}.  Use {column_type}@{key of input options} and {column_properties}@{key of input options} in @{input options} to set the column's type and properties, respectively. Note that primary key and/or shard key columns cannot be changed. All unchanging column properties must be listed for the change to take place, e.g., to add dictionary encoding to an existing 'char4' column, both 'char4' and 'dict' must be specified in the @{input options} map.",
+                        "doc" : "Changes type and properties of the column specified in @{input value}.
+Use {column_type}@{key of input options} and {column_properties}@{key of input options} in @{input options} to set
+the column's type and properties, respectively. Note that primary key and/or shard key columns cannot be changed.
+All unchanging column properties must be listed for the change to take place, e.g., to add dictionary encoding to
+an existing 'char4' column, both 'char4' and 'dict' must be specified in the @{input options} map.",
                         "value" : {}
                     },
                     "set_column_compression" :
                     {
-                        "doc" : "Modifies the {compression}@{link /concepts/compression/} setting on the column specified in @{input value} to the compression type specified in {compression_type}@{key of input options}. ",
-                        "value" : {}
+                        "doc" : "No longer supported; action will be ignored.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "delete_column" :
                     {
                         "doc" : "Deletes the column specified in @{input value} from the table specified in @{input table_name}.",
+                        "value" : {}
+                    },
+                    "set_default" :
+                    {
+                        "doc" : "Sets or replaces the default value expression for the column specified in @{input value}.  The new default is taken from {add_column_expression}@{key of input options}.  Existing properties on the column are preserved.",
+                        "value" : {}
+                    },
+                    "delete_default" :
+                    {
+                        "doc" : "Removes the default value expression from the column specified in @{input value}.  Other column properties are preserved.",
                         "value" : {}
                     },
                     "create_foreign_key" :
@@ -174,9 +230,19 @@ can be set to read-only, write-only, read/write, and no access.",
                         "doc" : "Sets the time to start periodic refreshes of this {materialized view}@{link /concepts/materialized_views/} to the datetime string specified in @{input value} with format 'YYYY-MM-DD HH:MM:SS'.  Subsequent refreshes occur at the specified time + N * the refresh period.",
                         "value" : {}
                     },
+                    "set_refresh_stop_time" :
+                    {
+                        "doc" : "Sets the time to stop periodic refreshes of this {materialized view}@{link /concepts/materialized_views/} to the datetime string specified in @{input value} with format 'YYYY-MM-DD HH:MM:SS'.",
+                        "value" : {}
+                    },
                     "set_refresh_period" :
                     {
                         "doc" : "Sets the time interval in seconds at which to refresh this {materialized view}@{link /concepts/materialized_views/} to the value specified in @{input value}.  Also, sets the refresh method to periodic if not already set.",
+                        "value" : {}
+                    },
+                    "set_refresh_span" :
+                    {
+                        "doc" : "Sets the future time-offset(in seconds) for the view refresh to stop.",
                         "value" : {}
                     },
                     "set_refresh_execute_as" :
@@ -189,6 +255,11 @@ can be set to read-only, write-only, read/write, and no access.",
                         "doc" : "Removes {text search}@{link /concepts/full_text_search/} attribute from all columns.",
                         "value" : {}
                     },
+                    "remove_shard_keys" :
+                    {
+                        "doc" : "Removes the shard key property from all columns, so that the table will be considered randomly sharded.  The data is not moved.  The @{input value} is ignored.",
+                        "value" : {}
+                    },
                     "set_strategy_definition" :
                     {
                         "doc" : "Sets the {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns to the one specified in @{input value}, replacing the existing tier strategy in its entirety.",
@@ -196,17 +267,47 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "cancel_datasource_subscription" :
                     {
-                        "doc" : "Permanently unsubscribe a data source that is loading continuously as a stream. The data source can be kafka / S3 / Azure.",
+                        "doc" : "Permanently unsubscribe a data source that is loading continuously as a stream. The data source can be Kafka / S3 / Azure / GCS.",
                         "value" : {}
                     },
+                    "drop_datasource_subscription" :
+                    {
+                        "doc" : "Permanently delete a cancelled data source subscription.",
+                        "value" : {}
+                    },                    
                     "pause_datasource_subscription" :
                     {
-                        "doc" : "Temporarily unsubscribe a data source that is loading continuously as a stream. The data source can be kafka / S3 / Azure.",
+                        "doc" : "Temporarily unsubscribe a data source that is loading continuously as a stream. The data source can be Kafka / S3 / Azure / GCS.",
                         "value" : {}
-                    } ,
+                    },
                     "resume_datasource_subscription" :
                     {
-                        "doc" : "Resubscribe to a paused data source subscription. The data source can be kafka / S3 / Azure.",
+                        "doc" : "Resubscribe to a paused data source subscription. The data source can be Kafka / S3 / Azure / GCS.",
+                        "value" : {}
+                    },
+                    "change_owner" :
+                    {
+                        "doc" : "Change the owner resource group of the table.",
+                        "value" : {}
+                    },
+                    "set_load_vectors_policy" :
+                    {
+                        "doc" : "Set startup data loading scheme for the table; see description of 'load_vectors_policy' in @{endpoint /create/table} for possible values for @{input value}.",
+                        "value" : {}
+                    },    
+                    "set_build_pk_index_policy" :
+                    {
+                        "doc" : "Set startup primary key generation scheme for the table; see description of 'build_pk_index_policy' in @{endpoint /create/table} for possible values for @{input value}.",
+                        "value" : {}
+                    },    
+                    "set_build_materialized_view_policy" :
+                    {
+                        "doc" : "Set startup rebuilding scheme for the materialized view; see description of 'build_materialized_view_policy' in @{endpoint /create/materializedview} for possible values for @{input value}.",
+                        "value" : {}
+                    },
+                    "rebuild_text_search_index" :
+                    {
+                        "doc" : "Drops and rebuilds the {text search}@{link /concepts/full_text_search/} index for the table from current type metadata and chunk storage. Use this to repair a text-search index left incomplete by an interrupted or failed rebuild (for example, after a crash during an add-column that requested text search): re-running the original add_column will not work because the column already exists. This action is also dispatched automatically by @{endpoint /alter/table/columns} after add_column completions that require a full re-index. The @{input value} is ignored.",
                         "value" : {}
                     }
                 }
@@ -215,7 +316,13 @@ can be set to read-only, write-only, read/write, and no access.",
         {
             "name": "value",
             "type": "string",
-            "doc": "The value of the modification, depending on @{input action}.  For example, if @{input action} is {add_column}@{choice of input action}, this would be the column name; while the column's definition would be covered by the {column_type}@{key of input options}, {column_properties}@{key of input options}, {column_default_value}@{key of input options}, and {add_column_expression}@{key of input options} in @{input options}.  If @{input action} is {ttl}@{choice of input action}, it would be the number of minutes for the new TTL. If @{input action} is {refresh}@{choice of input action}, this field would be blank.",
+            "doc": "The value of the modification, depending on @{input action}.
+For example, if @{input action} is {add_column}@{choice of input action}, this would be the column name;
+while the column's definition would be covered by the {column_type}@{key of input options},
+{column_properties}@{key of input options}, {column_default_value}@{key of input options},
+and {add_column_expression}@{key of input options} in @{input options}.
+If @{input action} is {ttl}@{choice of input action}, it would be the number of minutes for the new TTL.
+If @{input action} is {refresh}@{choice of input action}, this field would be blank.",
             "value": {}
         },
         {
@@ -247,12 +354,12 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "column_default_value" :
                     {
-                        "doc" : "When adding a column, set a default value for existing records.  For nullable columns, the default value will be null, regardless of data type.",
+                        "doc" : "When adding a column, set a literal default value for existing records.  For nullable columns, the default value will be null, regardless of data type.  Also persisted as the column's default for future inserts that omit the column.",
                         "value" : {}
                     },
                     "column_properties" :
                     {
-                        "doc" : "When adding or changing a column, set the column properties (strings, separated by a comma: data, store_only, text_search, char8, int8 etc).",
+                        "doc" : "When adding or changing a column, set the column properties (strings, separated by a comma: data, text_search, char8, int8 etc).",
                         "value" : {}
                     },
                     "column_type" :
@@ -262,9 +369,10 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "compression_type" :
                     {
-                        "doc" : "When setting column compression ({set_column_compression}@{choice of input action} for @{input action}), compression type to use: {none}@{choice of input.key options.compression_type} (to use no compression) or a valid compression type.",
+                        "doc" : "No longer supported; option will be ignored.",
                         "value" :
                         {
+                            "internal_option": true,
                             "valid_choices" :
                             {
                                 "none" :
@@ -293,7 +401,7 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "copy_values_from_column" :
                     {
-                        "doc" : "[DEPRECATED--please use {add_column_expression}@{key of input options} instead.]",
+                        "doc" : "[DEPRECATED]  Please use {add_column_expression}@{key of input options} instead.",
                         "value" : {}
                     },
                     "rename_column" :
@@ -345,17 +453,24 @@ can be set to read-only, write-only, read/write, and no access.",
                     },
                     "add_column_expression" :
                     {
-                        "doc" : "When adding a column, an optional expression to use for the new column's values. Any valid expression may be used, including one containing references to existing columns in the same table.",
+                        "doc" : "When adding a column or setting a new default with @{input action} set to {set_default}@{choice of input action}, the new default expression (GPUdb-syntax) for the column.  Any valid expression may be used, including one containing references to existing columns in the same table.  Persisted as the column's default for future inserts that omit the column; for add_column, also used to backfill existing rows.",
+                        "value" : {}
+                    },
+                    "add_column_expression_sql" :
+                    {
+                        "doc" : "Optional SQL-syntax form of {add_column_expression}@{key of input options}, used only when the SQL syntax differs from the GPUdb syntax.  Persisted alongside the GPUdb form so SHOW CREATE TABLE / information_schema can reproduce the original SQL.",
                         "value" : {}
                     },
                     "strategy_definition" :
                     {
-                        "doc" : "Optional parameter for specifying the {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns when @{input action} is {set_strategy_definition}@{choice of input action}, replacing the existing tier strategy in its entirety.",
+                        "doc" : "Parameter for specifying the {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns when @{input action} is {set_strategy_definition}@{choice of input action}, replacing the existing tier strategy in its entirety.",
                         "value" : {}
                     },
                     "index_type" :
                     {
-                        "doc" : "Type of index to create, when @{input action} is {create_index}@{choice of input action}, or to delete, when @{input action} is {delete_index}@{choice of input action}.",
+                        "doc" : "Type of index to create, when @{input action} is {create_index}@{choice of input action};
+to refresh, when @{input action} is {refresh_index}@{choice of input action};
+or to delete, when @{input action} is {delete_index}@{choice of input action}.",
                         "value" :
                         {
                             "valid_choices" :
@@ -365,14 +480,46 @@ can be set to read-only, write-only, read/write, and no access.",
                                     "doc" : "Create or delete a {column (attribute) index}@{link /concepts/indexes/#column-index}.",
                                     "value" : {}
                                 },
+                                "low_cardinality" :
+                                {
+                                    "doc" : "Create a {low-cardinality column (attribute) index}@{link /concepts/indexes/#low-cardinality-index}.",
+                                    "value" : {}
+                                },
                                 "chunk_skip" :
                                 {
                                     "doc" : "Create or delete a {chunk skip index}@{link /concepts/indexes/#chunk-skip-index}.",
+                                    "value" : {}
+                                },
+                                "point_intersection" :
+                                {
+                                    "doc" : "Create or delete a point_intersection index.",
+                                    "value" : {
+                                        "internal_option": true
+                                    }
+                                },
+                                "geospatial" :
+                                {
+                                    "doc" : "Create or delete a {geospatial index}@{link /concepts/indexes/#geospatial-index}.",
+                                    "value" : {}
+                                },
+                                "cagra" :
+                                {
+                                    "doc" : "Create or delete a {CAGRA index}@{link /concepts/indexes/#cagra-index} on a {vector column}@{link /vector_search/#vector-type}.",
+                                    "value" : {}
+                                },
+                                "hnsw" :
+                                {
+                                    "doc" : "Create or delete an {HNSW index}@{link /concepts/indexes/#hnsw-index} on a {vector column}@{link /vector_search/#vector-type}.",
                                     "value" : {}
                                 }
                             },
                             "default" : "column"
                         }
+                    },
+                    "index_options" :
+                    {
+                        "doc" : "Options to use when creating an index, in the format \"key: value [, key: value [, ...]]\". Valid options vary by index type.",
+                        "value" : {}
                     },
                     "clear_entry_on_unsubscribe" :
                     {
@@ -381,6 +528,74 @@ can be set to read-only, write-only, read/write, and no access.",
                         {
                             "default" : "true",
                             "internal_option": true
+                        }
+                    },
+                    "pause_restored_table_subscription" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "resume_restored_table_subscription" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "wait_for_consumer_drain_msec" :
+                    {
+                        "doc"  : "<DEVELOPER> Time in milliseconds to wait for the consumer threads to complete after pausing/canceling the subscription.",
+                        "value" :
+                        {
+                            "default" : "0",
+                            "internal_option": true
+                        }
+                    },
+                    "keep_children_on_rename" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "force_owner" :
+                    {
+                        "doc"  : "<DEVELOPER> Used during failed change_owner rollback",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "include_hydrated_views":
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "no_error_if_exists" :
+                    {
+                        "doc" : "",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default" : "false",
+			    "internal_option": true
                         }
                     }
                 },

@@ -1,0 +1,54 @@
+{
+    "endpoint": "/create/backup",
+    "type": "record",
+    "name": "create_backup_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Value of @{input backup_name}.",
+            "value": {}
+        },
+        {
+            "name": "backup_id",
+            "type": "long",
+            "doc": "ID of the snapshot created.",
+            "value": {}
+        },
+        {
+            "name": "copied_bytes",
+            "type": "long",
+            "doc": "Total size of all files copied for this snapshot.",
+            "value": {}
+        },
+        {
+            "name": "copied_files",
+            "type": "long",
+            "doc": "Total number of files copied for this snapshot.",
+            "value": {}
+        },
+        {
+            "name": "copied_records",
+            "type": "long",
+            "doc": "Total number of records in all files copied for this snapshot.",
+            "value": {}
+        },
+        {
+            "name": "total_number_of_records",
+            "type": "long",
+            "doc": "Total number of records that can be restored from this snapshot.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

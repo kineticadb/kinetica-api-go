@@ -1,0 +1,97 @@
+{
+    "endpoint": "/drop/backup",
+    "type": "record",
+    "name": "drop_backup_request",
+    "desc_name": "Drop Backup",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Deletes a database backup",
+    "doc": "Deletes one or more existing database {backups}@{link /admin/backup_restore/#database-backup} and contained snapshots,
+accessible via the {data sink}@{link /concepts/data_sinks/} specified by @{input datasink_name}.",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Name of the backup to be deleted. An empty string or '*' will delete all existing backups.
+Any text followed by a '*' will delete backups whose name starts with that text.  When deleting multiple backups,
+{delete_all_backups}@{key of input options} must be set to {true}@{choice of input.key options.delete_all_backups}.",
+            "value": {}
+        },
+        {
+            "name": "datasink_name",
+            "type": "string",
+            "doc": "Data sink through which the backup is accessible.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "dry_run":
+                    {
+                        "doc" : "Whether or not to perform a dry run of a backup deletion.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "delete_all_backups" :
+                    {
+                        "doc"  : "Allow multiple backups to be deleted if {true}@{choice of input.key options.delete_all_backups}
+and multiple backup names are found matching @{input backup_name}.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "max_concurrency":
+                    {
+                        "doc" : "Maximum number of file operations run at once, across all of the backups being dropped.
+The default is half of the database's internal backup threads, up to 16; on Amazon S3 the default is 4, as S3 limits the request rate per key prefix and more deletions at once are throttled.
+A larger value is capped at the database's internal backup threads.
+Stores that delete one object per request, such as Google Cloud Storage, delete faster with a larger value.
+Note that thread allocation may also be limited by resource group limits, or system load.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "-1"
+                        }
+                    },
+                    "no_error_if_not_exists" :
+                    {
+                        "doc"  : "Whether or not to suppress the error if the specified backup does not exist.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

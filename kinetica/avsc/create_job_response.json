@@ -25,7 +25,12 @@
                 {
                     "job_tag" :
                     {
-                        "doc":  "The job tag specified by the user or if unspecified by user, a unique identifier generated internally for the job across clusters.",
+                        "doc":  "The job tag specified by the user or if unspecified by user, a unique identifier generated internally.",
+                        "value": {}
+                    },
+                    "query_id" :
+                    {
+                        "doc":  "A unique identifier for this job generated for use in tracing telemetry data.",
                         "value": {}
                     }
                 }

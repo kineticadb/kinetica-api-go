@@ -17,7 +17,9 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "An array of the file names to download from KiFS. The full path must be provided.",
+            "doc": "An array of the file names to download from KiFS. File paths may contain wildcard characters after the KiFS directory delimiter.
+
+Accepted wildcard characters are asterisk (*) to represent any string of zero or more characters, and question mark (?) to indicate a single character.",
             "value" : {}
         },
         {
@@ -80,7 +82,6 @@ empty, @{input read_offsets} must also not be empty.",
                             }
                         }
                     }
-
                 }
             }
         }

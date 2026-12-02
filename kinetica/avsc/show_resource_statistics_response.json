@@ -11,8 +11,8 @@
                 "type" : "map",
                 "values" : "string"
             },
-            "doc": "Map of resource statistics",
-            "value": {}
+            "doc": "Map of resource statistics.",
+            "value": {"semantics":{"encoding": "json", "type": "none"}}
         },
         {
             "name": "info",

@@ -17,7 +17,9 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "File paths to show. Each path can be a KiFS directory name, or a full path to a KiFS file.",
+            "doc": "File paths to show. Each path can be a KiFS directory name, or a full path to a KiFS file. File paths may contain wildcard characters after the KiFS directory delimiter.
+
+Accepted wildcard characters are asterisk (*) to represent any string of zero or more characters, and question mark (?) to indicate a single character.",
             "value" : {}
         },
         {
@@ -30,7 +32,50 @@
             "doc": "Optional parameters.", 
             "value": 
             {
-                "default": {}
+                "default": {},
+                "valid_keys" :
+                {
+                    "data_source_name":
+                    {
+                        "doc": "List files from a data source instead of kifs. Internal only. Value is name of data source.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": ""
+                        }
+                    },
+                    "recursive":
+                    {
+                        "doc" : "If {true}@{choice of input.key options.recursive} and a data_source_name is specified, listing is done recursively. Internal only.",
+                        "value" : 
+                        {
+                            "valid_choices" : 
+                            {
+                                "true" : 
+                                {
+                                    "doc" : "",
+                                    "value": {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value": {}
+                                }
+                            },
+                            "internal_option": true,
+                            "default" : "false"
+                        }
+                    },
+                    "wait_for_garbage_collection_cycle":
+                    {
+                        "doc": "<INTERNAL> If non-zero, the number of seconds to wait for garbage collection cycle to complete before generating response.",
+                        "value":
+                        {
+                            "default":"0",
+                            "internal_option":true
+                        }
+                    }
+                }
             }
         }
     ]

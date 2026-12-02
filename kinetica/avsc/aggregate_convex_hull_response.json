@@ -33,7 +33,7 @@
         {
             "name": "is_valid", 
             "type": "boolean", 
-            "doc": "", 
+            "doc": "Indicates whether a valid convex hull could be computed for the input.", 
             "value": {}
         },
         {

@@ -11,7 +11,7 @@
         {
             "name": "registry_name",
             "type": "string",
-            "doc": "Name of the registry" ,
+            "doc": "Name of the registry." ,
             "value":{}
 
         } ,
@@ -21,7 +21,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of registries",
+            "doc": "List of registries.",
             "value": {}
         },   
         {
@@ -30,7 +30,7 @@
                 "type": "array",
                 "items": "int"
             },
-            "doc": "List of entity identifiers. Entity ID is an identifier in KML API to locate ML objects. ",
+            "doc": "List of entity identifiers. Entity ID is an identifier in KML API to locate ML objects.",
             "value": {}
         },    
        {
@@ -39,7 +39,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of URIs",
+            "doc": "List of URIs.",
             "value": {}
         },     
         {
@@ -48,7 +48,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of credentials",
+            "doc": "List of credentials.",
             "value": {}
         },     
         {
@@ -64,7 +64,7 @@
                 "valid_keys" : {
                     "kml_response" :
                     {
-                        "doc": "KML response",
+                        "doc": "KML response.",
                         "value" : {}
                     } 
                 }

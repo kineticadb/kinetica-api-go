@@ -96,15 +96,36 @@ endpoint asynchronously via @{endpoint /create/job}.
                             "default" : "10"
                         }
                     },
+
+                    "restart_expected" :
+                    {
+                        "doc" : "Internal option, when set to true we expect a restart after the rebalance/rank removal, and before the db goes back online.
+                                 This allows the database to skip regenerating certain things (fk constraints, materialized views)",
+                        "value" :
+                        {
+                            "internal_option" : true,
+                            "default" : false
+                        }
+                    },
+                    "testing_flags" :
+                    {
+                        "doc"  : "For simulating errors and other behavioral tweaks during the pre-removal rebalance.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default" : "0"
+                        }
+                    },
                     "rollback_mode" :
                     {
-                        "doc"  : "<DEVELOPER> A bitmask that tests rollback by simulating failures during rebalance. Supported options are 0 (disable rollback), 1 (enable rollback), 2 (insert failure), 4 (gather failure), 8 (rollback failure).",
+                        "doc"  : "[DEPRECATED]  Will be removed.",
                         "value" :
                         {
                             "internal_option": true,
                             "default" : "0"
                         }
                     }
+
                 }
             }
         }

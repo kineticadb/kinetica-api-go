@@ -43,6 +43,18 @@
                             "default" : "false"
                         }
                     },
+                    "show_worker_info" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.show_worker_info}, then information is also returned from worker ranks. By default only status from the head rank is returned.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true": { "doc" : "", "value" : {} },
+                                "false" : { "doc": "", "value" : {} }
+                            }
+                        }
+                    },
                     "show_details" :
                     {
                         "doc" : "",

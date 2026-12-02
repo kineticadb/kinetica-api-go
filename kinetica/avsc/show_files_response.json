@@ -11,7 +11,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "A listing of files in the paths specified",
+            "doc": "A listing of files in the paths specified.",
             "value" : {}
         },
         {
@@ -21,7 +21,7 @@
                 "type": "array",
                 "items": "long"
             },
-            "doc": "Size of each file, in bytes",
+            "doc": "Size of each file, in bytes.",
             "value" : {}
         },
         {
@@ -31,7 +31,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "User that created the file",
+            "doc": "User that created the file.",
             "value" : {}
         },
         {
@@ -41,7 +41,7 @@
                 "type": "array",
                 "items": "long"
             },
-            "doc": "Creation time for each file, in milliseconds since epoch",
+            "doc": "Creation time for each file, in milliseconds since epoch.",
             "value": {}
         },
         {
@@ -58,7 +58,7 @@
                 {
                     "multipart_uploads":
                     {
-                        "doc":"JSON-encoded information about multipart uploads in progress",
+                        "doc":"JSON-encoded information about multipart uploads in progress.",
                         "value": {}
                     }
                 }

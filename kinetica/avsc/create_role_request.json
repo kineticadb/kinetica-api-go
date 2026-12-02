@@ -30,7 +30,7 @@
                 {
                     "resource_group" :
                     {
-                        "doc" : "Name of an existing resource group to associate with this user",
+                        "doc" : "Name of an existing resource group to associate with this user.",
                         "value" : {}
                     }
                 }

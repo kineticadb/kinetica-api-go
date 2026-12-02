@@ -10,7 +10,7 @@
             "name": "result",
             "type": "boolean",
             "value": {},
-            "doc": "Indicates a success. This call will fails of the graph specified in the request does not exist."
+            "doc": "Indicates a success. This call will fail if the graph specified in the request does not exist."
         },        
         {
             "name": "load",
@@ -49,6 +49,24 @@
             "doc": "Id(s) of the graph(s)."
         },
         {
+            "name": "graph_owner_user_names",
+            "type": {
+                "type": "array",
+                "items": "string"
+            },
+            "value": {},
+            "doc": "Owner of the graph(s) and associated solution table(s)."
+        },
+        {
+            "name": "graph_owner_resource_groups",
+            "type": {
+                "type": "array",
+                "items": "string"
+            },
+            "value": {},
+            "doc": "Owner of the resource groups(s) of the graph(s)."
+        },
+        {
             "name": "directed",
             "type": {
                 "type": "array",
@@ -85,6 +103,15 @@
             "doc": "Memory this graph uses in bytes."
         },
         {
+            "name": "resource_capacity",
+            "type": {
+                "type": "array",
+                "items": "long"
+            },
+            "value": {},
+            "doc": "Memory this graph uses in bytes."
+        },
+        {
             "name": "is_persisted",
             "type": {
                 "type": "array",
@@ -100,7 +127,7 @@
                 "items": "boolean"
             },
             "value": {},
-            "doc": "Indicated if the graph data data is distributed across all available servers."
+            "doc": "Indicates if the graph data is distributed across all available servers."
         },
         {
             "name": "is_sync_db",

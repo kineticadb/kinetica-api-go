@@ -31,6 +31,14 @@
                             "internal_option" : true
                         }
                     },
+                    "tiers":
+                    {
+                        "doc" : "Comma-separated list of tiers to query, leave blank for all tiers.",
+                        "value" :
+                        {
+                            "internal_option" : true
+                        }
+                    },
                     "show_tiered_objects":
                     {
                         "doc" : "If {true}@{choice of input.key options.show_tiered_objects}, then show detailed stats on tiered objects.",

@@ -1,0 +1,91 @@
+{
+    "endpoint": "/show/resource/objects",
+    "type": "record",
+    "name": "show_resource_objects_request",
+    "desc_name": "Show Resource Objects",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Shows information relating to resource objects",
+    "doc": "Returns information about the internal sub-components (tiered objects)
+which use resources of the system. The request can either return results from
+actively used objects (default) or it can be used to query the status of the
+objects of a given list of tables.",
+    "fields": [
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "rank":
+                    {
+                        "doc": "Only show tier information for the given rank number.",
+                        "value": { "internal_option" : true }
+                    },
+                    "result_table":
+                    {
+                        "doc": "Output results to the given table vice returning to the caller.",
+                        "value": { "internal_option" : true }
+                    },
+                    "tiers":
+                    {
+                        "doc": "Comma-separated list of tiers to query, leave blank for all tiers.",
+                        "value": {}
+                    },
+                    "expression":
+                    {
+                        "doc": "An expression to filter the returned objects. Expression is
+limited to the following operators: =,!=,<,<=,>,>=,+,-,*,AND,OR,LIKE. For details see
+{Expressions}@{link /concepts/expressions/}. To use a more complex expression, query the
+ki_catalog.ki_tiered_objects table directly.",
+                        "value": {}
+                    },
+                    "order_by":
+                    {
+                        "doc": "Single column to be sorted by as well as the sort direction, e.g., 'size asc'.",
+                        "value": {
+                            "valid_choices" :
+                            {
+                                "oid": { "doc":"", "value" : { "internal_option" : true }},
+                                "size": { "doc":"", "value" : {}},
+                                "id": { "doc":"", "value" : {}},
+                                "priority": { "doc":"", "value" : {}},
+                                "tier": { "doc":"", "value" : {}},
+                                "evictable": { "doc":"", "value" : {}},
+                                "locked": { "doc":"", "value" : {}},
+                                "pin_count": { "doc":"", "value" : {}},
+                                "ram_evictions": { "doc":"", "value" : {}},
+                                "persist_evictions": { "doc":"", "value" : {}},
+                                "owner_resource_group": { "doc":"", "value" : {}},
+                                "source_rank": { "doc":"", "value" : { "internal_option" : true }},
+                                "outer_object": { "doc":"", "value" : { "internal_option" : true }}
+                            }
+                        }
+                    },
+                    "limit":
+                    {
+                        "doc"  : "An integer indicating the maximum number of results to be
+returned, per rank, or (-1) to indicate that the maximum number of results allowed by the server
+should be returned.  The number of records returned will never exceed the server's own limit,
+defined by the {max_get_records_size}@{link /config/#config-main-general} parameter in the server
+configuration.",
+                        "value" : { "default": "100" }
+                    },
+                    "table_names":
+                    {
+                        "doc" : "Comma-separated list of tables to restrict the results to. Use '*' to show all tables.",
+                        "value" : {}
+                    }
+                }
+            }
+        }
+    ]
+}

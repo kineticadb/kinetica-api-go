@@ -1,0 +1,73 @@
+{
+    "endpoint": "/upload/files/fromurl", 
+    "type": "record", 
+    "name": "upload_files_fromurl_request", 
+    "desc_name": "Upload Files From URL",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc" : "Upload one or more files to KiFS from a URL list",    
+    "doc": "Uploads one or more files to {KiFS}@{link /tools/kifs/}.
+
+Each file path must reside in a top-level KiFS directory, i.e. one of the
+directories listed in @{endpoint /show/directories}. The user must have write
+permission on the directory. Nested directories are permitted in file name
+paths. Directories are delineated with the directory separator of '/'.  For
+example, given the file path '/a/b/c/d.txt', 'a' must be a KiFS directory.
+
+These characters are allowed in file name paths: letters, numbers, spaces, the
+path delimiter of '/', and the characters: '.' '-' ':' '[' ']' '(' ')' '#' '='.
+",
+    "fields": 
+    [
+        {
+            "name": "file_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "An array of full file name paths to be used for the files
+uploaded to KiFS. File names may have any number of nested directories in their
+paths, but the top-level directory must be an existing KiFS directory. Each file
+must reside in or under a top-level directory. A full file name path cannot be
+larger than 1024 characters.",
+            "value" : {}
+        },
+        {
+            "name": "urls",
+            "type": 
+            {
+                "type":"array",
+                "items": "string"
+            },
+            "doc": "List of URLs to upload, for each respective file in @{input file_names}.",
+            "value": {}
+        },
+        {
+            "name": "options", 
+            "type": 
+            {
+                "type": "map", 
+                "values": "string"
+            }, 
+            "doc": "Optional parameters.", 
+            "value": 
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "ttl" :
+                    {
+                        "doc": "<FUTURE> Optionally specifies a TTL in hours for the file. A value of 0 means no TTL, not supported yet.",
+                        "value":
+                        { 
+                            "internal_option": true,
+                            "default" : "0"
+                        } 
+                    }
+                }
+            }
+        }
+    ]
+}

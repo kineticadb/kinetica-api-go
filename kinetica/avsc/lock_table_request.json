@@ -30,27 +30,27 @@
                 {
                     "status":
                     {
-                        "doc": "Show locked status",
+                        "doc": "Show locked status.",
                         "value": {}
                     },
                     "no_access":
                     {
-                        "doc": "Allow no read/write operations",
+                        "doc": "Allow no read/write operations.",
                         "value": {}
                     },
                     "read_only":
                     {
-                        "doc": "Allow only read operations",
+                        "doc": "Allow only read operations.",
                         "value": {}
                     },
                     "write_only":
                     {
-                        "doc": "Allow only write operations",
+                        "doc": "Allow only write operations.",
                         "value": {}
                     },
                     "read_write":
                     {
-                        "doc": "Allow all read/write operations",
+                        "doc": "Allow all read/write operations.",
                         "value": {}
                     }
                 }
@@ -74,20 +74,12 @@
                         "doc": "When is true, indicating lock/table enpoint is called from such internal users, e.g., {endpoint /alter/schema} function}.",
                         "value" :
                         {
-                            "internal_option":"true",
+                            "internal_option": true,
                             "default":"false",
                             "valid_choices" :
                             {
-                                "true" :
-                                {
-                                    "doc" : "true",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "false",
-                                    "value" : {}
-                                }
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
                             }
                         }
                     }

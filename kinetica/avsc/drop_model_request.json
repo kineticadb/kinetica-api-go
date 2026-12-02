@@ -13,7 +13,7 @@
         {
             "name": "model_name",
             "type": "string",
-            "doc": "Name of the model to be imported" ,
+            "doc": "Name of the model to be imported.",
             "value":{}
 
         } ,

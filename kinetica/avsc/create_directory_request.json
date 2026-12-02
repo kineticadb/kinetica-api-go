@@ -30,9 +30,19 @@ directory serves as a location in which the user can upload files using
                 "default" : {},
                 "valid_keys" :
                 {
+                    "create_home_directory":
+                    {
+                        "doc" : "When set, a home directory is created for the user name provided in the value. The @{input directory_name} must be an empty string in this case. The user must exist.",
+                        "value" : {}
+                    },
+                    "data_limit":
+                    {
+                        "doc" : "The maximum capacity, in bytes, to apply to the created directory. Set to -1 to indicate no upper limit. If empty, the system default limit is applied.",
+                        "value" : {}
+                    },
                     "no_error_if_exists":
                     {
-                        "doc" : "If {true}@{choice of input.key options.no_error_if_exists}, does not return an error if the directory already exists",
+                        "doc" : "If {true}@{choice of input.key options.no_error_if_exists}, does not return an error if the directory already exists.",
                         "value" : 
                         {
                             "valid_choices" : 

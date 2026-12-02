@@ -27,7 +27,8 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                 "items": "string"
             },
             "doc": "The list of table names composing the join, each in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.  Corresponds to a SQL statement FROM clause.",
-            "value": {
+            "value":
+            {
                 "is_input_table_names": true
             }
         },
@@ -64,22 +65,9 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                 "default" : {},
                 "valid_keys" :
                 {
-                    "collection_name" :
+                    "create_temp_table" :
                     {
-                        "doc": "[DEPRECATED--please specify the containing schema for the join as part of @{input join_table_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema for the join. If the schema is non-existent, it will be automatically created.",
-                        "value" :
-                        {
-                            "default": ""
-                        }
-                    },
-                    "max_query_dimensions" :
-                    {
-                        "doc"  : "No longer used.",
-                        "value" : {}
-                    },
-                    "optimize_lookups" :
-                    {
-                        "doc"  : "Use more memory to speed up the joining of tables.",
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of @{input join_table_name}. This is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_join_table_name}@{key of output info}.",
                         "value" :
                         {
                             "valid_choices" :
@@ -98,9 +86,22 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                             "default" : "false"
                         }
                     },
+                    "collection_name" :
+                    {
+                        "doc": "[DEPRECATED--please specify the containing schema for the join as part of @{input join_table_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema for the join. If the schema is non-existent, it will be automatically created.",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "max_query_dimensions" :
+                    {
+                        "doc"  : "No longer used.",
+                        "value" : {}
+                    },
                     "predicate_join":
                     {
-                        "doc"   : "force all filter plan steps to be done as predicate_joins",
+                        "doc"   : "Force all filter plan steps to be done as predicate joins.",
                         "value" :
                         {
                             "internal_option": true,
@@ -130,17 +131,17 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                             {
                                 "manual" :
                                 {
-                                    "doc": "refresh only occurs when manually requested by calling this endpoint with refresh option set to {refresh}@{choice of input.key options.refresh} or {full_refresh}@{choice of input.key options.refresh}",
+                                    "doc": "Refresh only occurs when manually requested by calling this endpoint with refresh option set to {refresh}@{choice of input.key options.refresh} or {full_refresh}@{choice of input.key options.refresh}.",
                                     "value" : {}
                                 },
                                 "on_query" :
                                 {
-                                    "doc":  "incrementally refresh (refresh just those records added) whenever a new query is issued and new data is inserted into the base table.  A full refresh of all the records occurs when a new query is issued and there have been inserts to any non-base-tables since the last query.  {TTL}@{link /concepts/ttl/} will be set to not expire; any {ttl}@{key of input options} specified will be ignored.",
+                                    "doc": "Incrementally refresh (refresh just those records added) whenever a new query is issued and new data is inserted into the base table.  A full refresh of all the records occurs when a new query is issued and there have been inserts to any non-base-tables since the last query.  {TTL}@{link /concepts/ttl/} will be set to not expire; any {ttl}@{key of input options} specified will be ignored.",
                                     "value" : {}
                                 },
                                 "on_insert" :
                                 {
-                                    "doc": "incrementally refresh (refresh just those records added) whenever new data is inserted into a base table.  A full refresh of all the records occurs when a new query is issued and there have been inserts to any non-base-tables since the last query.  {TTL}@{link /concepts/ttl/} will be set to not expire; any {ttl}@{key of input options} specified will be ignored.",
+                                    "doc": "Incrementally refresh (refresh just those records added) whenever new data is inserted into a base table.  A full refresh of all the records occurs when a new query is issued and there have been inserts to any non-base-tables since the last query.  {TTL}@{link /concepts/ttl/} will be set to not expire; any {ttl}@{key of input options} specified will be ignored.",
                                     "value" : {}
                                 }
                             }
@@ -148,7 +149,7 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     },
                     "refresh" :
                     {
-                        "doc"  : "Do a manual refresh of the join if it exists - throws an error otherwise",
+                        "doc"  : "Do a manual refresh of the join if it exists - throws an error otherwise.",
                         "value" : {
                             "internal_option": true,
                             "default" : "no_refresh",
@@ -156,21 +157,26 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                             {
                                 "no_refresh" :
                                 {
-                                    "doc": "don't refresh",
+                                    "doc": "Don't refresh.",
                                     "value" : {}
                                 },
                                 "refresh" :
                                 {
-                                    "doc":  "incrementally refresh (refresh just those records added) if new data has been inserted into the base table.  A full refresh of all the records occurs if there have been inserts to any non-base-tables since the last refresh",
+                                    "doc":  "Incrementally refresh (refresh just those records added) if new data has been inserted into the base table.  A full refresh of all the records occurs if there have been inserts to any non-base-tables since the last refresh.",
                                     "value" : {}
                                 },
                                 "full_refresh" :
                                 {
-                                    "doc": "always refresh even if no new records have been added.  Only refresh method guaranteed to do a full refresh (refresh all the records) if a delete or update has occurred since the last refresh.",
+                                    "doc": "Always refresh even if no new records have been added.  Only refresh method guaranteed to do a full refresh (refresh all the records) if a delete or update has occurred since the last refresh.",
                                     "value" : {}
                                 }
                             }
                         }
+                    },
+                    "strategy_definition":
+                    {
+                        "doc" : "The {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns.",
+                        "value": {}
                     },
                     "always_refresh" :
                     {
@@ -193,6 +199,79 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                         {
                             "default" : "false",
                             "internal_option": true
+                        }
+                    },
+                    "get_update_lock" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "no_hold_component_sets" :
+                    {
+                        "doc"  : "<DEVELOPER> Do not record this join in the tables it is built over, so an update of one of those tables may write a new value into an existing row while this join is alive.  Only for a join whose creator reads which rows passed the filter and never reads a column value through the join.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "debug_delay_point" :
+                    {
+                        "doc"  : "<DEVELOPER> Where to pause for {debug_delay_seconds}@{key of input options}, so a test can change a member table at that point while the join is built.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "prejoin" :
+                                {
+                                    "doc" : "Before the join is built, after the members' bitmasks are copied.",
+                                    "value" : {}
+                                },
+                                "virtual_chunk_copy" :
+                                {
+                                    "doc" : "After a member table's chunk sizes are recorded, before its chunks are copied into virtual chunks.",
+                                    "value" : {}
+                                },
+                                "postjoin" :
+                                {
+                                    "doc" : "After the join is built, before the request returns.",
+                                    "value" : {}
+                                },
+                                "join_filter_chunk" :
+                                {
+                                    "doc" : "At every chunk of the unary, pipelined unary and primary-key join filter steps, not once.",
+                                    "value" : {}
+                                },
+                                "join_built" :
+                                {
+                                    "doc" : "After the join filter steps have read the member tables, before the join is saved.",
+                                    "value" : {}
+                                },
+                                "incremental_refresh_copy" :
+                                {
+                                    "doc" : "During an incremental refresh, after the fact table's chunk sizes are recorded, before its stencils are copied into the join table.",
+                                    "value" : {}
+                                },
+                                "incremental_refresh_chosen" :
+                                {
+                                    "doc" : "After a refresh has chosen an incremental refresh, before the incremental refresh starts.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "debug_delay_seconds" :
+                    {
+                        "doc"  : "<DEVELOPER> Seconds to pause at {debug_delay_point}@{key of input options}; may be a fraction.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default" : "0"
                         }
                     },
                     "explain_create" :
@@ -225,6 +304,33 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     "show_filters_in_explain" :
                     {
                         "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "show_evaluated_filters" :
+                    {
+                        "doc"  : "Show filters for each chunk after final simplification.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "show_block_stencil_order" :
+                    {
+                        "doc"  : "Show the order overlapped block stencils are added to the composite stencil.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "show_null_blocks" :
+                    {
+                        "doc"  : "Show the null_block values for each set index.",
                         "value" :
                         {
                             "default" : "false",
@@ -269,7 +375,7 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     },
                     "view_id" :
                     {
-                        "doc"  : "view this projection is part of",
+                        "doc"  : "View this projection is part of.",
                         "value" :
                         {
                             "default": ""
@@ -277,7 +383,7 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     },
                     "no_count" :
                     {
-                        "doc"  : "return a count of 0 for the join table for logging and for show_table. optimization needed for large overlapped equi-join stencils",
+                        "doc"  : "Return a count of 0 for the join table for logging and for @{endpoint /show/table}; optimization needed for large overlapped equi-join stencils.",
                         "value" :
                         {
                             "default": "false"
@@ -285,30 +391,157 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     },
                     "chunk_size" :
                     {
-                        "doc"  : "Maximum number of records per joined-chunk for this table. Defaults to the gpudb.conf file chunk size",
+                        "doc"  : "Maximum number of records per joined-chunk for this table. Defaults to the gpudb.conf file chunk size.",
                         "value" : {}
                     },
                     "no_incremental_refresh":
                     {
-                        "doc" : "Tells worker not to incrementally refresh a join",
+                        "doc" : "Tells worker not to incrementally refresh a join.",
                         "value" :
                         {
                             "internal_option": true
                         }
                     },
-                    "sleep" :
+                    "enable_virtual_chunking":
                     {
-                        "doc"  : "<DEVELOPER>",
-                        "value"  :
+                        "doc" : "Collect chunks with accumulated size less than chunk_size into a single chunk.",
+                        "value" :
+                        {
+                            "default": "false"
+                        }
+                    },
+                    "max_virtual_chunk_size":
+                    {
+                        "doc" : "Maximum number of records per virtual-chunk. When set, enables virtual chunking. Defaults to chunk_size if virtual chunking otherwise enabled.",
+                        "value" : {}
+                    },
+                    "min_virtual_chunk_size":
+                    {
+                        "doc" : "Minimum number of records per virtual-chunk. When set, enables virtual chunking. Defaults to chunk_size if virtual chunking otherwise enabled.",
+                        "value" : {}
+                    },
+                    "enable_one_chunk_virtual_chunks":
+                    {
+                        "doc" : "For debug to force virtual chunking even if only 1 member chunk can fit into a virtual chunk. Only effective when {enable_virtual_chunking}@{key of input options} is true.",
+                        "value" :
                         {
                             "internal_option": true
                         }
                     },
-                    "chunk_sleep" :
+                    "enable_sparse_virtual_chunking":
                     {
-                        "doc"  : "for debugging - purpose is to have each chunk processing step sleep for specified time",
-                        "value"  :
+                        "doc" : "Materialize virtual chunks with only non-deleted values.",
+                        "value" :
+                        { 
+                            "default": "false" 
+                        }
+                    },
+                    "enable_double_indexed_virtual_chunking":
+                    {
+                        "doc" : "Virtual chunk accessors index into member virtual chunks.",
+                        "value" :
                         {
+                            "internal_option": true,
+                            "default": "false"
+                        }
+                    },
+                    "sparse_index_to_block_threshold":
+                    {
+                        "doc" : "For index_to_block_method 'auto': the matched-index fraction below which a cached block stencil uses the sparse map rather than the cached dense vector. The map costs about ten bytes per matched index against four bytes per chunk slot, so below this it is both smaller and faster. Overrides developer.sparse_index_to_block_threshold.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "0.4"
+                        }
+                    },
+                    "index_to_block_method":
+                    {
+                        "doc" : "How an overlapped block stencil builds its index-to-block map. 'auto' (the default) chooses per stencil from how many chunk combinations share it and how much of its chunk matched; 'dense' always allocates and clears a vector on every walk; 'sparse' always uses the cached map sized to the matched indices; 'cached_dense' always uses the dense vector built once per stencil and kept. Overrides developer.index_to_block_method.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "auto"
+                        }
+                    },
+                    "index_to_block_min_reuse":
+                    {
+                        "doc" : "For index_to_block_method 'auto': the fewest chunk combinations that must share a block stencil before its index-to-block structure is cached rather than rebuilt on every walk. Below this the build is not amortized. Overrides developer.index_to_block_min_reuse.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "3"
+                        }
+                    },
+                    "enable_dynamic_filter_plan_compaction":
+                    {
+                        "doc" : "After unary filter-plan steps dynamically decide to compact chunks.",
+                        "value" :
+                        { 
+                            "internal_option": true,
+                            "default": "false" 
+                        }
+                    },
+                    "dynamic_compaction_threshold":
+                    {
+                        "doc" : "When enable_dynamic_fiter_plan_compaction is true, compact chunks whose count/size < dynamic_compaction_threshold.",
+                        "value" :
+                        { 
+                            "internal_option": true,
+                            "default": "0.2"
+                        }
+                    },
+                    "enable_equi_join_lazy_result_store":
+                    {
+                        "doc" : "Allow using the lazy result store to cache computation of one side of a multichunk equi-join.  Reduces computation but also reduces parallelism to the number of chunks on the other side of the equi-join.",
+                        "value" : {}
+                    },
+                    "enable_predicate_equi_join_lazy_result_store":
+                    {
+                        "doc" : "Allow using the lazy result store to cache computation of one side of a multichunk predicate-equi-join. Reduces computation but also reduces parallelism to the number of chunks on the other side of the equi-join.",
+                        "value" : {}
+                    },
+                    "predicate_equi_join_column_group_chunks":
+                    {
+                        "doc" : "<DEVELOPER> - with the predicate-equi-join lazy result store, the number of outer-side chunks in each column group. A group's sorts are kept while every inner chunk passes, so each outer chunk is sorted once and each inner chunk once per group; larger groups hold more sorts at once. 0 or 1 is one outer chunk per group; -1 chooses the group size for each join: one outer chunk when the inner side has one chunk, otherwise as many as predicate_equi_join_column_group_memory_mb allows alongside the inner chunks in flight, never fewer than keeps the threads busy. The outer side is the one that reads fewer rows for its group size.",
+                        "value" :
+                        {
+                            "default" : "-1",
+                            "internal_option": true
+                        }
+                    },
+                    "predicate_equi_join_column_group_memory_mb":
+                    {
+                        "doc" : "<DEVELOPER> - with predicate_equi_join_column_group_chunks = -1, about how many megabytes the kept sorts of a column group's outer chunks and of the inner chunks in flight may take, each kept row counted at its key types' sizes.",
+                        "value" :
+                        {
+                            "default" : "2048",
+                            "internal_option": true
+                        }
+                    },
+                    "equi_join_column_group_chunks":
+                    {
+                        "doc" : "<DEVELOPER> - with the sort-merge equi-join lazy result store, the number of outer-side chunks in each column group. A group's sorts are kept while every inner chunk passes, so each outer chunk is sorted once and each inner chunk once per group; larger groups hold more sorts at once. 0 or 1 is one outer chunk per group; -1 chooses the group size for each join: one outer chunk when the inner side has one chunk, otherwise as many as equi_join_column_group_memory_mb allows alongside the inner chunks in flight, never fewer than keeps the threads busy. The outer side is the one that reads fewer rows for its group size. The predicate equi-join has its own, predicate_equi_join_column_group_chunks.",
+                        "value" :
+                        {
+                            "default" : "-1",
+                            "internal_option": true
+                        }
+                    },
+                    "equi_join_column_group_memory_mb":
+                    {
+                        "doc" : "<DEVELOPER> - with equi_join_column_group_chunks = -1, about how many megabytes the kept sorts of a column group's outer chunks and of the inner chunks in flight may take, each kept row counted at its key types' sizes.",
+                        "value" :
+                        {
+                            "default" : "2048",
+                            "internal_option": true
+                        }
+                    },
+                    "sparse_unary_filter_factor":
+                    {
+                        "doc" : "For unary filter-plan-steps the sparse algorithm will be applied if the (chunk_stencil_count*sparse_unary_filter_factor <= chunk_stencil_size) and (sparse_unary_filter_factor != -1).",
+                        "value" :
+                        {
+                            "default": "-1",
                             "internal_option": true
                         }
                     },
@@ -330,7 +563,7 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     },
                     "in_initialize_materialized_view":
                     {
-                        "doc"  :  "option set internally to indicate to worker the join table is part of a persisted materialized view being created at startup - in combination with throw_error:on_worker_restart will cause worker to throw an error",
+                        "doc"  :  "Option set internally to indicate to worker the join table is part of a persisted materialized view being created at startup - in combination with throw_error:on_worker_restart will cause worker to throw an error.",
                         "value" :
                         {
                             "internal_option": true,
@@ -347,32 +580,32 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                             {
                                 "on_worker_creation":
                                 {
-                                    "doc": "throw an error from the worker when the table is initially created",
+                                    "doc": "Throw an error from the worker when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_worker_refresh" :
                                 {
-                                    "doc": "throw an error from the worker when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the worker when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_worker_restart" :
                                 {
-                                    "doc": "throw an error from the worker when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the worker when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_creation":
                                 {
-                                    "doc": "throw an error from the head node when the table is initially created",
+                                    "doc": "Throw an error from the head node when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_head_node_refresh" :
                                 {
-                                    "doc": "throw an error from the head node when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the head node when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_restart" :
                                 {
-                                    "doc": "throw an error from the head node when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the head node when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 }
                             }
@@ -394,6 +627,89 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                             "internal_option": true
                         }
                     },
+                    "enable_hash_predjoin":
+                    {
+                        "doc" : "<DEVELOPER> - all equi-joins and compound-equi-joins will be converted to predicate joins implemented with hash table",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_hash_equijoin":
+                    {
+                        "doc" : "<DEVELOPER> - if set forces either doing or not doing all equi-joins and compound-equi-joins as hash joins",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_hash_equijoin_columns":
+                    {
+                        "doc" : "<DEVELOPER> - if set forces either equi-joining on the hash of all columns or not",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_one_step_compound_equi_join":
+                    {
+                        "doc" : "<DEVELOPER> - uses the one step multi-key equi-join algorithm instead of doing multiple equi-joins one at a time",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "equi_join_hash_threshold":
+                    {
+                        "doc" : "<DEVELOPER> - when the total number of bytes of the columns of a compound equi-join exceed this value, a hash column is created from the input columns and a single-column equi-join is performed on the hash values. Set to 0 to disable hashing.",
+                        "value" :
+                        {
+                            "default" : "16",
+                            "internal_option": true
+                        }
+                    },
+                    "enable_pipelined_unary_filter":
+                    {
+                        "doc" : "<DEVELOPER> - apply all unary filters to each chunk as it is processed, rather than applying each filter across all chunks before applying the next filter.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "defer_host_unary_filters":
+                    {
+                        "doc" : "<DEVELOPER> - defer unary filters on host-backed pointer types (bytes, string, json, vector, array, geometry) so they execute separately after cheaper unary filters have reduced the bitmask, instead of being AND'd into a single combined filter expression.",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "internal_option": true
+                        }
+                    },
+                    "enable_progressive_join_extraction":
+                    {
+                        "doc" : "<DEVELOPER> - extract intersect, gather, predicate-join, and iterator plans in subsequences ordered by minimal dim-set-indices growth so each pre-filter (e.g. ENV_INTERSECT) is followed by its exact predicate-join before later joins are extracted; tie-broken by input expression order. Skipped for outer/half-join sequences. Opt-in: only enable when the final predicate-join cardinality dominates query cost, since for queries whose env pre-filters already narrow candidates well this can run extra predicate-join work on larger intermediates.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "max_hash_join_build_table_count":
+                    {
+                        "doc" : "<DEVELOPER> - maximum count of the build table for which a hash join will done instead of an equi-join - default is table chunk size",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_pk_equi_join":
+                    {
+                        "doc" : "Use equi-join to do primary key joins rather than using primary key index.",
+                        "value" :
+                        {
+                            "internal_option": false
+                        }
+                    },
                     "enable_overlapped_equi_join":
                     {
                         "doc" : "<DEVELOPER>",
@@ -410,6 +726,24 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                             "internal_option": true
                         }
                     },
+                    "enable_implied_pk_equalities":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "internal_option": true
+                        }
+                    },
+                    "enable_late_equi_join_loop_repair":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "internal_option": true
+                        }
+                    },
                     "retain_latent_view_members":
                     {
                         "doc" : "<DEVELOPER>",
@@ -421,9 +755,103 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                     },
                     "shard_local":
                     {
-                        "doc" : "When true disables sharding checks - allow randomly sharded tables to be joined with each other",
+                        "doc" : "When true disables sharding checks - allow randomly sharded tables to be joined with each other.",
                         "value" :
                         {
+                            "internal_option": true
+                        }
+                    },
+                    "hash_join_batch_size":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "hash_probe_build_ratio":
+                    {
+                        "doc" : "<DEVELOPER> - minimum probe/build row-count ratio for the worker to choose hash over sort-merge (asymmetry gate). 0 or 1 disables the check. Default applied in worker.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "hash_build_count_cap":
+                    {
+                        "doc" : "<DEVELOPER> - for an equi-join, the most build-side rows the hash join builds into one table: a larger build side is joined in batches of its chunks; for a predicate equi-join, the largest build side for which the worker chooses hash over sort-merge. 0 = use built-in default.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "hash_min_build_count":
+                    {
+                        "doc" : "<DEVELOPER> - minimum build-side row count for a SEMI/ANTI half-join to use hash (below this, sort-merge of the small preserved side is cheap). -1 = use built-in default, 0 = disable floor.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "hash_min_probe_count":
+                    {
+                        "doc" : "<DEVELOPER> - minimum probe-side row count for the worker to choose hash over sort-merge (the avoided probe sort must be large enough to beat hash overhead). 0 = use built-in default.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "equi_join_hash_method":
+                    {
+                        "doc" : "<DEVELOPER> - how an equi-join or predicate equi-join hash join builds and probes its table: 'split' builds hash_join_parts parts (64 by default) split by hash in parallel; 'per_chunk' builds on one thread.  The equi-join probes one task per probe chunk either way; the predicate equi-join probes, for 'split', in sub-chunks sized for the threads, and for 'per_chunk' one task per sub-chunk of the join.",
+                        "value" :
+                        {
+                            "default" : "split",
+                            "internal_option": true
+                        }
+                    },
+                    "hash_join_parts":
+                    {
+                        "doc" : "<DEVELOPER> - the number of parts the table of an equi-join or predicate equi-join hash join with equi_join_hash_method 'split' is built in, split by the keys' hash, each part filled by its own task.  Must be from 1 to 256.",
+                        "value" :
+                        {
+                            "default" : "64",
+                            "internal_option": true
+                        }
+                    },
+                    "hash_join_dense_values_per_key":
+                    {
+                        "doc" : "<DEVELOPER> - the most values per build row the build keys of an equi-join or predicate equi-join hash join, one integer column, may span for the join to build its table by value, with no hash map; the range is taken from the key column's metadata, or from the keys of a filtered build side.  0 never builds by value.  Must be from 0 to 64.",
+                        "value" :
+                        {
+                            "default" : "4",
+                            "internal_option": true
+                        }
+                    },
+                    "enable_join_cost_model":
+                    {
+                        "doc" : "<DEVELOPER> - 'true' lets the join cost model choose between the hash join and the sort-merge join (and, for a compound equi-join, one-step or key-by-key) where no other option decides; 'false' keeps the fixed rules.  Unset, gpudb.conf developer.enable_join_cost_model decides.",
+                        "value" :
+                        {
+                            "default" : "",
+                            "internal_option": true
+                        }
+                    },
+                    "hash_join_stencil_rows":
+                    {
+                        "doc" : "<DEVELOPER> - the most rows of a predicate equi-join hash join's output an index stencil holds.  Each stencil is given its room when made, twice the room of the one before it, up to this many rows, and is never grown, so no rows are copied.  0 caps a stencil at the join's sub-chunk size.",
+                        "value" :
+                        {
+                            "default" : "100000",
+                            "internal_option": true
+                        }
+                    },
+                    "hash_join_trace_batches":
+                    {
+                        "doc" : "<DEVELOPER> - when true, and the job is traced, a predicate equi-join hash join's probe traces each batch of matches it writes to its output index stencils: adding, pinning and sizing a stencil and writing each side's rows.",
+                        "value" :
+                        {
+                            "default" : "false",
                             "internal_option": true
                         }
                     },
@@ -434,7 +862,61 @@ For join details and examples see: {Joins}@{link /concepts/joins/}.  For limitat
                         {
                             "internal_option": true
                         }
+                    },
+                    "allow_stencil_shallow_copy":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "remove_zero_sized_chunks":
+                    {
+                        "doc" : "When true as final step of create_join_table remove chunks with active bitmask stencils that have size 0.",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "internal_option": true
+                        }
+                    },
+                    "semi_join_produces_bitmask":
+                    {
+                        "doc" : "A semi-join that produces a single table output will convert the output stencil to a bitmask stencil.",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "internal_option": true
+                        }
+                    },
+                    "call_filter_plan_steps":
+                    {
+                        "doc" : "When true call filter-plan-step functions wrather than spawning and waiting for internal worker.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "defer_table_cleanup" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "temp_tables_in_view" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
                     }
+
                 }
             }
         }

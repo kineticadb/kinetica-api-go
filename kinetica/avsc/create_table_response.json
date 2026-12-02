@@ -35,7 +35,7 @@
                 "valid_keys" : {
                     "qualified_table_name":
                     {
-                        "doc" : "The fully qualified name of the new table (i.e. including the schema)",
+                        "doc" : "The fully qualified name of the new table (i.e. including the schema).",
                         "value" :
                         {
                             "is_qualified_output_table_name": true

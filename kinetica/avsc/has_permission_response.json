@@ -5,21 +5,27 @@
     "doc": "", 
     "fields": [
         {
-            "name": "name", 
+            "name": "principal", 
             "type": "string",
-            "doc": "Value of @{input name}", 
+            "doc": "Value of @{input principal}.", 
             "value": {}
         },
         {
-            "name": "target", 
+            "name": "object", 
             "type": "string",
-            "doc": "Fully-qualified value of @{input target}",
+            "doc": "Fully-qualified value of @{input object}.",
+            "value": {}
+        },
+        {
+            "name": "object_type", 
+            "type": "string",
+            "doc": "Value of @{input object_type}.", 
             "value": {}
         },
         {
             "name": "permission", 
             "type": "string",
-            "doc": "Value of @{input permission}", 
+            "doc": "Value of @{input permission}.", 
             "value": {}
         },
         {
@@ -32,13 +38,13 @@
                 {
                     "true" :
                     {
-                        "doc" : "User has the effective queried permission",
+                        "doc" : "User has the effective queried permission.",
                         "type" : "boolean",
                         "value" : {}
                     },
                     "false" :
                     {
-                        "doc" : "User does not have the queried permission",
+                        "doc" : "User does not have the queried permission.",
                         "type" : "boolean",
                         "value" : {}
                     }

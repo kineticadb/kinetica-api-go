@@ -1,0 +1,48 @@
+{
+    "endpoint": "/alter/backup", 
+    "type": "record", 
+    "name": "alter_backup_response", 
+    "doc": "", 
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Value of @{input backup_name}.",
+            "value": {}
+        },
+        {
+            "name": "backup_id",
+            "type": "long",
+            "doc": "ID of the snapshot affected by the alter operation, if any.",
+            "value": {}
+        },
+        {
+            "name": "total_bytes",
+            "type": "long",
+            "doc": "Total size of files affected by the alter operation.",
+            "value": {}
+        },
+        {
+            "name": "total_files",
+            "type": "long",
+            "doc": "Total number of files affected by the alter operation.",
+            "value": {}
+        },
+        {
+            "name": "total_number_of_records",
+            "type": "long",
+            "doc": "Total number of records affected by the alter operation.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

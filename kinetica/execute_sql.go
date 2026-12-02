@@ -1,401 +1,286 @@
 package kinetica
 
+// Hand-written helpers for /execute/sql, released before the generated
+// layer, built on the generated ExecuteSql. The records are read as the
+// generated ExecuteSqlTyped reads them.
+
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"reflect"
 	"strconv"
 	"strings"
 
-	"github.com/hamba/avro/v2"
 	"github.com/mitchellh/mapstructure"
-	"github.com/samber/lo"
-	"go.opentelemetry.io/otel/trace"
 )
 
-func mapToStruct(m map[string]interface{}) reflect.Value {
-	var structFields []reflect.StructField
+// sqlChunkSize is how many records ExecuteSQLStructs reads at a time.
+const sqlChunkSize = 10000
 
-	for k, v := range m {
-		sf := reflect.StructField{
-			Name: strings.Title(k),
-			Type: reflect.TypeOf(v),
-		}
-		structFields = append(structFields, sf)
+// errBinaryOnly is the error for a request whose encoding is not binary,
+// returned before the request is sent.
+func errBinaryOnly() error {
+	return NewError(KindAPI, "This method only supports binary encoding.")
+}
+
+// legacyValue returns a value as hamba/avro's generic decoding gives it,
+// which the map helpers have always returned: an Avro int as a Go int.
+func legacyValue(v Value) any {
+	if v.kind == ValueInt {
+		return int(v.i)
 	}
-
-	// Creates the struct type
-	structType := reflect.StructOf(structFields)
-
-	// Creates a new struct
-	return reflect.New(structType)
+	return v.Interface()
 }
 
-func mergeStructs(structs ...interface{}) reflect.Type {
-	var structFields []reflect.StructField
-	var structFieldNames []string
-
-	for _, item := range structs {
-		rt := reflect.TypeOf(item)
-		for i := 0; i < rt.NumField(); i++ {
-			field := rt.Field(i)
-			if !stringInSlice(field.Name, structFieldNames) {
-				structFields = append(structFields, field)
-				structFieldNames = append(structFieldNames, field.Name)
-			}
-		}
+// legacyRecordMap returns a record's values by column name, as legacyValue
+// gives them.
+func legacyRecordMap(r *GenericRecord) map[string]interface{} {
+	m := make(map[string]interface{}, len(r.values))
+	for i, column := range r.recordType.columns {
+		m[column.name] = legacyValue(r.values[i])
 	}
-
-	return reflect.StructOf(structFields)
+	return m
 }
 
-func stringInSlice(value string, slice []string) bool {
-	for _, elem := range slice {
-		if elem == value {
-			return true
-		}
-	}
-	return false
-}
-
-func NewDefaultExecuteSqlOptions() *ExecuteSqlOptions {
-	return &ExecuteSqlOptions{
-		Encoding:              "binary",
-		ParallelExecution:     true,
-		CostBasedOptimization: false,
-		PlanCache:             true,
-		RuleBasedOptimization: true,
-		ResultsCaching:        true,
-		PagingTable:           "",
-		PagingTableTtl:        5,
-		DistributedJoins:      true,
-		DistributedOperations: true,
-		SsqOptimization:       true,
-		LateMaterialization:   false,
-		Ttl:                   0,
-		UpdateOnExistingPk:    false,
-		PreserveDictEncoding:  true,
-		ValidateChangeColumn:  true,
-		PrepareMode:           false,
-	}
-}
-
-func (kinetica *Kinetica) ExecuteSqlRaw(
-	ctx context.Context,
-	statement string, offset int64, limit int64, requestSchemaStr string,
-	data []byte) (*ExecuteSqlResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlRaw()")
-	defer childSpan.End()
-
-	return kinetica.ExecuteSqlRawWithOpts(childCtx, statement, offset, limit, requestSchemaStr,
-		data, NewDefaultExecuteSqlOptions())
-}
-
-func (kinetica *Kinetica) ExecuteSqlRawWithOpts(
-	ctx context.Context,
-	statement string, offset int64, limit int64, requestSchemaStr string,
-	data []byte, options *ExecuteSqlOptions) (*ExecuteSqlResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlRawWithOpts()")
-	defer childSpan.End()
-
-	mapOptions := kinetica.buildExecuteSqlOptionsMap(childCtx, options)
-	response := ExecuteSqlResponse{}
-	request := ExecuteSqlRequest{Statement: statement, Offset: offset, Limit: limit,
-		RequestSchema: requestSchemaStr, Data: data, Encoding: options.Encoding, Options: *mapOptions}
-	err := kinetica.submitRawRequest(
-		childCtx, "/execute/sql",
-		&Schemas.executeSqlRequest, &Schemas.executeSqlResponse,
-		&request, &response)
-
-	return &response, err
-}
-
-func (kinetica *Kinetica) buildExecuteSqlOptionsMap(ctx context.Context, options *ExecuteSqlOptions) *map[string]string {
-	var (
-		childSpan trace.Span
-	)
-
-	_, childSpan = kinetica.tracer.Start(ctx, "kinetica.buildExecuteSqlOptionsMap()")
-	defer childSpan.End()
-
-	mapOptions := make(map[string]string)
-	mapOptions["parallel_execution"] = strconv.FormatBool(options.ParallelExecution)
-	mapOptions["cost_based_optimization"] = strconv.FormatBool(options.CostBasedOptimization)
-	mapOptions["plan_cache"] = strconv.FormatBool(options.PlanCache)
-	mapOptions["rule_based_optimization"] = strconv.FormatBool(options.RuleBasedOptimization)
-	mapOptions["results_caching"] = strconv.FormatBool(options.ResultsCaching)
-
-	if options.PagingTable != "" {
-		mapOptions["paging_table"] = options.PagingTable
-	}
-
-	mapOptions["paging_table_ttl"] = strconv.FormatInt(options.PagingTableTtl, 10)
-	mapOptions["distributed_joins"] = strconv.FormatBool(options.DistributedJoins)
-	mapOptions["distributed_operations"] = strconv.FormatBool(options.DistributedOperations)
-	mapOptions["ssq_optimization"] = strconv.FormatBool(options.SsqOptimization)
-	mapOptions["late_materialization"] = strconv.FormatBool(options.LateMaterialization)
-	mapOptions["ttl"] = strconv.FormatInt(options.Ttl, 10)
-	mapOptions["update_on_existing_pk"] = strconv.FormatBool(options.UpdateOnExistingPk)
-	mapOptions["preserve_dict_encoding"] = strconv.FormatBool(options.PreserveDictEncoding)
-	mapOptions["validate_change_column"] = strconv.FormatBool(options.ValidateChangeColumn)
-	mapOptions["prepare_mode"] = strconv.FormatBool(options.PrepareMode)
-
-	return &mapOptions
-}
-
+// ExecuteSqlMapResult is an /execute/sql response with its records decoded
+// into maps, one per row, keyed by column name.
 type ExecuteSqlMapResult struct {
 	*ExecuteSqlResponse
 	ResultsMap *[]map[string]interface{}
 }
 
-func (kinetica *Kinetica) ExecuteSqlMap(
-	ctx context.Context, sql string, offset int64, limit int64) (*ExecuteSqlMapResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlMap()")
-	defer childSpan.End()
-
-	return kinetica.ExecuteSqlMapWithOpts(childCtx, sql, offset, limit, NewDefaultExecuteSqlOptions())
-}
-
-func (kinetica *Kinetica) ExecuteSqlMapWithOpts(
-	ctx context.Context, statement string, offset int64, limit int64,
-	options *ExecuteSqlOptions) (*ExecuteSqlMapResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlMapWithOpts()")
-	defer childSpan.End()
-
-	raw, err := kinetica.ExecuteSqlRawWithOpts(childCtx, statement, offset, limit, "", nil, options)
+// ExecuteSqlMapReq sends req to /execute/sql and decodes the records of the
+// response into maps, one per row, keyed by column name, with the values of
+// the Go types hamba/avro decodes them to: int, int64, float32, float64,
+// string, []byte or nil.
+//
+// A column is named as NewTypeFromDynamicSchema names a dynamic response's:
+// by its header, with _2, _3, ... added where a header repeats. The request's
+// encoding must be binary; anything else fails before it is sent.
+func (kinetica *Kinetica) ExecuteSqlMapReq(ctx context.Context, req *ExecuteSqlRequest) (_ *ExecuteSqlMapResult, err error) {
+	ctx, span := kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlMapReq()")
+	defer endSpan(span, &err)
+	if req.Encoding != "binary" {
+		return nil, errBinaryOnly()
+	}
+	rawResp, err := kinetica.ExecuteSql(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	recordSchema, recordErr := avro.Parse(raw.ResponseSchema)
-	if recordErr != nil {
-		return nil, recordErr
+	_, records, err := decodeDynamicResponse(rawResp.ResponseSchemaStr, rawResp.BinaryEncodedResponse)
+	if err != nil {
+		return nil, err
 	}
-	// start := time.Now()
-	if options.Encoding == "binary" {
-		tmpResultList := make(map[string]interface{})
-		fmt.Println(recordSchema)
-		avro.Unmarshal(recordSchema, raw.BinaryEncodedResponse, &tmpResultList)
-		fmt.Println(tmpResultList)
-		col1 := tmpResultList["column_1"].([]interface{})
-		columnsHeaders := tmpResultList["column_headers"].([]interface{})
-		columnsTypes := tmpResultList["column_datatypes"].([]interface{})
-		fmt.Println(columnsTypes...)
-		resultList := make([]map[string]interface{}, len(col1))
-		// convert to line oriented format
-		for colIndex, header := range columnsHeaders {
-			headerStr := header.(string)
-			tmpColumnName := fmt.Sprint("column_", (colIndex + 1))
-			columnValues := tmpResultList[tmpColumnName].([]interface{})
-			fmt.Println(columnValues...)
-			for vi, value := range columnValues {
-				if resultList[vi] == nil {
-					resultList[vi] = make(map[string]interface{})
-				}
-				resultList[vi][headerStr] = value
-			}
-		}
-		return &ExecuteSqlMapResult{raw, &resultList}, nil
-		// duration := time.Since(start)
-		// fmt.Println("GetRecordsMap", duration.Milliseconds(), " ns")
-	} else {
-		// TODO
-		panic("JSON decoding is not yet implemented")
+	resultList := make([]map[string]interface{}, len(records))
+	for i, record := range records {
+		resultList[i] = legacyRecordMap(record)
 	}
+	return &ExecuteSqlMapResult{rawResp, &resultList}, nil
 }
 
+// ExecuteSqlStructResult is an /execute/sql response with its records decoded
+// into the values newInstance makes.
 type ExecuteSqlStructResult struct {
 	*ExecuteSqlResponse
 	ResultsStruct *[]interface{}
 }
 
-func (kinetica *Kinetica) ExecuteSqlStruct(
-	ctx context.Context,
-	statement string, offset int64, limit int64, newInstance func() interface{}) (*ExecuteSqlStructResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlStruct()")
-	defer childSpan.End()
-
-	return kinetica.ExecuteSqlStructWithOpts(childCtx, statement, offset, limit, NewDefaultExecuteSqlOptions(), newInstance)
-}
-
-func (kinetica *Kinetica) ExecuteSqlStructWithOpts(
-	ctx context.Context,
-	statement string, offset int64, limit int64, options *ExecuteSqlOptions,
-	newInstance func() interface{}) (*ExecuteSqlStructResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlStructWithOpts()")
-	defer childSpan.End()
-
-	result, err := kinetica.ExecuteSqlMapWithOpts(childCtx, statement, offset, limit, options)
+// ExecuteSqlStructReq sends req to /execute/sql and decodes the records of
+// the response, as ExecuteSqlMapReq does, into values made by newInstance,
+// with mapstructure.
+func (kinetica *Kinetica) ExecuteSqlStructReq(ctx context.Context, req *ExecuteSqlRequest, newInstance func() interface{}) (_ *ExecuteSqlStructResult, err error) {
+	ctx, span := kinetica.tracer.Start(ctx, "kinetica.ExecuteSqlStructReq()")
+	defer endSpan(span, &err)
+	result, err := kinetica.ExecuteSqlMapReq(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	// start := time.Now()
 	resultList := make([]interface{}, len(*result.ResultsMap))
 	for i, valueMap := range *result.ResultsMap {
-		newInst := newInstance()
-		resultList[i] = newInst
-		err = mapstructure.Decode(valueMap, &resultList[i])
-		if err != nil {
+		resultList[i] = newInstance()
+		if err := mapstructure.Decode(valueMap, &resultList[i]); err != nil {
 			return nil, err
 		}
 	}
-	// duration := time.Since(start)
-	// fmt.Println("GetRecordsStruct", duration.Milliseconds(), " ns")
-
 	return &ExecuteSqlStructResult{result.ExecuteSqlResponse, &resultList}, nil
 }
 
-// ExecuteSQLStructWithOpts - Generic method which is parameterized over user defined structs to receive results
+// releasedExecuteSqlOptions returns the options the SQL helpers send when
+// given none: the server's defaults, except that distributed joins and
+// distributed operations are on and a paging table expires after 5 minutes,
+// as these helpers have always sent them. A query needing a distributed join
+// then succeeds, and a paging table a helper leaves behind does not outlive
+// it by long.
+func releasedExecuteSqlOptions() *ExecuteSqlOptions {
+	options := NewDefaultExecuteSqlOptions()
+	options.DistributedJoins = true
+	options.DistributedOperations = true
+	options.PagingTableTtl = 5
+	return options
+}
+
+// executeSqlRequest builds the request the helpers send, in the encoding
+// options name; nil options are releasedExecuteSqlOptions.
+func executeSqlRequest(statement string, offset, limit int64, options *ExecuteSqlOptions) *ExecuteSqlRequest {
+	if options == nil {
+		options = releasedExecuteSqlOptions()
+	}
+	return &ExecuteSqlRequest{Statement: statement, Offset: offset, Limit: limit, Encoding: options.Encoding,
+		Options: options.ToMap()}
+}
+
+// ExecuteSqlRawWithOpts runs statement with options (releasedExecuteSqlOptions
+// when nil), passing data (if not nil) as its single parameter record, and
+// returns the raw response.
+func (kinetica *Kinetica) ExecuteSqlRawWithOpts(ctx context.Context, statement string, offset int64, limit int64, requestSchemaStr string, data []byte, options *ExecuteSqlOptions) (*ExecuteSqlResponse, error) {
+	req := executeSqlRequest(statement, offset, limit, options)
+	req.RequestSchemaStr = requestSchemaStr
+	if data != nil {
+		req.Data = [][]byte{data}
+	}
+	return kinetica.ExecuteSql(ctx, req)
+}
+
+// ExecuteSqlRaw runs statement with releasedExecuteSqlOptions and returns the
+// raw response.
+func (kinetica *Kinetica) ExecuteSqlRaw(ctx context.Context, statement string, offset int64, limit int64, requestSchemaStr string, data []byte) (*ExecuteSqlResponse, error) {
+	return kinetica.ExecuteSqlRawWithOpts(ctx, statement, offset, limit, requestSchemaStr, data, releasedExecuteSqlOptions())
+}
+
+// ExecuteSqlMapWithOpts runs statement with options (releasedExecuteSqlOptions
+// when nil) and decodes its records into maps, as ExecuteSqlMapReq does.
+func (kinetica *Kinetica) ExecuteSqlMapWithOpts(ctx context.Context, statement string, offset int64, limit int64, options *ExecuteSqlOptions) (*ExecuteSqlMapResult, error) {
+	return kinetica.ExecuteSqlMapReq(ctx, executeSqlRequest(statement, offset, limit, options))
+}
+
+// ExecuteSqlMap runs sql with releasedExecuteSqlOptions and decodes its
+// records into maps, as ExecuteSqlMapReq does.
+func (kinetica *Kinetica) ExecuteSqlMap(ctx context.Context, sql string, offset int64, limit int64) (*ExecuteSqlMapResult, error) {
+	return kinetica.ExecuteSqlMapWithOpts(ctx, sql, offset, limit, releasedExecuteSqlOptions())
+}
+
+// ExecuteSQLStructWithOpts runs statement with options and decodes all of
+// its records from offset on into values of type T, as ExecuteSQLStructs
+// does.
 //
-//	@param ctx
-//	@param kinetica
-//	@param statement
-//	@param offset
-//	@param limit
-//	@param options
-//	@return []T
-//	@return error
-func ExecuteSQLStructWithOpts[T any](
-	ctx context.Context, kinetica Kinetica,
-	statement string, offset int64, limit int64, options *ExecuteSqlOptions) ([]T, error) {
-	var (
-		childCtx   context.Context
-		childSpan  trace.Span
-		resultList []T
-	)
+// Deprecated: it takes the connection by value, as released; a copy shares
+// the connection's state, so this is safe, but use ExecuteSQLStructs, which
+// takes a *Kinetica.
+func ExecuteSQLStructWithOpts[T any](ctx context.Context, kinetica Kinetica, statement string, offset int64, limit int64, options *ExecuteSqlOptions) ([]T, error) {
+	return ExecuteSQLStructs[T](ctx, &kinetica, statement, offset, limit, options)
+}
 
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "Generic kinetica.ExecuteSqlStructWithOpts()")
-	defer childSpan.End()
-
-	// Force the limit to 0 to create the paging table
-	result, err := kinetica.ExecuteSqlMapWithOpts(childCtx, statement, offset, 0, options)
+// ExecuteSQLStructs runs statement with options (releasedExecuteSqlOptions
+// when nil) and decodes all of its records from offset on, whatever limit
+// says, into values of type T, with mapstructure from the maps
+// ExecuteSqlMapReq makes.
+//
+// It first counts the records, running the statement with a limit of 0,
+// then reads them sqlChunkSize at a time: from the paging table the server
+// names, if it names one, and otherwise by running the statement again for
+// each chunk, as the /execute/sql documentation describes paging. A paging
+// table, and the other result tables the server lists with it, are dropped
+// once the records are read, or once reading them fails.
+func ExecuteSQLStructs[T any](ctx context.Context, kinetica *Kinetica, statement string, offset int64, limit int64, options *ExecuteSqlOptions) ([]T, error) {
+	counted, err := kinetica.ExecuteSqlMapReq(ctx, executeSqlRequest(statement, offset, 0, options))
 	if err != nil {
 		return nil, err
 	}
+	pagingTable := counted.PagingTable
+	numRecords := counted.TotalNumberOfRecords
+	resultList := []T{}
 
-	pagingTable := result.ExecuteSqlResponse.PagingTable
-	numRecords := result.TotalNumberOfRecords
-
-	resultList = make([]T, numRecords)
-
-	switch {
-	case numRecords > 10000:
-		recordRange := make([]int64, numRecords)
-		for i := int64(0); i < numRecords; i++ {
-			recordRange[i] = i
-		}
-
-		recordRanges := lo.Chunk(recordRange, 10000)
-
-		lo.ForEach(recordRanges, func(val []int64, i int) {
-			offset := lo.Min(val)
-			limit := lo.Max(val)
-			result, err := GetRecordsStructWithOpts[T](context.TODO(), kinetica, pagingTable, offset, limit, NewDefaultGetRecordsOptions(), func() T { return *new(T) })
+	if pagingTable != "" {
+		defer clearPagingTables(ctx, kinetica, counted.ExecuteSqlResponse)
+		for start := offset; start < numRecords; start += sqlChunkSize {
+			getReq := &GetRecordsRequest{TableName: pagingTable, Offset: start, Limit: min(sqlChunkSize, numRecords-start),
+				Encoding: "binary", Options: map[string]string{}}
+			_, chunk, err := GetRecordsStructGeneric[T](ctx, kinetica, getReq)
 			if err != nil {
-				kinetica.kineticaLogger.Error(err.Error())
-			} else {
-				resultList = append(resultList, result...)
+				return nil, err
 			}
-		})
-
-	default:
-		result, err := GetRecordsStructWithOpts[T](context.TODO(), kinetica, pagingTable, 0, numRecords, NewDefaultGetRecordsOptions(), func() T { return *new(T) })
-		if err != nil {
-			kinetica.kineticaLogger.Error(err.Error())
-		} else {
-			resultList = append(resultList, result...)
+			resultList = append(resultList, chunk...)
 		}
+		return resultList, nil
 	}
 
+	for start := offset; start < numRecords; start += sqlChunkSize {
+		page, err := kinetica.ExecuteSqlMapReq(ctx, executeSqlRequest(statement, start, min(sqlChunkSize, numRecords-start), options))
+		if err != nil {
+			return nil, err
+		}
+		for _, valueMap := range *page.ResultsMap {
+			var item T
+			if err := mapstructure.Decode(valueMap, &item); err != nil {
+				return nil, err
+			}
+			resultList = append(resultList, item)
+		}
+		if len(*page.ResultsMap) == 0 {
+			break
+		}
+	}
 	return resultList, nil
 }
 
+// ExecuteSqlStructWithOpts runs statement with options
+// (releasedExecuteSqlOptions when nil) and decodes its records into values made by newInstance, as
+// ExecuteSqlStructReq does.
+func (kinetica *Kinetica) ExecuteSqlStructWithOpts(ctx context.Context, statement string, offset int64, limit int64, options *ExecuteSqlOptions, newInstance func() interface{}) (*ExecuteSqlStructResult, error) {
+	return kinetica.ExecuteSqlStructReq(ctx, executeSqlRequest(statement, offset, limit, options), newInstance)
+}
+
+// ExecuteSqlStruct runs statement with releasedExecuteSqlOptions and decodes
+// its records into values made by newInstance.
+func (kinetica *Kinetica) ExecuteSqlStruct(ctx context.Context, statement string, offset int64, limit int64, newInstance func() interface{}) (*ExecuteSqlStructResult, error) {
+	return kinetica.ExecuteSqlStructWithOpts(ctx, statement, offset, limit, releasedExecuteSqlOptions(), newInstance)
+}
+
+// firstStringColumn returns the named string value of the first record of
+// a result, failing with message when there is none.
+func firstStringColumn(result *ExecuteSqlMapResult, column, message string) (string, error) {
+	if len(*result.ResultsMap) == 0 {
+		return "", NewError(KindAPI, message)
+	}
+	value, ok := (*result.ResultsMap)[0][column].(string)
+	if !ok {
+		return "", NewError(KindAPI, fmt.Sprintf("%s: the result has no %s column", message, column))
+	}
+	return value, nil
+}
+
+// ShowTableDDL returns the DDL of table, from SHOW.
 func (kinetica *Kinetica) ShowTableDDL(ctx context.Context, table string) (*string, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ShowTableDDL()")
-	defer childSpan.End()
-
-	result, err := kinetica.ExecuteSqlMap(childCtx, "SHOW "+table, 0, 10)
+	result, err := kinetica.ExecuteSqlMap(ctx, "SHOW "+table, 0, 10)
 	if err != nil {
 		return nil, err
 	}
-	if len(*result.ResultsMap) == 0 {
-		return nil, errors.New("No DDL returned by query. Result set size is 0")
+	ddl, err := firstStringColumn(result, "DDL", "No DDL returned by query. Result set size is 0")
+	if err != nil {
+		return nil, err
 	}
-	// return nil, nil
-	ddl := (*result.ResultsMap)[0]["DDL"].(string)
 	return &ddl, nil
 }
 
+// ShowStoredProcedureDDL returns the definition of the SQL procedure proc,
+// from SHOW PROCEDURE.
 func (kinetica *Kinetica) ShowStoredProcedureDDL(ctx context.Context, proc string) (*string, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ShowStoredProcedureDDL()")
-	defer childSpan.End()
-
-	result, err := kinetica.ExecuteSqlMap(childCtx, "SHOW PROCEDURE "+proc, 0, 10)
+	result, err := kinetica.ExecuteSqlMap(ctx, "SHOW PROCEDURE "+proc, 0, 10)
 	if err != nil {
 		return nil, err
 	}
-	if len(*result.ResultsMap) == 0 {
-		return nil, errors.New("No DDL returned by query. Result set size is 0")
+	ddl, err := firstStringColumn(result, "PROCEDURE_DEFINITION", "No DDL returned by query. Result set size is 0")
+	if err != nil {
+		return nil, err
 	}
-	// return nil, nil
-	ddl := strings.TrimSpace((*result.ResultsMap)[0]["PROCEDURE_DEFINITION"].(string))
+	ddl = strings.TrimSpace(ddl)
 	return &ddl, nil
 }
 
+// ShowExplainVerboseSqlPlan is one plan of an EXPLAIN VERBOSE result.
 type ShowExplainVerboseSqlPlan struct {
-	Id int `json:"ID,string"`
-	/*
-		{2 @ rank:1, tom:0
-		filter-plan-in  |--alias--|-num_chunks-|---count----|-set-name----
-		filter-plan-in  | TableAlias_0_ |          1 |                   17 | sys_sql_temp.40375_Aggregate_2_692dc858-7a90-11eb-b9ee-0242ac110002
-		filter-plan-in  | TableAlias_1_ |          1 |                   34 | sys_sql_temp.40375_Aggregate_4_692dc8b2-7a90-11eb-ba54-0242ac110002
-		filter-plan-step|--i-|----time----|----count----|---in_count--|--out_count--|-J-|-----filter-type-|---set-indices---|---------stencil-types----------|---expression
-		filter-plan-step|  0 |   0.002362 |         578 |             |             |   |           start |                 |  B0 B1                         |
-		filter-plan-step|  1 |   0.001226 |         122 |         578 |         122 |   |   equi-join:1:1 |  1,0            |  E1 E1                         | (TableAlias_0_.vendor_id == TableAlias_1_.vendor_id)
-		filter-plan-out | count-time = 8e-07 |  count =         122 | set-name = filter_planner_view_65
-	*/
-	AdditionalInfo     string  `json:"ADDITIONAL_INFO"` // this is a large text block
+	Id                 int     `json:"ID,string"`
+	AdditionalInfo     string  `json:"ADDITIONAL_INFO"`
 	Columns            string  `json:"COLUMNS"`
 	Options            string  `json:"OPTIONS"`
 	RunTime            float64 `json:"RUN_TIME,string"`
@@ -405,88 +290,71 @@ type ShowExplainVerboseSqlPlan struct {
 	JsonRequest        string  `json:"JSON_REQUEST"`
 	LastUseTables      string  `json:"LAST_USE_TABLES"`
 	Expressions        string  `json:"EXPRESSIONS"`
-	ResultDistribution string  `json:"RESULT_DISTRIBUTION"` // e.g. "NA / replicated" or "shardkey10,shardkey20; / shardkey1,shardkey2;"
+	ResultDistribution string  `json:"RESULT_DISTRIBUTION"`
 	ResultRows         int64   `json:"RESULT_ROWS,string"`
 	Parent             *ShowExplainVerboseSqlResult
 }
 
+// ShowExplainVerboseSqlResult is the result of EXPLAIN VERBOSE.
 type ShowExplainVerboseSqlResult struct {
 	Plans *[]ShowExplainVerboseSqlPlan `json:"PLAN"`
 }
 
+// ShowExplainVerboseSqlStatement returns the plans of statement, from
+// EXPLAIN VERBOSE.
 func (kinetica *Kinetica) ShowExplainVerboseSqlStatement(ctx context.Context, statement string) (*ShowExplainVerboseSqlResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ShowExplainVerboseSqlStatement()")
-	defer childSpan.End()
-
-	return kinetica.parseExplainVerboseAnalyseSqlStatement(childCtx, "EXPLAIN VERBOSE FORMAT JSON "+statement)
+	return kinetica.parseExplainVerboseSqlStatement(ctx, "EXPLAIN VERBOSE FORMAT JSON "+statement)
 }
 
+// ShowExplainVerboseAnalyzeSqlStatement returns the plans of statement, run,
+// from EXPLAIN VERBOSE ANALYZE.
+func (kinetica *Kinetica) ShowExplainVerboseAnalyzeSqlStatement(ctx context.Context, statement string) (*ShowExplainVerboseSqlResult, error) {
+	return kinetica.parseExplainVerboseSqlStatement(ctx, "EXPLAIN VERBOSE ANALYZE FORMAT JSON "+statement)
+}
+
+// ShowExplainVerboseAnalyseSqlStatement returns the plans of statement, run,
+// from EXPLAIN VERBOSE ANALYZE.
+//
+// Deprecated: use ShowExplainVerboseAnalyzeSqlStatement, the same method under
+// its US spelling.
 func (kinetica *Kinetica) ShowExplainVerboseAnalyseSqlStatement(ctx context.Context, statement string) (*ShowExplainVerboseSqlResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.ShowExplainVerboseAnalyseSqlStatement()")
-	defer childSpan.End()
-
-	return kinetica.parseExplainVerboseAnalyseSqlStatement(childCtx, "EXPLAIN VERBOSE ANALYZE FORMAT JSON "+statement)
+	return kinetica.ShowExplainVerboseAnalyzeSqlStatement(ctx, statement)
 }
 
-func (kinetica *Kinetica) parseExplainVerboseAnalyseSqlStatement(
-	ctx context.Context,
-	explainStatement string) (*ShowExplainVerboseSqlResult, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.parseExplainVerboseAnalyseSqlStatement()")
-	defer childSpan.End()
-
-	// explain verbose analyze format json
-	result, err := kinetica.ExecuteSqlMap(childCtx, explainStatement, 0, 10)
+func (kinetica *Kinetica) parseExplainVerboseSqlStatement(ctx context.Context, explainStatement string) (*ShowExplainVerboseSqlResult, error) {
+	result, err := kinetica.ExecuteSqlMap(ctx, explainStatement, 0, 10)
 	if err != nil {
 		return nil, err
 	}
-	if len(*result.ResultsMap) == 0 {
-		return nil, errors.New("No explain returned by query. Result set size is 0")
+	explain, err := firstStringColumn(result, "EXPLAIN", "No explain returned by query. Result set size is 0")
+	if err != nil {
+		return nil, err
 	}
-	jsonStr := strings.TrimSpace((*result.ResultsMap)[0]["EXPLAIN"].(string))
 	resultStruct := ShowExplainVerboseSqlResult{}
-	err = json.Unmarshal([]byte(jsonStr), &resultStruct)
-	if err != nil {
+	if err := json.Unmarshal([]byte(strings.TrimSpace(explain)), &resultStruct); err != nil {
 		return nil, err
 	}
-	// Assign Parent, so mthat we can resolve dependencies later.
-	plans := *resultStruct.Plans
-	for i, _ := range plans {
-		// fmt.Printf("FIRST %p\n", &plan)
-		plan := &plans[i]
-		plan.Parent = &resultStruct
+	if resultStruct.Plans == nil {
+		return nil, NewError(KindAPI, "No explain returned by query: the result has no PLAN")
 	}
-	// return nil, nil
-	// ddl := strings.TrimSpace((*result.ResultsMap)[0]["PROCEDURE_DEFINITION"].(string))
+	for i := range *resultStruct.Plans {
+		(*resultStruct.Plans)[i].Parent = &resultStruct
+	}
 	return &resultStruct, nil
 }
 
+// JsonRequestMap decodes the plan's JSON request.
 func (plan *ShowExplainVerboseSqlPlan) JsonRequestMap() (*map[string]interface{}, error) {
 	resultMap := make(map[string]interface{})
 	if plan.JsonRequest == "" {
 		return &resultMap, nil
 	}
 	err := json.Unmarshal([]byte(plan.JsonRequest), &resultMap)
-	if err != nil {
-		return nil, err
-	}
-	return &resultMap, nil
+	return &resultMap, err
 }
 
+// FindDependentPlans returns the plans of the same result the plan depends
+// on.
 func (plan *ShowExplainVerboseSqlPlan) FindDependentPlans() (*[]ShowExplainVerboseSqlPlan, error) {
 	result := []ShowExplainVerboseSqlPlan{}
 	if plan.Dependencies == "" {
@@ -498,10 +366,9 @@ func (plan *ShowExplainVerboseSqlPlan) FindDependentPlans() (*[]ShowExplainVerbo
 		if err != nil {
 			return nil, err
 		}
-		plans := plan.Parent.Plans
-		for _, plan := range *plans {
-			if dependency == plan.Id {
-				result = append(result, plan)
+		for _, p := range *plan.Parent.Plans {
+			if dependency == p.Id {
+				result = append(result, p)
 			}
 		}
 	}

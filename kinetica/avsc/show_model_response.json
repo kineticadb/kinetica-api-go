@@ -14,7 +14,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of models",
+            "doc": "List of models.",
             "value": {}
         },   
         {
@@ -23,7 +23,7 @@
                 "type": "array",
                 "items": "int"
             },
-            "doc": "List of entity ids. An entity id is an identifier in KML API to locate an ML object",
+            "doc": "List of entity ids. An entity id is an identifier in KML API to locate an ML object.",
             "value": {}
         },    
        {
@@ -32,7 +32,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of input schemas",
+            "doc": "List of input schemas.",
             "value": {}
        },   
        {
@@ -41,7 +41,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of output schemas",
+            "doc": "List of output schemas.",
             "value": {}
         },     
         {
@@ -50,7 +50,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of container registries",
+            "doc": "List of container registries.",
             "value": {}
         },             
         {
@@ -59,7 +59,7 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of containers",
+            "doc": "List of containers.",
             "value": {}
         },             
         {
@@ -68,9 +68,34 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "List of run_functions",
+            "doc": "List of run_functions.",
             "value": {}
         },             
+        {
+            "name": "deployments",
+            "type": {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of deployments, encoded as JSON strings that contain deployment details.",
+            "value": {}
+        },             
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "map",
+                    "values": "string"
+                }
+            },
+            "doc": "",
+            "value":
+            {
+            }
+        },
         {
             "name": "info",
             "type":
@@ -84,7 +109,7 @@
                 "valid_keys" : {
                     "kml_response" :
                     {
-                        "doc": "KML response",
+                        "doc": "KML response.",
                         "value" : {}
                     } 
                 }

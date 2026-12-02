@@ -76,8 +76,9 @@
                     {
                         "doc" : "",
                         "default": "false",
-                        "internal_option": true,
-                        "value": {
+                        "value":
+                        {
+                            "internal_option": true,
                             "valid_choices" :
                             {
                                 "true" :
@@ -95,7 +96,7 @@
                     },
                     "job_tag" :
                     {
-                        "doc" : "Tag to use for submitted job. The same tag could be used on backup cluster to retrieve response for the job. Tags can use letter, numbers, '_' and '-'",
+                        "doc" : "Tag to use for submitted job. The same tag could be used on backup cluster to retrieve response for the job. Tags can use letter, numbers, '_' and '-'.",
                         "value" : {}
                     }
                 }

@@ -1,0 +1,58 @@
+{
+    "endpoint": "/create/environment",
+    "type": "record",
+    "name": "create_environment_request",
+    "desc_name": "Create UDF Environment",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Create a UDF environment",
+    "doc": "Creates a new environment which can be used by {user-defined functions}@{link /concepts/udf/} (UDF).",
+    "fields": [
+        {
+            "name": "environment_name",
+            "type": "string",
+            "doc": "Name of the environment to be created.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "recreate":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

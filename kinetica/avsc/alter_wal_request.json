@@ -2,12 +2,12 @@
     "endpoint": "/alter/wal",
     "type": "record",
     "name": "alter_wal_request",
-    "desc_name": "Alter Wal",
+    "desc_name": "Alter WAL",
     "on_prem_only": false,
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
-    "short_doc": "Alters table wal settings",
-    "doc": "Alters table wal settings.",
+    "short_doc": "Alters table write-ahead log (WAL) settings",
+    "doc": "Alters table write-ahead log (WAL) settings.",
     "fields": [
         {
             "name": "table_names",
@@ -33,39 +33,39 @@
                 {
                     "max_segment_size" :
                     {
-                        "doc" : "Maximum size of an individual segment file",
+                        "doc" : "Maximum size of an individual segment file.",
                         "value": {}
                     },
                     "segment_count" :
                     {
-                        "doc" : "Approximate number of segment files to split the wal across. Must be at least two.",
+                        "doc" : "Approximate number of segment files to split the WAL across. Must be at least two.",
                         "value": {}
                     },
                     "sync_policy" :
                     {
-                        "doc" : "Maximum size of an individual segment file",
+                        "doc" : "How write-ahead log entries are synchronized to disk.",
                         "value" :
                         {
                             "valid_choices" :
                             {
                                 "none" :
                                 {
-                                    "doc" : "Disables the wal",
+                                    "doc" : "Disables the WAL.",
                                     "value": {}
                                 },
                                 "background" :
                                 {
-                                    "doc" : "Wal entries are periodically written instead of immediately after each operation",
+                                    "doc" : "WAL entries are periodically written instead of immediately after each operation.",
                                     "value": {}
                                 },
                                 "flush" :
                                 {
-                                    "doc" : "Protects entries in the event of a database crash",
+                                    "doc" : "Protects entries in the event of a database crash.",
                                     "value": {}
                                 },
                                 "fsync" :
                                 {
-                                    "doc" : "Protects entries in the event of an OS crash",
+                                    "doc" : "Protects entries in the event of an OS crash.",
                                     "value": {}
                                 }
                             }
@@ -73,7 +73,7 @@
                     },
                     "flush_frequency" :
                     {
-                        "doc" : "Specifies how frequently wal entries are written with background sync. This is a global setting and can only be used with the system {options.table_names} specifier '*'.",
+                        "doc" : "Specifies how frequently WAL entries are written with background sync. This is a global setting and can only be used with the system {options.table_names} specifier '*'.",
                         "value": {}
                     },
                     "checksum" :
@@ -87,7 +87,7 @@
                     },
                     "override_non_default" :
                     {
-                        "doc"  : "If {true}@{choice of input.key options.override_non_default} tables with unique wal settings will be overridden when applying a system level change.",
+                        "doc"  : "If {true}@{choice of input.key options.override_non_default} tables with unique WAL settings will be overridden when applying a system level change.",
                         "value":
                         {
                             "default": "false",
@@ -96,10 +96,19 @@
                     },
                     "restore_system_settings" :
                     {
-                        "doc"  : "If {true}@{choice of input.key options.restore_system_settings} tables with unique wal settings will be reverted to the current global settings. Cannot be used in conjunction with any other option.",
+                        "doc"  : "If {true}@{choice of input.key options.restore_system_settings} tables with unique WAL settings will be reverted to the current global settings. Cannot be used in conjunction with any other option.",
                         "value":
                         {
                             "default": "false",
+                            "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
+                        }
+                    },
+                    "persist" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.persist} and a system-level change was requested, the system configuration will be written to disk upon successful application of this request. This will commit the changes from this request and any additional in-memory modifications.",
+                        "value":
+                        {
+                            "default": "true",
                             "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
                         }
                     }

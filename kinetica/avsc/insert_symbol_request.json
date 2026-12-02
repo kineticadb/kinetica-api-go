@@ -12,7 +12,7 @@
         {
             "name": "symbol_id",
             "type": "string",
-            "doc": "The id of the symbol being added. This is the same id that should be in the 'SYMBOLCODE' column for objects using this symbol",
+            "doc": "The id of the symbol being added. This is the same id that should be in the 'SYMBOLCODE' column for objects using this symbol.",
             "value": {}
         },
         {
@@ -39,7 +39,7 @@
         {
             "name": "symbol_data",
             "type": "bytes",
-            "doc": "The actual symbol data. If @{input symbol_format} is 'svg' then this should be the raw bytes representing an svg file. If @{input symbol_format} is svg path then this should be an svg path string, for example: 'M25.979,12.896,5.979,12.896,5.979,19.562,25.979,19.562z'",
+            "doc": "The actual symbol data. If @{input symbol_format} is 'svg' then this should be the raw bytes representing an svg file. If @{input symbol_format} is svg path then this should be an svg path string; for example: 'M25.979,12.896,5.979,12.896,5.979,19.562,25.979,19.562z'.",
             "value": {}
         },
         {

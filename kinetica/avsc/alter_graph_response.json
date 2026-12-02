@@ -10,7 +10,7 @@
         {
             "name": "action",
             "type": "string",
-            "doc": "Context specific feedback or action to be taken by the client",
+            "doc": "Context specific feedback or action to be taken by the client.",
             "value": {}
         },
         {

@@ -2,7 +2,7 @@
     "endpoint": "/show/wal",
     "type": "record",
     "name": "show_wal_response",
-    "doc": "Returns information about the requested table wal entries.",
+    "doc": "Returns information about the requested table WAL entries.",
     "fields": [
         {
             "name": "table_names",
@@ -22,7 +22,7 @@
                     "items": "long"
                 }
             },
-            "doc": "List of current wal usage.",
+            "doc": "List of current WAL usage.",
             "value": {}
         },
         {
@@ -31,7 +31,7 @@
                 "type": "array",
                 "items": "long"
             },
-            "doc": "List of wal capacities.",
+            "doc": "List of WAL capacities.",
             "value": {}
         },
         {
@@ -55,7 +55,7 @@
                     "values": "string"
                 }
             },
-            "doc": "List of table wal settings.",
+            "doc": "List of table WAL settings.",
             "value": {}
         },
         {

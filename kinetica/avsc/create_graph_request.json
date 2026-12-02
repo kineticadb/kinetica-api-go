@@ -10,7 +10,7 @@
 restrictions.
     
 IMPORTANT: It's highly recommended that you review the
-{Network Graphs & Solvers}@{link /graph_solver/network_graph_solver/}
+{Graphs and Solvers}@{link /graph_solver/network_graph_solver/}
 concepts documentation, the
 {Graph REST Tutorial}@{link /guides/graph_rest_guide/},
 and/or some {graph examples}@{link /guide-tags/graph/} before
@@ -135,19 +135,22 @@ specified must match across the combination.",
                     "restriction_threshold_value": {
                         "type": "float",
                         "doc": "Value-based restriction comparison. Any node or edge with a RESTRICTIONS_VALUECOMPARED value greater than the {restriction_threshold_value}@{key of input options} will not be included in the graph.",
-                        "value": {}
+                        "value": {
+                            "internal_option": true
+                        }
                     },
                     "merge_tolerance": {
                         "type": "float",
                         "doc": "If node geospatial positions are input (e.g., WKTPOINT, X, Y), determines the minimum separation allowed between unique nodes. If nodes are within the tolerance of each other, they will be merged as a single node.",
-                        "value": {
-                            "default": "1.0E-4"
+                        "value": {                           
+                            "default": "1.0E-5"
                         }
                     },
                     "min_x": {
                         "type": "double",
                         "doc": "Minimum x (longitude) value for spatial graph associations.",
                         "value": {
+                            "internal_option": true,
                             "default": "-180.0"
                         }
                     },
@@ -155,6 +158,7 @@ specified must match across the combination.",
                         "type": "double",
                         "doc": "Maximum x (longitude) value for spatial graph associations.",
                         "value": {
+                            "internal_option": true,
                             "default": "180.0"
                         }
                     },
@@ -162,6 +166,7 @@ specified must match across the combination.",
                         "type": "double",
                         "doc": "Minimum y (latitude) value for spatial graph associations.",
                         "value": {
+                            "internal_option": true,
                             "default": "-90.0"
                         }
                     },
@@ -169,6 +174,7 @@ specified must match across the combination.",
                         "type": "double",
                         "doc": "Maximum y (latitude) value for spatial graph associations.",
                         "value": {
+                            "internal_option": true,
                             "default": "90.0"
                         }
                     },
@@ -196,6 +202,7 @@ specified must match across the combination.",
                         "type": "boolean",
                         "doc": "If set to {true}@{choice of input.key options.modify}, {recreate}@{key of input options} is set to {true}@{choice of input.key options.recreate}, and the graph (specified using @{input graph_name}) already exists, the graph is updated with the given components.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -214,8 +221,9 @@ specified must match across the combination.",
                     },
                     "export_create_results": {
                         "type": "boolean",
-                        "doc": "If set to {true}@{choice of input.key options.export_create_results}, returns the graph topology in the response as arrays.",
+                        "doc": "If set to true, returns the graph topology in the response as arrays.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -234,8 +242,9 @@ specified must match across the combination.",
                     },
                     "enable_graph_draw": {
                         "type": "boolean",
-                        "doc": "If set to {true}@{choice of input.key options.enable_graph_draw}, adds a 'EDGE_WKTLINE' column identifier to the specified {graph_table}@{key of input options} so the graph can be viewed via WMS; for social and non-geospatial graphs, the 'EDGE_WKTLINE' column identifier will be populated with spatial coordinates derived from a flattening layout algorithm so the graph can still be viewed.",
+                        "doc": "If set to true, adds a 'EDGE_WKTLINE' column identifier to the specified {graph_table}@{key of input options} so the graph can be viewed via WMS; for social and non-geospatial graphs, the 'EDGE_WKTLINE' column identifier will be populated with spatial coordinates derived from a flattening layout algorithm so the graph can still be viewed.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -274,8 +283,9 @@ specified must match across the combination.",
                     },
                     "sync_db": {
                         "type": "boolean",
-                        "doc" : "If set to {true}@{choice of input.key options.sync_db} and {save_persist}@{key of input options} is set to {true}@{choice of input.key options.save_persist}, the graph will be fully reconstructed upon a database restart and be updated to align with any source table(s) updates made since the creation of the graph. If dynamic graph updates upon table inserts are desired, use {add_table_monitor}@{key of input options} instead.",
+                        "doc" : "If set to true and {save_persist}@{key of input options} is set to {true}@{choice of input.key options.save_persist}, the graph will be fully reconstructed upon a database restart and be updated to align with any source table(s) updates made since the creation of the graph. If dynamic graph updates upon table inserts are desired, use {add_table_monitor}@{key of input options} instead.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -323,6 +333,7 @@ specified must match across the combination.",
                         "type": "boolean",
                         "doc"  : "When RESTRICTIONS on labeled entities requested, if set to true this will NOT delete the entity but only the label associated with the entity. Otherwise (default), it'll delete the label AND the entity.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -361,14 +372,14 @@ specified must match across the combination.",
                     },
                     "turn_angle": {
                         "type": "float",
-                        "doc": "Value in degrees modifies the thresholds for attributing right, left, sharp turns, and intersections. It is the vertical deviation angle from the incoming edge to the intersection node. The larger the value, the larger the threshold for sharp turns and intersections; the smaller the value, the larger the threshold for right and left turns; 0 < turn_angle < 90",
+                        "doc": "Value in degrees modifies the thresholds for attributing right, left, sharp turns, and intersections. It is the vertical deviation angle from the incoming edge to the intersection node. The larger the value, the larger the threshold for sharp turns and intersections; the smaller the value, the larger the threshold for right and left turns; 0 < turn_angle < 90.",
                         "value": {
+                            "internal_option": true,
                             "default": "60"
                         }
                     },
                     "is_partitioned": {
                         "type": "boolean",
-                        "internal_option": true,
                         "doc": "",
                         "value": {
                             "default": "false",
@@ -385,12 +396,129 @@ specified must match across the combination.",
                     "use_rtree": {
                         "doc": "Use an range tree structure to accelerate and improve the accuracy of snapping, especially to edges.",
                         "type": "boolean",
-                        "value": {
-                            "default": "false",
+                        "value": {                           
+                            "default": "true",
                             "valid_choices": {
                                 "true": { "doc": "", "value": {} },
                                 "false": { "doc": "", "value": {} }
                             }
+                        }
+                    },
+                    "label_delimiter": {
+                        "type" : "string",
+                        "doc"  : "If provided the label string will be split according to this delimiter and each sub-string will be applied as a separate label onto the specified edge.",
+                        "value": {
+                            "default":""
+                        }
+                    },
+                    "simplify": {
+                        "type": "boolean",
+                        "doc": "Simplifies the graph topology at 2-edge vertices by collapsing connected edges.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "export_graph_schema": {
+                        "type": "boolean",
+                        "doc": "Exports graph's schema in DOT graph file format as a string in the response's info field.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "cluster_graph_schema": {
+                        "type": "boolean",
+                        "doc": "Finds Louvain clustering on the graph schema if 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_node_labelkeys": {
+                        "type": "boolean",
+                        "doc": "Exports graph's schema by collapsing nodes based on the nodes' label keys if true. Otherwise, schema nodes are created from the node labels. This option is only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_edge_labelkeys": {
+                        "type": "boolean",
+                        "doc": "Exports graph's schema by collapsing edges based on the edges' label keys if true. Otherwise, schema edges are created from the edge labels. This option is only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_full_search": {
+                        "type": "boolean",
+                        "doc": "If true, performs exhaustive edge search for accurate per-combo percentages in graph schema. If false, uses early termination for faster schema generation.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "idrange_partition": {
+                        "type": "boolean",
+                        "doc": "For partitioned graphs if internal partitioning is based on ids, if true this makes it to use range (min,max) based distribution, otherwise random.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "allow_multiple_edges": {
+                        "type": "boolean",
+                        "doc": "Multigraph choice; allowing multiple edges with the same node pairs if set to true, otherwise, new edges with existing same node pairs will not be inserted.",
+                        "value": {                            
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "embedding_table": {
+                        "type" : "string",
+                        "doc"  : "If table exists (should be generated by the match/graph match_embedding solver), the vector embeddings for the newly inserted nodes will be appended into this table.",
+                        "value": {
+                            "default":""
                         }
                     },
                     "keep_derived_table": {
@@ -408,7 +536,7 @@ specified must match across the combination.",
                     },
                     "server_call": {
                         "type": "boolean",
-                        "doc": "Flag this as originating from the graph server",
+                        "doc": "Flag this as originating from the graph server.",
                         "value": {
                             "internal_option": true,
                             "default": "false",
@@ -420,10 +548,10 @@ specified must match across the combination.",
                         }
                     },
                     "sql_request_avro_json": {
-                        "type": "string",
-                        "internal_option": true,
+                        "type": "string",                       
                         "doc": "",
                         "value": {
+                             "internal_option": true,
                             "default":""
                         }
                     },

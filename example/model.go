@@ -56,9 +56,9 @@ type Span struct {
 
 	SpanKind int `mapstructure:"span_kind" avro:"span_kind" csv:"span_kind"`
 
-	StartTimeUnixNano string `mapstructure:"start_time_unix_nano" avro:"start_time_unix_nano" csv:"start_time_unix_nano"`
+	StartTimeUnixNano int64 `mapstructure:"start_time_unix_nano" avro:"start_time_unix_nano" csv:"start_time_unix_nano"`
 
-	EndTimeUnixNano string `mapstructure:"end_time_unix_nano" avro:"end_time_unix_nano" csv:"end_time_unix_nano"`
+	EndTimeUnixNano int64 `mapstructure:"end_time_unix_nano" avro:"end_time_unix_nano" csv:"end_time_unix_nano"`
 
 	DroppedAttributesCount int `mapstructure:"dropped_attributes_count" avro:"dropped_attributes_count" csv:"dropped_attributes_count"`
 
@@ -105,5 +105,5 @@ type Weather struct {
 	X             float64 `mapstructure:"x" avro:"x"`
 	Y             float64 `mapstructure:"y" avro:"y"`
 	AvgTemp       float64 `mapstructure:"avg_temp" avro:"avg_temp"`
-	TimeZone      string  `mapstructure:"time_zone" avro:"time_zone"`
+	Timezone      string  `mapstructure:"time_zone" avro:"time_zone"`
 }

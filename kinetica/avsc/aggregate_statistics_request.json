@@ -38,7 +38,8 @@ To compute multiple percentiles each value must be specified separately
 A second, comma-separated value can be added to the
 {percentile}@{choice of input stats} statistic to calculate percentile
 resolution, e.g., a 50th percentile with 200 resolution would be
-'percentile(50,200)'.
+'percentile(50,200)'. The allowable range of the percentile resolution is
+10 to 10000, with a default value of 100.
 
 The weighted average statistic requires a weight column to be specified in
 {weight_column_name}@{key of input options}.  The weighted average is then
@@ -50,11 +51,11 @@ Additional columns can be used in the calculation of statistics via
 {additional_column_names}@{key of input options}.  Values in these columns will
 be included in the overall aggregate calculation--individual aggregates will not
 be calculated per additional column.  For instance, requesting the
-{count}@{choice of input stats} & {mean}@{choice of input stats} of
+{count}@{choice of input stats} and {mean}@{choice of input stats} of
 @{input column_name} x and {additional_column_names}@{key of input options}
-y & z, where x holds the numbers 1-10, y holds 11-20, and z holds 21-30, would
-return the total number of x, y, & z values (30), and the single average value
-across all x, y, & z values (15.5).
+y and z, where x holds the numbers 1-10, y holds 11-20, and z holds 21-30, would
+return the total number of x, y, and z values (30), and the single average value
+across all x, y, and z values (15.5).
 
 The response includes a list of key/value pairs of each statistic requested and
 its corresponding value.",
@@ -144,12 +145,12 @@ its corresponding value.",
                     },
                     "percentile" :
                     {
-                        "doc": "Estimate (via t-digest) of the given percentile of the column(s) (percentile(50.0) will be an approximation of the median). Add a second, comma-separated value to calculate percentile resolution, e.g., 'percentile(75,150)'",
+                        "doc": "Estimate (via t-digest) of the given percentile of the column(s) (percentile(50.0) will be an approximation of the median). Add a second, comma-separated value to calculate percentile resolution, e.g., 'percentile(75,150)'. The resolution must be between 10 and 10000; the default is 100.",
                         "value" : {}
                     },
                     "percentile_rank" :
                     {
-                        "doc": "Estimate (via t-digest) of the percentile rank of the given value in the column(s) (if the given value is the median of the column(s), percentile_rank(<median>) will return approximately 50.0).",
+                        "doc": "Estimate (via t-digest) of the percentile rank of the given value in the column(s) (if the given value is the median of the column(s), percentile_rank(<median>) will return approximately 50.0). Add a second, comma-separated value to calculate percentile resolution, e.g., 'percentile_rank(1234.56,150)'. The resolution must be between 10 and 10000; the default is 100.",
                         "value" : {}
                     }
                 }
@@ -177,30 +178,6 @@ its corresponding value.",
                     {
                         "doc"  : "Name of column used as weighting attribute for the weighted average statistic.",
                         "value" : {}
-                    },
-                    "estimated_cardinality_method" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    },
-                    "hll_log2_num_streams" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    },
-                    "hll_accumulator_size" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
                     }
                 }
             }

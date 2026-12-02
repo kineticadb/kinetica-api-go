@@ -1,0 +1,83 @@
+{
+    "endpoint": "/has/role", 
+    "type": "record", 
+    "name": "has_role_request", 
+    "desc_name": "Has Role",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc" : "Check if user has specified role",    
+    "doc": "Checks if the specified user has the specified role.", 
+    "fields": [
+        {
+            "name": "principal",
+            "type": "string",
+            "doc": "Name of the user for which role membership is being checked. Must be an existing user. If blank, will use the current user.",
+            "value": { "default": "" }
+        },
+        {
+            "name": "role",
+            "type": "string",
+            "doc": "Name of role to check for membership.",
+            "value": {}
+        },
+        {
+            "name": "options", 
+            "type": 
+            {
+                "type": "map", 
+                "values": "string"
+            }, 
+            "doc": "Optional parameters.", 
+            "value": 
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "no_error_if_not_exists" :
+                    {
+                        "doc"  : "If {false}@{choice of input.key options.no_error_if_not_exists} will return an error if the provided @{input role} does not exist or is blank. If {true}@{choice of input.key options.no_error_if_not_exists} then it will return {false}@{choice of output has_role} for @{output has_role}.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "only_direct" :
+                    {
+                        "doc"  : "If {false}@{choice of input.key options.only_direct} will search recursively if the @{input principal} is a member of @{input role}.  If {true}@{choice of input.key options.only_direct} then @{input principal} must directly be a member of @{input role}.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

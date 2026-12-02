@@ -54,7 +54,7 @@ specified job is returned in the status array of the response. See
                 {
                     "job_tag" :
                     {
-                        "doc" : "Job tag returned in call to create the job",
+                        "doc" : "Job tag returned in call to create the job.",
                         "value" : {}
                     }
 

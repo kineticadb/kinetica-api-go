@@ -1,0 +1,80 @@
+{
+    "endpoint": "/has/role", 
+    "type": "record", 
+    "name": "has_role_response", 
+    "doc": "", 
+    "fields": [
+        {
+            "name": "principal", 
+            "type": "string",
+            "doc": "Value of @{input principal}.", 
+            "value": {}
+        },
+        {
+            "name": "role", 
+            "type": "string",
+            "doc": "@{input role} for which membership is being checked.",
+            "value": {}
+        },
+        {
+            "name": "has_role", 
+            "type": "boolean",
+            "doc": "Indicates whether the specified user has membership in the specified target @{input role}.",
+            "value": 
+            {
+                "valid_choices" :
+                {
+                    "true" :
+                    {
+                        "doc" : "User has membership in the role.",
+                        "type" : "boolean",
+                        "value" : {}
+                    },
+                    "false" :
+                    {
+                        "doc" : "User does not have membership in the role.",
+                        "type" : "boolean",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "direct" :
+                    {
+                        "doc"  : "{true}@{choice of output.key info.direct} when principal is directly a member of the role.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -25,7 +25,7 @@
             "doc": "Optional parameters.",
             "value": {
                 "default": {},
-                  "valid_keys" :
+                "valid_keys" :
                 {
                     "force_delete" :
                     {
@@ -35,9 +35,8 @@
                             "default" : "false",
                             "internal_option": true
                         }
-                    } 
-                 }   
- 
+                    }
+                 }
             }
         }
     ]

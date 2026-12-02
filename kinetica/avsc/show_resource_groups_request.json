@@ -31,77 +31,59 @@
                 "default": {},
                 "valid_keys" :
                 {
-                    "show_default_values" :
+                    "show_default_values":
                     {
-                        "doc" : "If {true}@{choice of input.key options.show_default_values} include values of fields that are based on the default resource group.",
-                        "value" :
+                        "doc": "If {true}@{choice of input.key options.show_default_values} include values of fields that are based on the default resource group.",
+                        "value":
                         {
                             "default": "true",
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "false" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                }
-                            }
+                            "valid_choices": {"true": {"doc": "", "value": {}}, "false": {"doc": "", "value": {}}}
                         }
                     },
-                    "show_default_group" :
+                    "show_default_group":
                     {
-                        "doc" : "If {true}@{choice of input.key options.show_default_group} include the default resource group in the response.",
-                        "value" :
+                        "doc": "If {true}@{choice of input.key options.show_default_group} include the default and system resource groups in the response. This value defaults to false if an explicit list of group names is provided, and true otherwise.",
+                        "value":
                         {
                             "default": "true",
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "false" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                }
-                            }
+                            "valid_choices": {"true": {"doc": "", "value": {}}, "false": {"doc": "", "value": {}}}
                         }
                     },
-                    "show_ranking" :
+                    "show_ranking":
                     {
-                        "doc" : "If {true}@{choice of input.key options.show_ranking} include the resource group ranking in the response.",
-                        "value" :
+                        "doc": "If {true}@{choice of input.key options.show_ranking} include the resource group ranking in the response.",
+                        "value":
                         {
                             "internal_option" : true,
                             "default": "false",
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                },
-                                "false" :
-                                {
-                                    "doc": "",
-                                    "value": {}
-                                }
-                            }
+                            "valid_choices": {"true": {"doc": "", "value": {}}, "false": {"doc": "", "value": {}}}
                         }
                     },
-                    "request_json" :
+                    "show_tier_usage":
                     {
-                        "doc"  : "<DEVELOPER>",
+                        "doc" : "If {true}@{choice of input.key options.show_tier_usage} include the resource group usage on the worker ranks in the response.",
                         "value" :
                         {
-                            "default" : "true",
+                            "default": "false",
+                            "valid_choices": {"true": {"doc": "", "value": {}}, "false": {"doc": "", "value": {}}}
+                        }
+                    },
+                    "rank":
+                    {
+                        "doc": "Only retrieve tier usage from the given rank.",
+                        "value":
+                        {
                             "internal_option": true
+                        }
+                    },
+                    "request_json":
+                    {
+                        "doc": "<DEVELOPER>",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default" : "false",
+                            "valid_choices": {"true": {"doc": "", "value": {}}, "false": {"doc": "", "value": {}}}
                         }
                     }
                 }

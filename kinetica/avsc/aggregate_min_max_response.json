@@ -24,7 +24,23 @@
                 "values" : "string"
             }, 
             "doc": "Additional information.", 
-            "value": {}
+            "value": 
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "min_string":
+                    {
+                        "doc" : "The minimum value of @{input column_name}, stored as a byte vector.",
+                        "value" : {}
+                    },
+                    "max_string":
+                    {
+                        "doc" : "The maximum value of @{input column_name}, stored as a byte vector.",
+                        "value" : {}
+                    }
+                }
+            }
         }
     ]
 }
