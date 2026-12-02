@@ -9,12 +9,27 @@
     "short_doc": "Execute a SQL statement (query, DML, or DDL)",
     "doc": "Execute a SQL statement (query, DML, or DDL).
 
-See {SQL Support}@{link /sql/} for the complete set of supported SQL commands.",
+See {SQL Support}@{link /sql/} for the complete set of supported SQL commands.
+
+When a caller wants all the results from a large query
+(e.g., more than {max_get_records_size}@{link /config/#config-main-general} records),
+they can make multiple calls to this endpoint using the @{input offset} and @{input limit}
+parameters to page through the results.  Normally, this will execute the @{input statement}
+query each time.
+To avoid re-executing the query each time and to keep the results in the same order,
+the caller should specify a
+{paging_table}@{key of input options} name to hold the results of the query between calls
+and specify the {paging_table}@{key of input options} on subsequent calls.
+When this is done, the caller should clear the paging table and any other tables
+in the {result_table_list}@{key of output info} (both returned in the response)
+when they are done paging through the results.  @{output paging_table} (and
+{result_table_list}@{key of output info}) will be empty if no paging table was created (e.g.,
+when all the query results were returned in the first call).",
     "fields": [
         {
             "name": "statement",
             "type": "string",
-            "doc": "SQL statement (query, DML, or DDL) to be executed",
+            "doc": "SQL statement (query, DML, or DDL) to be executed.",
             "value": {}
         },
         {
@@ -36,7 +51,7 @@ END_OF_SET (-9999) to indicate that the maximum number of results allowed by the
 returned.  The number of records returned will never exceed the server's own limit, defined by the
 {max_get_records_size}@{link /config/#config-main-general} parameter in the server configuration.
 Use @{output has_more_records} to see if more records exist in the result to be fetched, and
-@{input offset} & @{input limit} to request subsequent pages of results.",
+@{input offset} and @{input limit} to request subsequent pages of results.",
             "value" :
             {
                 "default": -9999
@@ -45,7 +60,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
         {
             "name" : "encoding",
             "type" : "string",
-            "doc"  : "Specifies the encoding for returned records; either 'binary' or 'json'.",
+            "doc"  : "Specifies the encoding for returned records; one of 'binary', 'json' or 'arrow'.",
             "value" :
             {
                 "valid_choices" :
@@ -58,6 +73,11 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     "json" :
                     {
                         "doc" : "",
+                        "value" : {}
+                    },
+                    "arrow" :
+                    {
+                        "doc": "Indicates that the returned records should be encoded as an Arrow IPC stream, returned in @{output binary_encoded_response}.",
                         "value" : {}
                     }
                 },
@@ -120,7 +140,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "distributed_joins" :
                     {
-                        "doc": "If {true}@{choice of input.key options.distributed_joins}, enables the use of distributed joins in servicing the given query.  Any query requiring a distributed join will succeed, though hints can be used in the query to change the distribution of the source data to allow the query to succeed.",
+                        "doc": "[DEPRECATED--please use {distributed_operations}@{key of input options} instead] If {true}@{choice of input.key options.distributed_joins}, enables the use of distributed joins in servicing the given query.  Any query requiring a distributed join will succeed, though hints can be used in the query to change the distribution of the source data to allow the query to succeed.",
                         "value" :
                         {
                             "default" : "false",
@@ -141,7 +161,22 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "distributed_operations" :
                     {
-                        "doc": "If {true}@{choice of input.key options.distributed_operations}, enables the use of distributed operations in servicing the given query.  Any query requiring a distributed join will succeed, though hints can be used in the query to change the distribution of the source data to allow the query to succeed.",
+                        "doc": "Controls whether distributed operations (resharding, replication)
+can be used by the query planner to service the given query.
+
+If {true}@{choice of input.key options.distributed_operations}, enables the use of distributed
+operations in servicing the given query. The planner may redistribute data among the cluster's
+ranks, either resharding it on the needed columns or replicating it, so that operations on data that
+is not already distributed compatibly can run.  This applies to joins between tables that are not
+sharded on their join columns, or that mix sharded and replicated tables, and to set operations
+(UNION, INTERSECT, EXCEPT) over inputs with differing distributions.  It also lets the planner shard
+intermediate results, such as aggregations on their grouping columns, to reduce the data that later
+steps of the query must move.
+
+If {false}@{choice of input.key options.distributed_operations}, no data is redistributed, and any
+query requiring a distributed join or set operation will fail; hints can be used in the query to
+change the distribution of the source data to allow the query to succeed.  This option has no effect
+when the data being queried is in a single shard.",
                         "value" :
                         {
                             "default" : "false",
@@ -162,7 +197,16 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "ignore_existing_pk" :
                     {
-                        "doc"  : "Can be used to customize behavior when the updated primary key value already exists as described in @{endpoint /insert/records}.",
+                        "doc"  : "Specifies the record collision error-suppression policy for
+inserting into or updating a table with a {primary key}@{link /concepts/tables/#primary-keys}, only
+used when primary key record collisions are rejected ({update_on_existing_pk}@{key of input options}
+is {false}@{choice of input.key options.update_on_existing_pk}).  If set to
+{true}@{choice of input.key options.ignore_existing_pk}, any record insert/update that is rejected
+for resulting in a primary key collision with an existing table record will be ignored with no error
+generated.  If {false}@{choice of input.key options.ignore_existing_pk}, the rejection of any
+insert/update for resulting in a primary key collision will cause an error to be reported.  If the
+specified table does not have a primary key or if {update_on_existing_pk}@{key of input options} is
+{true}@{choice of input.key options.update_on_existing_pk}, then this option has no effect.",
                         "value" :
                         {
                             "default": "false",
@@ -170,12 +214,12 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                             {
                                 "true" :
                                 {
-                                    "doc" : "",
+                                    "doc" : "Ignore inserts/updates that result in primary key collisions with existing records.",
                                     "value" : {}
                                 },
                                 "false" :
                                 {
-                                    "doc" : "",
+                                    "doc" : "Treat as errors any inserts/updates that result in primary key collisions with existing records.",
                                     "value" : {}
                                 }
                             }
@@ -183,7 +227,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "late_materialization" :
                     {
-                        "doc": "If {true}@{choice of input.key options.late_materialization}, Joins/Filters results  will always be materialized ( saved to result tables format)",
+                        "doc": "If {true}@{choice of input.key options.late_materialization}, Joins/Filters results  will always be materialized ( saved to result tables format).",
                         "value" :
                         {
                             "default" : "false",
@@ -204,12 +248,29 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "paging_table" :
                     {
-                        "doc" : "When empty or the specified paging table not exists, the system will create a paging table and return when query output has more records than the user asked. If the paging table exists in the system, the records from the paging table are returned without evaluating the query.",
+                        "doc" : "When specified
+(or {paging_table_ttl}@{key of input options} is set),
+the system will create a paging table to hold the results of the query, when the output
+has more records than are in the response
+(i.e., when @{output has_more_records} is {true}@{choice of output has_more_records}).
+If the specified paging table
+exists, the records from the paging table are returned without re-evaluating
+the query.  It is the caller's
+responsibility to clear the @{output paging_table} and other tables in the
+{result_table_list}@{key of output info} (both returned in the response)
+when they are done with this query.",
                         "value" : {}
                     },
                     "paging_table_ttl" :
                     {
-                        "doc" : "Sets the {TTL}@{link /concepts/ttl/} of the paging table.",
+                        "doc" : "Sets the {TTL}@{link /concepts/ttl/} of the paging table.  -1
+indicates no timeout.  Setting
+this option will cause a paging table to be generated when needed.
+The @{output paging_table} and other tables in the {result_table_list}@{key of output info}
+(both returned in the response)
+will be automatically cleared after the TTL expires, if set to a positive number.
+However, it is still recommended
+that the caller clear these tables when they are done with this query.",
                         "value" : {}
                     },
                     "parallel_execution" :
@@ -256,7 +317,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "prepare_mode" :
                     {
-                        "doc": "If {true}@{choice of input.key options.prepare_mode}, compiles a query into an execution plan and saves it in query cache. Query execution is not performed and an empty response will be returned to user",
+                        "doc": "If {true}@{choice of input.key options.prepare_mode}, compiles a query into an execution plan and saves it in query cache. Query execution is not performed and an empty response will be returned to user.",
                         "value" :
                         {
                             "default" : "false",
@@ -303,7 +364,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "results_caching" :
                     {
-                        "doc": "If {false}@{choice of input.key options.results_caching}, disables caching of the results of the given query",
+                        "doc": "If {false}@{choice of input.key options.results_caching}, disables caching of the results of the given query.",
                         "value" :
                         {
                             "default" : "true",
@@ -324,7 +385,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "rule_based_optimization" :
                     {
-                        "doc": "If {false}@{choice of input.key options.rule_based_optimization}, disables rule-based rewrite optimizations for the given query",
+                        "doc": "If {false}@{choice of input.key options.rule_based_optimization}, disables rule-based rewrite optimizations for the given query.",
                         "value" :
                         {
                             "default" : "true",
@@ -345,7 +406,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "ssq_optimization" :
                     {
-                        "doc": "If {false}@{choice of input.key options.ssq_optimization}, scalar subqueries will be translated into joins",
+                        "doc": "If {false}@{choice of input.key options.ssq_optimization}, scalar subqueries will be translated into joins.",
                         "value" :
                         {
                             "default" : "true",
@@ -371,7 +432,14 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     },
                     "update_on_existing_pk" :
                     {
-                        "doc"  : "Can be used to customize behavior when the updated primary key value already exists as described in @{endpoint /insert/records}.",
+                        "doc": "Specifies the record collision policy for inserting into or updating
+a table with a {primary key}@{link /concepts/tables/#primary-keys}. If set to
+{true}@{choice of input.key options.update_on_existing_pk}, any existing table record with primary
+key values that match those of a record being inserted or updated will be replaced by that record.
+If set to {false}@{choice of input.key options.update_on_existing_pk}, any such primary key
+collision will result in the insert/update being rejected and the error handled as determined by
+{ignore_existing_pk}@{key of input options}.  If the specified table does not have a primary key,
+then this option has no effect.",
                         "value" :
                         {
                             "default": "false",
@@ -379,12 +447,12 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                             {
                                 "true" :
                                 {
-                                    "doc" : "",
+                                    "doc" : "Replace the collided-into record with the record inserted or updated when a new/modified record causes a primary key collision with an existing record.",
                                     "value" : {}
                                 },
                                 "false" :
                                 {
-                                    "doc" : "",
+                                    "doc" : "Reject the insert or update when it results in a primary key collision with an existing record.",
                                     "value" : {}
                                 }
                             }
@@ -434,10 +502,7 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                     "current_schema" :
                     {
                         "doc" : "Use the supplied value as the {default schema}@{link /concepts/schemas/#default-schema} when processing this SQL command.",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
+                        "value" : {}
                     },
                     "internal_security_token" :
                     {
@@ -510,6 +575,33 @@ Use @{output has_more_records} to see if more records exist in the result to be 
                         "value" :
                         {
                             "default": "",
+                            "internal_option": true
+                        }
+                    },
+                    "cursor_scope" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default": "",
+                            "internal_option": true
+                        }
+                    },
+                    "report_plan_from_cache" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default": "false",
+                            "internal_option": true
+                        }
+                    },
+                    "export_orderby_cols" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default": "false",
                             "internal_option": true
                         }
                     }

@@ -7,8 +7,12 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Drop an existing data sink",
-    "doc": "Drops an existing {data sink}@{link /concepts/data_sinks/}. By default, if any {table monitors}@{link /concepts/table_monitors} 
-use this sink as a destination, the request will be blocked unless option {@input clear_table_monitors} is 'true'.",
+    "doc": "Drops an existing {data sink}@{link /concepts/data_sinks/}.
+
+By default, if any {table monitors}@{link /concepts/table_monitors} use this
+sink as a destination, the request will be blocked unless option
+{clear_table_monitors}@{key of input options} is
+{true}@{choice of input.key options.clear_table_monitors}.",
     "fields": [
         {
             "name": "name",
@@ -32,7 +36,7 @@ use this sink as a destination, the request will be blocked unless option {@inpu
                     "clear_table_monitors": 
                     {
                         "type": "boolean",
-                        "doc": "If 'true', any {table monitors}@{link /concepts/table_monitors/} that use this data sink will be cleared.",
+                        "doc": "If {true}@{choice of input.key options.clear_table_monitors}, any {table monitors}@{link /concepts/table_monitors/} that use this data sink will be cleared.",
                         "value": 
                         { 
                             "default": "false",

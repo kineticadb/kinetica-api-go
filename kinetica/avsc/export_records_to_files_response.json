@@ -1,0 +1,74 @@
+{
+    "endpoint": "/export/records/tofiles",
+    "type": "record",
+    "name": "export_records_to_files_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "table_name",
+            "type": "string",
+            "doc": "Name of source table.",
+            "value": {}
+        },
+        {
+            "name": "count_exported",
+            "type": "long",
+            "doc": "Number of source table records exported.",
+            "value": {}
+        },
+        {
+            "name": "count_skipped",
+            "type": "long",
+            "doc": "Number of source table records skipped.",
+            "value": {}
+        },
+        {
+            "name": "files",
+            "type":
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "Names of all exported files.",
+            "value": {"managed": true}
+        },
+        {
+            "name": "last_timestamp",
+            "doc":  "Timestamp of last file scanned.",
+            "type": "long",
+            "value": {}
+        },
+        {
+            "name": "data_text",
+            "type":
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "[Not used].",
+            "value": {"managed": true,
+                "internal_option": true}
+        },
+        {
+            "name": "data_bytes",
+            "type":
+            {
+                "type": "array",
+                "items": "bytes"
+            },
+            "doc": "[Not used].",
+            "value": {"managed": true,
+                "internal_option": true}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Additional information.",
+            "value": {}
+        }
+    ]
+}

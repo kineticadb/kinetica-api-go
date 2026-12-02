@@ -1,0 +1,43 @@
+{
+    "endpoint": "/show/environment",
+    "type": "record",
+    "name": "show_environment_response",
+    "doc": "Returns detailed information about existing environments.",
+    "fields": [
+        {
+            "name": "environment_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "A list of all environment names.",
+            "value": {}
+        },
+        {
+            "name": "packages",
+            "type":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "array",
+                    "items": "string"
+                }
+            },
+            "doc": "Information about the installed packages in the respective environments in @{output environment_names}.", 
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}
+

@@ -11,15 +11,17 @@
 
 The following merges are supported:
 
-UNION (DISTINCT/ALL) - For data set union details and examples, see {Union}@{link /concepts/unions/}.  For limitations, see {Union Limitations and Cautions}@{link /concepts/unions/#limitations-and-cautions}.
+UNION (DISTINCT/ALL) -
+For data set union details and examples, see {Union}@{link /concepts/unions/}.
+For limitations, see {Union Limitations and Cautions}@{link /concepts/unions/#limitations-and-cautions}.
 
-INTERSECT (DISTINCT/ALL) - For data set intersection details and examples, see {Intersect}@{link /concepts/intersect/}.  For limitations, see {Intersect Limitations}@{link /concepts/intersect/#limitations}.
+INTERSECT (DISTINCT/ALL) -
+For data set intersection details and examples, see {Intersect}@{link /concepts/intersect/}.
+For limitations, see {Intersect Limitations}@{link /concepts/intersect/#limitations}.
 
-EXCEPT (DISTINCT/ALL) - For data set subtraction details and examples, see {Except}@{link /concepts/except/}.  For limitations, see {Except Limitations}@{link /concepts/except/#limitations}.
-
-MERGE VIEWS - For a given set of {filtered views}@{link /concepts/filtered_views/} on a single table, creates a single filtered view containing all of the unique records across all of the given filtered data sets.
-
-Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns marked as {store-only}@{link /concepts/types/#data-handling}.",
+EXCEPT (DISTINCT/ALL) -
+For data set subtraction details and examples, see {Except}@{link /concepts/except/}.
+For limitations, see {Except Limitations}@{link /concepts/except/#limitations}.",
     "fields": [
         {
             "name": "table_name",
@@ -73,9 +75,38 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                 "default" : {},
                 "valid_keys" :
                 {
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique
+temporary table name will be generated in the sys_temp schema and used in place of
+@{input table_name}. If {persist}@{key of input options} is
+{false}@{choice of input.key options.persist} (or unspecified), then this is always allowed even if
+the caller does not have permission to create tables. The generated name is returned in
+{qualified_table_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
-                        "doc": "[DEPRECATED--please specify the containing schema for the projection as part of @{input table_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of the schema for the output table. If the schema provided is non-existent, it will be automatically created.",
+                        "doc": "[DEPRECATED--please specify the containing schema for the projection
+as part of @{input table_name} and use @{endpoint /create/schema} to create the schema if
+non-existent]  Name of the schema for the output table. If the schema provided is non-existent, it
+will be automatically created.",
                         "value" :
                         {
                             "default": ""
@@ -83,7 +114,8 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "materialize_on_gpu" :
                     {
-                        "doc": "No longer used.  See {Resource Management Concepts}@{link /rm/concepts/} for information about how resources are managed.",
+                        "doc": "No longer used.  See
+{Resource Management Concepts}@{link /rm/concepts/} for how resources are managed.",
                         "value" :
                         {
                             "internal_option": true
@@ -91,7 +123,7 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "mode" :
                     {
-                        "doc" : "If {merge_views}@{choice of input.key options.mode}, then this operation will merge the provided views. All @{input table_names} must be views from the same underlying base table.",
+                        "doc" : "The mode describes what rows of the tables being unioned will be retained.",
                         "value" :
                         {
                             "default" : "union_all",
@@ -131,13 +163,105 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                                 {
                                     "doc" : "Retains all rows(including duplicates) that appear in both of the specified tables (only works on 2 tables).",
                                     "value" : {}
-                                },
-                                "merge_views" :
+                                }
+                            }
+                        }
+                    },
+                    "mode_algorithm":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "actual",
+                            "internal_option" : true,
+                            "valid_choices" :
+                            {
+                                "actual":
                                 {
-                                    "doc" : "Merge two or more views (or views of views) of the same base data set into a new view. If this mode is selected @{input input_column_names} AND @{input output_column_names} must be empty. The resulting view would match the results of a SQL OR operation, e.g., if filter 1 creates a view using the expression 'x = 20' and filter 2 creates a view using the expression 'x <= 10', then the merge views operation creates a new view using the expression 'x = 20 OR x <= 10'.",
+                                    "doc": "",
+                                    "value": {}
+                                },
+                                "virtual":
+                                {
+                                    "doc": "",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    },
+                    "hash_set" :
+                    {
+                        "doc" : "Choice of algorithm to be used by union_distinct.",
+                        "value" :
+                        {
+                            "default" : "unordered_flat_set",
+                            "internal_option" : true,
+                            "valid_choices" :
+                            {
+                                "unordered_set":
+                                {
+                                    "doc": "",
+                                    "value": {}
+                                },
+                                "unordered_flat_set":
+                                {
+                                    "doc": "",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    },
+                    "long_hash" :
+                    {
+                        "doc" : "When {true}@{choice of input.key options.long_hash}, use 128 bit hash for
+{union_distinct}@{choice of input.key options.mode}, {except}@{choice of input.key options.mode},
+{except_all}@{choice of input.key options.mode}, {intersect}@{choice of input.key options.mode},
+and {intersect_all}@{choice of input.key options.mode} modes. Otherwise use 64 bit hash.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option" : true,
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
                                     "value" : {}
                                 }
                             }
+                        }
+                    },
+                    "hash_batch_memory_limit" :
+                    {
+                        "doc" : "The most memory, in bytes, that the row hashes of
+{union_distinct}@{choice of input.key options.mode}, {except}@{choice of input.key options.mode},
+{except_all}@{choice of input.key options.mode}, {intersect}@{choice of input.key options.mode},
+and {intersect_all}@{choice of input.key options.mode} modes may hold at once.  Chunks are hashed
+and filtered in batches that fit this limit.  Defaults to the gpudb.conf setting
+feature.create_union_hash_batch_memory_limit.",
+                        "value" :
+                        {
+                            "default" : "1073741824",
+                            "internal_option" : true
+                        }
+                    },
+                    "hash_set_parts" :
+                    {
+                        "doc" : "The number of parts the hash sets of
+{union_distinct}@{choice of input.key options.mode}, {except}@{choice of input.key options.mode},
+{except_all}@{choice of input.key options.mode}, {intersect}@{choice of input.key options.mode},
+and {intersect_all}@{choice of input.key options.mode} modes are split into; each part is filled
+by its own task.  Must be from 1 to 256.  Defaults to the gpudb.conf setting
+feature.create_union_hash_set_parts.",
+                        "value" :
+                        {
+                            "default" : "64",
+                            "internal_option" : true
                         }
                     },
                     "chunk_size" :
@@ -150,10 +274,82 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                         "doc"  : "Indicates the target maximum data size for each column in a chunk to be used for this output table.",
                         "value" : {}
                     },
+                    "chunk_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for all columns in a chunk to be used for this output table.",
+                        "value" : {}
+                    },
                     "create_indexes" :
                     {
-                        "doc"  : "Comma-separated list of columns on which to create indexes on the output table.  The columns specified must be present in @{input output_column_names}.",
+                        "doc"  : "Comma-separated list of columns on which to create indexes on the
+output table.  The columns specified must be present in @{input output_column_names}.",
                         "value" : {}
+                    },
+                    "partition_type" :
+                    {
+                        "doc" : "{Partitioning}@{link /concepts/tables/#partitioning} scheme to use for the output table.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "RANGE" :
+                                {
+                                    "doc" : "Use {range partitioning}@{link /concepts/tables/#partitioning-by-range}.",
+                                    "value" : {}
+                                },
+                                "INTERVAL" :
+                                {
+                                    "doc" : "Use {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}.",
+                                    "value" : {}
+                                },
+                                "LIST" :
+                                {
+                                    "doc" : "Use {list partitioning}@{link /concepts/tables/#partitioning-by-list}.",
+                                    "value" : {}
+                                },
+                                "HASH" :
+                                {
+                                    "doc" : "Use {hash partitioning}@{link /concepts/tables/#partitioning-by-hash}.",
+                                    "value" : {}
+                                },
+                                "SERIES" :
+                                {
+                                    "doc" : "Use {series partitioning}@{link /concepts/tables/#partitioning-by-series}.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "partition_keys" :
+                    {
+                        "doc" : "Comma-separated list of partition keys, which are the columns or column expressions by which records will be assigned to partitions defined by {partition_definitions}@{key of input options}.",
+                        "value": {}
+                    },
+                    "partition_definitions" :
+                    {
+                        "doc" : "Comma-separated list of partition definitions, whose format depends on the choice of {partition_type}@{key of input options}.  See {range partitioning}@{link /concepts/tables/#partitioning-by-range}, {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}, {list partitioning}@{link /concepts/tables/#partitioning-by-list}, {hash partitioning}@{link /concepts/tables/#partitioning-by-hash}, or {series partitioning}@{link /concepts/tables/#partitioning-by-series} for example formats.",
+                        "value": {}
+                    },
+                    "is_automatic_partition" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.is_automatic_partition}, a new partition will be created for values which don't fall into an existing partition.  Currently only supported for {list partitions}@{link /concepts/tables/#partitioning-by-list}.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            }
+                        }
                     },
                     "ttl" :
                     {
@@ -162,7 +358,11 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "persist" :
                     {
-                        "doc" : "If {true}@{choice of input.key options.persist}, then the output table specified in @{input table_name} will be persisted and will not expire unless a {ttl}@{key of input options} is specified.   If {false}@{choice of input.key options.persist}, then the output table will be an in-memory table and will expire unless a {ttl}@{key of input options} is specified otherwise.",
+                        "doc" : "If {true}@{choice of input.key options.persist}, then the output
+table specified in @{input table_name} will be persisted and will not expire unless a
+{ttl}@{key of input options} is specified.   If {false}@{choice of input.key options.persist}, then
+the output table will be an in-memory table and will expire unless a {ttl}@{key of input options} is
+specified otherwise.",
                         "value" :
                         {
                             "default" : "false",
@@ -189,31 +389,9 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                             "internal_option": true
                         }
                     },
-                    "retain_chunks" :
-                    {
-                        "doc"  : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true,
-                            "default" : "true",
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                }
-                            }
-                        }
-                    },
                     "view_id" :
                     {
-                        "doc"  : "ID of view of which this output table is a member",
+                        "doc"  : "ID of view of which this output table is a member.",
                         "value" :
                         {
                             "default": ""
@@ -221,7 +399,8 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                    "force_replicated" :
                     {
-                        "doc": "If {true}@{choice of input.key options.force_replicated}, then the output table specified in @{input table_name} will be replicated even if the source tables are not.",
+                        "doc": "If {true}@{choice of input.key options.force_replicated}, then the
+output table specified in @{input table_name} will be replicated even if the source tables are not.",
                         "value" :
                         {
                             "default" : "false",
@@ -239,6 +418,16 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                                 }
                             }
                         }
+                    },
+                    "strategy_definition":
+                    {
+                        "doc" : "The {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns.",
+                        "value": {}
+                    },
+                    "compression_codec" :
+                    {
+                        "doc"  : "The default {compression codec}@{link /concepts/column_compression/} for this table's columns.",
+                        "value" : {}
                     },
                     "internal_security_token" :
                     {
@@ -258,7 +447,8 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "virtual_union" :
                     {
-                        "doc" : "If {true}@{choice of input.key options.virtual_union}, then the output table specified in @{input table_name} will be implemented as a virtual union.",
+                        "doc" : "If {true}@{choice of input.key options.virtual_union}, then the
+output table specified in @{input table_name} will be implemented as a virtual union.",
                         "value" :
                         {
                             "internal_option": true,
@@ -280,7 +470,10 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "in_initialize_materialized_view":
                     {
-                        "doc"  :  "option set internally to indicate to worker the join table is part of a persisted materialized view being created at startup - in combination with throw_error:on_worker_restart will cause worker to throw an error",
+                        "doc"  :  "Option set internally to indicate to worker the join table is
+part of a persisted materialized view being created at startup; this, in combination with a
+{throw_error}@{key of input options} of
+{on_worker_restart}@{choice of input.key options.throw_error} will cause worker to throw an error.",
                         "value" :
                         {
                             "internal_option": true,
@@ -289,7 +482,9 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "throw_error":
                     {
-                        "doc"  :  "The option can be set to throw errors on the worker or the head node and the error can be thrown either during the initial creation of the table, during initialization of a view member at restart or during view refresh.",
+                        "doc"  :  "The option can be set to throw errors on the worker or the head
+node and the error can be thrown either during the initial creation of the table, during
+initialization of a view member at restart or during view refresh.",
                         "value" :
                         {
                             "internal_option": true,
@@ -297,54 +492,32 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                             {
                                 "on_worker_creation":
                                 {
-                                    "doc": "throw an error from the worker when the table is initially created",
+                                    "doc": "Throw an error from the worker when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_worker_refresh" :
                                 {
-                                    "doc": "throw an error from the worker when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the worker when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_worker_restart" :
                                 {
-                                    "doc": "throw an error from the worker when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the worker when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_creation":
                                 {
-                                    "doc": "throw an error from the head node when the table is initially created",
+                                    "doc": "Throw an error from the head node when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_head_node_refresh" :
                                 {
-                                    "doc": "throw an error from the head node when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the head node when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_restart" :
                                 {
-                                    "doc": "throw an error from the head node when initializing the view member at restart.  only applies to materialized view members.",
-                                    "value" : {}
-                                }
-                            }
-                        }
-                    },
-                    "partial_distinct" :
-                    {
-                        "doc"  : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true,
-                            "default" : "false",
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "",
+                                    "doc": "Throw an error from the head node when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 }
                             }
@@ -352,7 +525,7 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "isa_change_detection" : 
                     {
-                        "doc"  : "<DEVELOPER>: disable shard key check for except-all",
+                        "doc"  : "<DEVELOPER>: disable shard key check for {except_all}@{choice of input.key options.mode}.",
                         "value" :
                         {
                             "internal_option": true,
@@ -383,10 +556,18 @@ Non-charN 'string' and 'bytes' column types cannot be merged, nor can columns ma
                     },
                     "shard_local":
                     {
-                        "doc" : "When true disables sharding checks - allow differently sharded tables to be inputs when mode is union, union_distinct, except, except_all, intersect, or intersect_all.",
+                        "doc" : "When true disables sharding checks - allow differently sharded tables to be inputs when mode is {union}@{choice of input.key options.mode}, {union_distinct}@{choice of input.key options.mode}, {except}@{choice of input.key options.mode}, {except_all}@{choice of input.key options.mode}, {intersect}@{choice of input.key options.mode}, or {intersect_all}@{choice of input.key options.mode}.",
                         "value" :
                         {
                             "internal_option": true
+                        }
+                    },
+                    "no_count" :
+                    {
+                        "doc"  : "Return a count of 0 for the union table response to avoid the cost of counting; optimization needed for many chunk virtual unions.",
+                        "value" :
+                        {
+                            "default": "false"
                         }
                     }
                 }

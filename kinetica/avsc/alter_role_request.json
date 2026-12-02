@@ -23,6 +23,11 @@
             {
                 "valid_choices" :
                 {
+                    "set_comment" :
+                    {
+                        "doc" : "Sets the comment for an internal role.",
+                        "value" : {}
+                    },
                     "set_resource_group" :
                     {
                         "doc" : "Sets the resource group for an internal role. The resource group must exist, otherwise, an empty string assigns the role to the default resource group.",

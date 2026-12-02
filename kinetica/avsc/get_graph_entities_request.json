@@ -1,0 +1,114 @@
+{
+    "endpoint": "/get/graph/entities",
+    "type": "record",
+    "name": "get_graph_entities_request",
+    "desc_name": "Get Graph Entities",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "doc": "Retrieves node or edge entities from an existing graph, with pagination support via offset and limit. Use @{endpoint /show/graph} to obtain the total number of nodes and edges.",
+    "short_doc": "Retrieve graph nodes or edges.",
+    "fields": [
+        {
+            "name": "graph_name",
+            "type": "string",
+            "doc": "Name of the graph from which to retrieve entities.",
+            "value": {}
+        },
+        {
+            "name": "offset",
+            "type": "long",
+            "doc": "Starting index of the entities to retrieve (0-based).",
+            "value": {
+                "default": 0
+            }
+        },
+        {
+            "name": "limit",
+            "type": "long",
+            "doc": "Number of entities to retrieve starting from @{input offset}. A value of -1 returns all entities from the offset to the end. Note: the @{output entities_int} or @{output entities_string} array size will be 2x this value for nodes (stride 2) or 4x for edges (stride 4).",
+            "value": {
+                "default": 10000
+            }
+        },
+        {
+            "name": "options",
+            "type": {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value": {
+                "default": {},
+                "valid_keys":
+                {
+                    "entity_type":
+                    {
+                        "doc": "The type of entity to retrieve.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "edge":
+                                {
+                                    "doc": "Retrieve edge entities (default).",
+                                    "value": {}
+                                },
+                                "node":
+                                {
+                                    "doc": "Retrieve node entities.",
+                                    "value": {}
+                                }
+                            },
+                            "default": "edge"
+                        }
+                    },
+                    "server_id": {
+                        "doc": "Indicates which graph server to send the request to. Required when the graph is distributed across multiple servers.",
+                        "value": {
+                            "default": "0"
+                        }
+                    },
+                    "bypass_client_check": {
+                        "type": "boolean",
+                        "doc": "Set for non-user requests.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "concise_edge_connectivity": {
+                        "type": "boolean",
+                        "doc": "When true, edges are emitted in a compact connectivity form regardless of the graph's identifier type: @{output entities_int} contains stride-4 records [edge_id, node1_index, node2_index, edge_label_index] where node1_index/node2_index are 0-based positions into the node array (obtained from a node-entity call on the same graph). When requesting nodes with this option, the response includes tombstoned (deleted) slots in order to keep position indices stable so edge indices resolve correctly; deleted slots carry id=0 for integer graphs or an empty identifier for string/WKT graphs. For paginated node calls, subtract @{input offset} from an edge endpoint index to locate it within the returned page.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "Compact integer connectivity for edges; deleted node slots included in node output.", "value": {} },
+                                "false": { "doc": "Default: edges emit node identifiers (int/string/WKT) matching the graph; deleted nodes are skipped.", "value": {} }
+                            }
+                        }
+                    },
+                    "include_weights": {
+                        "type": "boolean",
+                        "doc": "When true and @{input options entity_type} is 'edge', the response @{output entities_weight} array is populated with one float weight per emitted edge (aligned 1:1 with the edge records in @{output entities_int} or @{output entities_string}). Empty when the graph has no weights component or when requesting nodes.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":  { "doc": "Populate @{output entities_weight} with per-edge weights (edge requests only).", "value": {} },
+                                "false": { "doc": "Default: @{output entities_weight} is empty.", "value": {} }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
+

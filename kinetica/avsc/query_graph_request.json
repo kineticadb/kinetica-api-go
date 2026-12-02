@@ -6,7 +6,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "type": "record",
-    "doc": "Employs a topological query on a network graph generated a-priori by
+    "doc": "Employs a topological query on a graph generated a-priori by
 @{endpoint /create/graph} and returns a list of adjacent edge(s) or node(s),
 also known as an adjacency list, depending on what's been provided to the
 endpoint; providing edges will return nodes and providing nodes will return
@@ -20,20 +20,14 @@ identifier. See
 for more information.
 
 To return the adjacency list in the response, leave @{input adjacency_table}
-empty. To return the adjacency list in a table and not in the response, provide
-a value to @{input adjacency_table} and set
-{export_query_results}@{key of input options} to
-{false}@{choice of input.key options.export_query_results}. To return the
-adjacency list both in a table and the response, provide a value to
-@{input adjacency_table} and set {export_query_results}@{key of input options}
-to {true}@{choice of input.key options.export_query_results}.
+empty. 
 
 IMPORTANT: It's highly recommended that you review the
-{Network Graphs & Solvers}@{link /graph_solver/network_graph_solver/}
+{Graphs and Solvers}@{link /graph_solver/network_graph_solver/}
 concepts documentation, the
 {Graph REST Tutorial}@{link /guides/graph_rest_guide/},
 and/or some
-{/match/graph examples}@{link /guide-tags/graph-query}
+{/match/graph examples}@{link /guide-tags/graph---query}
 before using this endpoint.",
     "short_doc": "Queries an existing graph.",
     "fields": [
@@ -66,7 +60,7 @@ before using this endpoint.",
         {
             "name": "adjacency_table",
             "type": "string",
-            "doc": "Name of the table to store the resulting adjacencies, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  If left blank, the query results are instead returned in the response even if {export_query_results}@{key of input options} is set to {false}@{choice of input.key options.export_query_results}. If the 'QUERY_TARGET_NODE_LABEL' {query identifier}@{link /graph_solver/network_graph_solver/#query-identifiers} is used in @{input queries}, then two additional columns will be available: 'PATH_ID' and 'RING_ID'. See {Using Labels}@{link /graph_solver/network_graph_solver/#using-labels} for more information.",
+            "doc": "Name of the table to store the resulting adjacencies, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  If left blank, the query results are instead returned in the response. If the 'QUERY_TARGET_NODE_LABEL' {query identifier}@{link /graph_solver/network_graph_solver/#query-identifiers} is used in @{input queries}, then two additional columns will be available: 'PATH_ID' and 'RING_ID'. See {Using Labels}@{link /graph_solver/network_graph_solver/#using-labels} for more information.",
             "value": {
                 "default": ""
          }
@@ -81,7 +75,7 @@ before using this endpoint.",
         },
         {
             "name": "options",
-            "doc": "Additional parameters",
+            "doc": "Additional parameters.",
             "type": {
                 "type": "map",
                 "values": "string"
@@ -103,27 +97,31 @@ before using this endpoint.",
                     },
                     "limit": {
                         "type": "int",
-                        "doc": "When specified, limits the number of query results. Note that if the {target_nodes_table}@{key of input options} is provided, the size of the corresponding table will be limited by the {limit}@{key of input options} value.",
+                        "doc": "When specified (>0), limits the number of query results. The size of the nodes table will be limited by the {limit}@{key of input options} value.",
                         "value": {
-                            "default": {}
+                            "default": "0"
                         }
                     },                    
                     "target_nodes_table": {
                         "type": "string",
-                        "doc": "Name of the table to store the list of the final nodes reached during the traversal, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  If this value is left as the default, the table name will default to the @{input adjacency_table} value plus a '_nodes' suffix, e.g., '<adjacency_table_name>_nodes'. ",
+                        "doc": "Name of the table to store the list of the final nodes reached during the traversal, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  If this value is left as the default, the table name will default to the @{input adjacency_table} value plus a '_nodes' suffix; e.g., '<adjacency_table_name>_nodes'.",
                         "value": {
+                            "internal_option": true,
                             "default": ""
                         }
                     },
                     "restriction_threshold_value": {
                         "type": "float",
                         "doc": "Value-based restriction comparison. Any node or edge with a RESTRICTIONS_VALUECOMPARED value greater than the {restriction_threshold_value}@{key of input options} will not be included in the solution.",
-                        "value": {}
+                        "value": {
+                            "internal_option": true
+                        }
                     },
                     "export_query_results": {
                         "type": "boolean",
-                        "doc": "Returns query results in the response. If set to {true}@{choice of input.key options.export_query_results}, the @{output adjacency_list_int_array} (if the query was based on IDs), @{output adjacency_list_string_array} (if the query was based on names), or @{output adjacency_list_wkt_array} (if the query was based on WKTs) will be populated with the results. If set to {false}@{choice of input.key options.export_query_results}, none of the arrays will be populated.",
+                        "doc": "Returns query results in the response. If set to true, the @{output adjacency_list_int_array} (if the query was based on IDs), @{output adjacency_list_string_array} (if the query was based on names), or @{output adjacency_list_wkt_array} (if the query was based on WKTs) will be populated with the results. Otherwise, none of the arrays will be populated.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -132,10 +130,31 @@ before using this endpoint.",
                             }
                         }
                     },
+                    "output_wkt_path" : {
+                        "type": "boolean",
+                        "doc": " If true then concatenated wkt line segments will be added as the WKT column of the adjacency table.",
+                        "value" : { 
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
                     "enable_graph_draw": {
                         "type": "boolean",
-                        "doc": "If set to {true}@{choice of input.key options.enable_graph_draw}, adds a WKT-type column named 'QUERY_EDGE_WKTLINE' to the given @{input adjacency_table} and inputs WKT values from the source graph (if available) or auto-generated WKT values (if there are no WKT values in the source graph). A subsequent call to the {/wms}@{link /api/rest/wms_rest/} endpoint can then be made to display the query results on a map.",
+                        "doc": "If set to {true}@{choice of input.key options.enable_graph_draw}, adds a WKT-type column named 'QUERY_EDGE_WKTLINE' to the given @{input adjacency_table} and inputs WKT values from the source graph (if available) or auto-generated WKT values (if there are no WKT values in the source graph). A subsequent call to {WMS}@{link /api/rest/wms_rest/} can then be made to display the query results on a map.",
                         "value": {
+                            "internal_option": true,
                             "default": "false",
                             "valid_choices" :
                             {
@@ -159,6 +178,114 @@ before using this endpoint.",
                     "server_id": {
                         "doc": "Indicates which graph server(s) to send the request to. Default is to send to the server, amongst those containing the corresponding graph, that has the most computational bandwidth.",
                         "value": {}
+                    },
+                    "num_threads": {
+                        "type": "int",
+                        "doc": "When specified, sets the number of threads used in the query, otherwise (default of zero) uses all available threads.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "0"
+                        }
+                    },                   
+                    "is_result_table": {
+                        "type": "boolean",
+                        "doc": "If set to true, the adjacency solver  outputs tables in result view, otherwise as persisted.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "is_replicated": {
+                        "type": "boolean",
+                        "doc": "If set to true, the adjacency solver  outputs tables as replicated.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "output_charn_length": {
+                        "type": "int",
+                        "doc": "When specified (>0 and <=256), limits the number of char length on the output tables for string based nodes. The default length is 64.",
+                        "value": {
+                            "default": "64"
+                        }
+                    },
+                    "find_common_labels": {
+                        "type": "boolean",
+                        "doc": "If set to true, for many-to-many queries or multi-level traversals, it lists the common labels between the source and target nodes and edge labels in each path. Otherwise (zero rings), it'll list all labels of the node(s) queried.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "use_cypher": {
+                        "type": "boolean",
+                        "doc": "Outputs node/edge labels to the path based output table as well as enforcing the query as many-to-many path queries unless TARGET_NODE_LABEL exists.",
+                        "value": {
+                            "default": "false",
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "multi_paths": {
+                        "type": "boolean",
+                        "doc": "If True, it'll exhaustively find as many paths as there between each pair of source-target within the constraints. Increases otput size and execution time. Limited to non-distributed query.",
+                        "value": {
+                            "default": "true",
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "num_multi_paths": {
+                        "type": "int",
+                        "doc": "This option is only valid if/when multi_paths option is true. It limits the number of multiple paths between a source and a target pair. Zero is unlimited.",
+                        "value": {
+                            "default": "1000",
+                            "internal_option": true
+                        }
+                    },
+                    "frontier_limit": {
+                        "type": "int",
+                        "doc": "Maximum frontier size per hop during traversal. Caps the number of vertices expanded at each hop to prevent exponential growth on dense graphs. 0 means no limit (default).",
+                        "value": {
+                            "default": "0",
+                            "internal_option": true
+                        }
+                    },
+                    "greedy_traversal": {
+                        "type": "boolean",
+                        "doc": "If true, each frontier node independently traverses edges during multi-hop queries, producing order-independent results regardless of edge table record order. Increases output size. Default is false.",
+                        "value": {
+                            "default": "false",
+                            "internal_option": true,
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
                     },
                     "keep_derived_table": {
                         "type": "boolean",

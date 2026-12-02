@@ -1,0 +1,39 @@
+{
+    "endpoint": "/verify/backup",
+    "type": "record",
+    "name": "verify_backup_response",
+    "doc": "Returns backup verification results.",
+    "fields": [
+        { "name": "backup_name", 
+          "type": "string", 
+          "doc": "Value of @{input backup_name}.",
+          "value": {}
+        },
+        { "name": "backup_names", 
+          "type": { "type": "array", "items": "string" },
+          "doc": "Backup name(s).",
+          "value": {}
+        },
+        { "name": "backup_ids", 
+           "type": { "type": "array", "items": { "type": "array", "items": "long" } },
+          "doc": "IDs of individual snapshots per backup name.",
+          "value": {}
+        },
+        { "name": "errors", 
+          "type": { "type": "array", "items": { "type": "array", "items": "string" } },
+          "doc": "Any errors detected from the inspection of each backup.",
+          "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}
+

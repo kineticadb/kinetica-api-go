@@ -23,6 +23,25 @@
             {
                 "valid_choices" :
                 {
+                    "set_activated" :
+                    {
+                        "doc" : "Is the user allowed to login.",
+                        "value" :
+                        {
+                            "valid_choices" : { "true" :  { "doc": "User may login.", "value" : {} },
+                                                "false":  { "doc": "User may not login.", "value" : {} } }
+                        }
+                    },
+                    "set_comment" :
+                    {
+                        "doc" : "Sets the comment for an internal user.",
+                        "value" : {}
+                    },
+                    "set_default_schema" :
+                    {
+                        "doc" : "Set the default_schema for an internal user. An empty string means the user will have no default schema.",
+                        "value" : {}
+                    },
                     "set_password" :
                     {
                         "doc" : "Sets the password of the user. The user must be an internal user.",
@@ -31,11 +50,6 @@
                     "set_resource_group" :
                     {
                         "doc" : "Sets the resource group for an internal user. The resource group must exist, otherwise, an empty string assigns the user to the default resource group.",
-                        "value" : {}
-                    },
-                    "set_default_schema" :
-                    {
-                        "doc" : "Set the default_schema for an internal user. An empty string means the user will have no default schema.",
                         "value" : {}
                     }
                 }

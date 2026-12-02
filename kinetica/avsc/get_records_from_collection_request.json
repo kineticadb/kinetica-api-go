@@ -40,7 +40,11 @@ join views using this operation.",
         {
             "name" : "limit",
             "type" : "long",
-            "doc"  : "A positive integer indicating the maximum number of results to be returned, or END_OF_SET (-9999) to indicate that the max number of results should be returned.  The number of records returned will never exceed the server's own limit, defined by the {max_get_records_size}@{link /config/#general} parameter in the server configuration.  Use @{input offset} & @{input limit} to request subsequent pages of results.",
+            "doc"  : "A positive integer indicating the maximum number of results to be returned, or
+END_OF_SET (-9999) to indicate that the maximum number of results allowed by the server should be
+returned.  The number of records returned will never exceed the server's own limit, defined by the
+{max_get_records_size}@{link /config/#config-main-general} parameter in the server configuration.
+Use @{input offset} and @{input limit} to request subsequent pages of results.",
             "value" :
 	        {
                 "default": -9999
@@ -107,11 +111,19 @@ join views using this operation.",
                     },
                     "max_json_string_length" :
                     {
-                        "doc": "Maximum string length to return when using json encoding; longer strings will be truncated. Default is '0', which disables truncation.",
+                        "doc": "Maximum string length to return when using JSON encoding; longer strings will be truncated. Default is '0', which disables truncation.",
                         "value":
                         {
                             "default": "0",
                             "internal_option": true
+                        }
+                    },
+                    "expression" :
+                    {
+                        "doc"  : "Filter expression to apply to the table.",
+                        "value":
+                        {
+                            "default": ""
                         }
                     }
                 }

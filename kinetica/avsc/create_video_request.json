@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc" : "Create a video.",
-    "doc": "Create a job to generate a sequence of raster images that visualize data over a specified time.",
+    "doc": "Creates a job to generate a sequence of raster images that visualize data over a specified time.",
     "fields": [
         {
             "name": "attribute",
@@ -24,7 +24,7 @@
         {
             "name": "duration_seconds",
             "type": "double",
-            "doc": "Seconds of video to produce",
+            "doc": "Seconds of video to produce.",
             "value": {}
         },
         {
@@ -42,7 +42,7 @@
         {
             "name": "style",
             "type": "string",
-            "doc": "The name of the visualize schema used for the @{input style} field.",
+            "doc": "The name of the visualize mode; should correspond to the schema used for the @{input style_parameters} field.",
             "value": {
                 "valid_choices" : {
                     "chart":
@@ -81,13 +81,13 @@
         {
             "name": "path",
             "type": "string",
-            "doc": "Fully qualified KIFS path.  Write access is required. A file must not exist at that path.",
+            "doc": "Fully-qualified {KiFS}@{link /tools/kifs/} path.  Write access is required. A file must not exist at that path, unless {replace_if_exists}@{key of input options} is {true}@{choice of input.key options.replace_if_exists}.",
             "value": {}
         },
         {
             "name": "style_parameters",
             "type": "string",
-            "doc" : "A string containing the JSON-encoded visualize request.  Must correspond to the type specified in the @{input style} field.",
+            "doc" : "A string containing the JSON-encoded visualize request.  Must correspond to the visualize mode specified in the @{input style} field.",
             "value": {}
         },
         {
@@ -104,7 +104,7 @@
                 "valid_keys" : {
                     "ttl" :
                     {
-                        "doc" : "Sets the {TTL}@{link ../../concepts/ttl.html} of the video.",
+                        "doc" : "Sets the {TTL}@{link /concepts/ttl} of the video.",
                         "value" : {}
                     },
                     "window" : 
@@ -114,7 +114,7 @@
                     },
                     "no_error_if_exists":
                     {
-                        "doc" : "If {true}@{choice of input.key options.no_error_if_exists}, does not return an error if the video already exists",
+                        "doc" : "If {true}@{choice of input.key options.no_error_if_exists}, does not return an error if the video already exists.  Ignored if {replace_if_exists}@{key of input options} is {true}@{choice of input.key options.replace_if_exists}.",
                         "value" : 
                         {
                             "valid_choices" : 
@@ -135,7 +135,7 @@
                     },
                     "replace_if_exists":
                     {
-                        "doc" : "If {true}@{choice of input.key options.replace_if_exists}, deletes any existing video with the same path before creation of a new video.",
+                        "doc" : "If {true}@{choice of input.key options.replace_if_exists}, deletes any existing video with the same path before creating a new video.",
                         "value" : 
                         {
                             "valid_choices" : 

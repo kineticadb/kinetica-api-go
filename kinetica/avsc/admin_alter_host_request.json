@@ -12,7 +12,7 @@
         {
             "name": "host",
             "type": "string",
-            "doc": "Identifies the host this applies to. Can be the host address, or formatted as 'hostN' where N is the host number as specified in gpudb.conf",
+            "doc": "Identifies the host this applies to. Can be the host address, or formatted as 'hostN' where N is the host number as specified in gpudb.conf.",
             "value": {}
         },
         {
@@ -22,7 +22,7 @@
                 "type": "map",
                 "values": "string"
             },
-            "doc": "Optional parameters",
+            "doc": "Optional parameters.",
             "value":
             {
                 "default": {},
@@ -30,7 +30,7 @@
                 {
                     "accepts_failover":
                     {
-                        "doc": "If set to {true}@{choice of input.key options.accepts_failover}, the host will accept processes (ranks, graph server, etc.) in the event of a failover on another node in the cluster. See {Cluster Resilience}@{link /n_plus_1/} for more information.",
+                        "doc": "If set to {true}@{choice of input.key options.accepts_failover}, the host will accept processes (ranks, graph server, etc.) in the event of a failover on another node in the cluster.",
                         "value": {
                             "valid_choices": {
                                 "true": {

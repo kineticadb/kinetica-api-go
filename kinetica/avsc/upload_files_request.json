@@ -9,7 +9,7 @@
     "short_doc" : "Upload one or more files to KiFS",    
     "doc": "Uploads one or more files to {KiFS}@{link /tools/kifs/}. There are
 two methods for uploading files: load files in their entirety, or load files in
-parts. The latter is recommeded for files of approximately 60 MB or larger.
+parts. The latter is recommended for files of approximately 60 MB or larger.
 
 To upload files in their entirety, populate @{input file_names} with the file
 names to upload into on KiFS, and their respective byte content in
@@ -50,7 +50,7 @@ using JSON serialization.
 Each file path must reside in a top-level KiFS directory, i.e. one of the
 directories listed in @{endpoint /show/directories}. The user must have write
 permission on the directory. Nested directories are permitted in file name
-paths. Directories are deliniated with the directory separator of '/'.  For
+paths. Directories are delineated with the directory separator of '/'.  For
 example, given the file path '/a/b/c/d.txt', 'a' must be a KiFS directory.
 
 These characters are allowed in file name paths: letters, numbers, spaces, the
@@ -121,23 +121,23 @@ for encoding the data provided in this payload",
                     },
                     "multipart_operation":
                     {
-                        "doc": "Multipart upload operation to perform",
+                        "doc": "Multipart upload operation to perform.",
                         "value":
                         {
                             "default":"none",
                             "valid_choices":
                             {
-                                "none": {"doc":"", "value":{}},
-                                "init": {"doc":"Initialize a multipart file upload", "value":{}},
-                                "upload_part": {"doc":"Upload one or more parts of the specified multipart file upload", "value":{}},
-                                "complete": {"doc":"Complete the specified multipart file upload", "value":{}},
-                                "cancel": {"doc":"Cancel the specified multipart file upload", "value":{}}
+                                "none": {"doc":"Default, indicates this is not a multipart upload.", "value":{}},
+                                "init": {"doc":"Initialize a multipart file upload.", "value":{}},
+                                "upload_part": {"doc":"Uploads a part of the specified multipart file upload.", "value":{}},
+                                "complete": {"doc":"Complete the specified multipart file upload.", "value":{}},
+                                "cancel": {"doc":"Cancel the specified multipart file upload.", "value":{}}
                             }
                         }
                     },
                     "multipart_upload_uuid":
                     {
-                        "doc": "UUID to uniquely identify a multipart upload",
+                        "doc": "UUID to uniquely identify a multipart upload.",
                         "value": {}
                     },
                     "multipart_upload_part_number":
@@ -147,9 +147,26 @@ multipart upload. Part numbers start at 1, increment by 1, and must be uploaded
 sequentially",
                         "value": {}
                     },
+                    "delete_if_exists":
+                    {
+                        "doc": "If {true}@{choice of input.key options.delete_if_exists}, 
+any existing files specified in @{input file_names} will be deleted prior to start of upload.  
+Otherwise the file is replaced once the upload completes.  Rollback of the original file is 
+no longer possible if the upload is cancelled, aborted or fails if the file was deleted beforehand.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+
+                        }
+                    },
                     "ttl" :
                     {
-                        "doc": "<FUTURE> Optionally specifies a TTL in hours for the file. A value of 0 means no TTL, not supported yet", 
+                        "doc": "<FUTURE> Optionally specifies a TTL in hours for the file. A value of 0 means no TTL, not supported yet.", 
                         "value":
                         { 
                             "internal_option": true,
@@ -159,7 +176,7 @@ sequentially",
 
                     "skip_writing" :
                     {
-                        "doc":"<INTERNAL> For internal testing purposes e.g. testing metadata only, do not actually write out the backing physical files",
+                        "doc":"For internal testing purposes e.g. testing metadata only, do not actually write out the backing physical files.",
                         "value":
                         {
                             "internal_option": true,

@@ -1,0 +1,75 @@
+{
+    "endpoint": "/check/table",
+    "type": "record",
+    "name": "check_table_response",
+    "doc": "Returns table corruption results.",
+    "fields": [
+        {
+            "name": "table_names",
+            "type":
+            {
+                "type" : "array",
+                "items" : "string"
+            },
+            "doc": "The names of the tables that were checked.",
+            "value":
+            {
+                "managed": true
+            }
+        },
+        {
+            "name": "ids",
+            "type":
+            {
+                "type" : "array",
+                "items" : "string"
+            },
+            "doc": "The chunk identifiers associated with each reported result.",
+            "value":
+            {
+                "managed": true
+            }
+        },
+        {
+            "name": "locations",
+            "type":
+            {
+                "type" : "array",
+                "items" : "string"
+            },
+            "doc": "The locations (rank/tom) where each chunk corruption was found.",
+            "value":
+            {
+                "managed": true
+            }
+        },
+        {
+            "name": "errors",
+            "type":
+            {
+                "type" : "array",
+                "items" : "string"
+            },
+            "doc": "A description of each corruption error detected or count of the errors, based on {show_detail}@{key of input options}.",
+            "value":
+            {
+                "managed": true
+            }
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value":
+            {
+                "default": {},
+                "managed": true
+            }
+        }
+    ]
+}
+

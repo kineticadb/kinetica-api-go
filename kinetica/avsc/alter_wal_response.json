@@ -2,7 +2,7 @@
     "endpoint": "/alter/wal",
     "type": "record",
     "name": "alter_wal_response",
-    "doc": "Returns information about the requested table wal modifications.",
+    "doc": "Returns information about the requested table WAL modifications.",
     "fields": [
         {
             "name": "info",

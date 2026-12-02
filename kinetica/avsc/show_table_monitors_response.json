@@ -55,6 +55,66 @@
             "value": {}
         },
         {
+            "name": "join_table_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of join table names.",
+            "value": {}
+        },
+        {
+            "name": "join_column_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of join column names.",
+            "value": {}
+        },
+        {
+            "name": "join_expressions",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of join expressions.",
+            "value": {}
+        },
+        {
+            "name": "refresh_method",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc"  : "List of refresh methods used on the respective tables in @{output table_names}.",
+            "value" : {}
+        },
+        {
+            "name": "refresh_period",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc"  : "List of refresh periods used on the respective tables in @{output table_names}.",
+            "value" : {}
+        },
+        {
+            "name": "refresh_start_time",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc"  : "List of refresh start times used on the respective tables in @{output table_names}.",
+            "value" : {}
+        },
+        {
             "name": "datasink_names",
             "type": 
             {
@@ -62,6 +122,36 @@
                 "items": "string"
             },
             "doc": "List of datasink names for the respective @{output monitor_ids} if one is defined.",
+            "value": {}
+        },
+        {
+            "name": "max_consecutive_failures",
+            "type": 
+            {
+                "type": "array",
+                "items": "int"
+            },
+            "doc": "Maximum number of consecutive failures for the respective @{output monitor_ids} before stream is automatically suspended.",
+            "value": {}
+        },
+        {
+            "name": "failed_notifications_table_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "List of table names that will hold failed notification events when the respective @{output monitor_ids} is suspended.",
+            "value": {}
+        },
+        {
+            "name": "statuses",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "Status of stream for the respective @{output monitor_ids}.",
             "value": {}
         },
         {
@@ -104,9 +194,9 @@
                                         "default": ""
                                     }
                                 },
-                                "materialized_view_for_increasing_column":
+                                "materialized_view_for_change_detector":
                                 {
-                                    "doc": "Materialized view created for the @{output increasing_columns}.",
+                                    "doc": "Materialized view that implements the change detector.",
                                     "value": {}
                                 },
                                 "materialized_view_for_filter":

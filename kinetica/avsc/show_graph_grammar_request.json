@@ -7,12 +7,12 @@
     "is_single_table_oriented": false,
     "type": "record",
     "generate" : "NO_DOCS",
-    "doc": "Request to retrieve the graph component grammar for graph end-points",
+    "doc": "Request to retrieve the graph component grammar for graph end-points.",
     "short_doc": "Retrieves the graph components grammar and options",
     "fields": [
         {
             "name": "options",
-            "doc": "Additional parameters",
+            "doc": "Additional parameters.",
             "type": {
                 "type": "map",
                 "values": "string"

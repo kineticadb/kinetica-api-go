@@ -16,9 +16,17 @@
             {
                 "type" : "map",
                 "values" : "string"
-            }, 
-            "doc": "Additional information.", 
-            "value": {}
+            },
+            "doc": "Additional information.",
+            "value": {
+                "default": {},
+                "valid_keys": {
+                    "deferred_tables": {
+                        "doc" : "List of tables, not cleared by the endpoint, that will need to be cleared when the proc is done.",
+                        "value": { "internal_option": true }
+                    }
+                }
+            }
         }
     ]
 }

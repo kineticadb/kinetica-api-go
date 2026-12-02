@@ -1,0 +1,107 @@
+{
+    "endpoint": "/create/catalog",
+    "type": "record",
+    "name": "create_catalog_request",
+    "desc_name": "Create Catalog",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Create a catalog",
+    "doc": "Creates a catalog, which contains the
+location and connection information for a deltalake catalog that is external to the database.",
+    "fields": [
+        {
+            "name": "name",
+            "type": "string",
+            "doc": "Name of the catalog to be created.",
+            "value": {}
+        },
+        {
+            "name":"table_format",
+            "type":"string",
+            "doc": "Table format (iceberg, hudi, deltalake).",
+            "value":{}
+        },
+        {
+            "name": "location",
+            "type": "string",
+            "doc": "Location of the catalog in 'http[s]://[server[:port]]]' format.",
+            "value": {}
+        },
+        {
+            "name": "type",
+            "type": "string",
+            "doc": "Type of the catalog (REST (unity, polaris, tabular), nessie, hive, glue).",
+            "value": {}
+        },
+        {
+            "name": "credential",
+            "type": "string",
+            "doc" : "Name of the {credential}@{link /concepts/credentials} object to be used in catalog.",
+            "value" : {}
+        },
+        {
+            "name": "datasource",
+            "type": "string",
+            "doc": "Password for the remote system user; may be an empty string.",
+            "value": {}
+        },        
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "access_delegation" :
+                    {
+                        "doc" : "Use access delegation for object store.",
+                        "value" :
+                        {
+                            "default" : "datasource_credentials",
+                            "valid_choices" :
+                            {
+                                "datasource_credentials" : { "doc": "", "value": {} },
+                                "vended_credentials" : { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "recreate" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },                    
+                    "skip_validation" :
+                    {
+                        "doc" : "Bypass validation of connection to remote source.",
+                        "value" : 
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
+

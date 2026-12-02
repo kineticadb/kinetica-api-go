@@ -1,0 +1,58 @@
+{
+    "endpoint": "/visualize/getfeatureinfo",
+    "type": "record",
+    "name": "visualize_get_feature_info_response",
+    "doc": "",
+    "fields": [
+        {
+            "name" : "table_names",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "Names of the tables containing the data retrieved.",
+            "value": {}
+        },
+        {
+            "name" : "type_schemas",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "The type schemas of the corresponding record sets in @{output records_binary} or @{output records_json}.",
+            "value": {}
+        },
+        {
+            "name" : "records_binary",
+            "type" : { "type": "array", "items": "bytes" },
+            "doc"  : "A binary record set for each table if the encoding parameter of the request was 'binary'. Otherwise, empty list.",
+            "value": { "managed": "zero_copy" }
+        },
+        {
+            "name" : "records_json",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "A JSON record set for each table if the encoding parameter of the request was 'json'. Otherwise, empty list.",
+            "value":
+            {
+                "semantics": { "type": "", "encoding": "json" },
+                "managed": "zero_copy"
+            }
+        },
+        {
+            "name" : "geojson_encoded_response",
+            "type" : "string",
+            "doc"  : "If the encoding parameter of the request was 'geojson', then this contains the GeoJSON encoded response. Otherwise, empty.",
+            "value":
+            {
+                "semantics": { "type": "", "encoding": "json" },
+                "managed": "zero_copy"
+            }
+        },
+        {
+            "name" : "text_encoded_response",
+            "type" : "string",
+            "doc"  : "If the encoding parameter of the request was 'html', then this contains the HTML encoded response. Otherwise, empty.",
+            "value": { "managed": "zero_copy" }
+        },
+        {
+            "name" : "info",
+            "type" : { "type" : "map", "values" : "string" },
+            "doc"  : "Additional information.",
+            "value": {}
+        }
+    ]
+}

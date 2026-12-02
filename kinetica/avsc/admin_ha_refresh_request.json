@@ -1,0 +1,26 @@
+{
+    "endpoint": "/admin/ha/refresh",
+    "type": "record", 
+    "name": "admin_ha_refresh_request",
+    "desc_name": "Administration: HA Refresh",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Restarts HA to handle breaking conf changes",
+    "doc": "Restarts the HA processing on the given cluster as a mechanism of accepting breaking HA conf changes. Additionally the cluster is put into read-only while HA is restarting.",
+    "fields": [
+        {
+            "name": "options",
+            "type":
+            {
+                "type":   "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {}
+            }
+        }
+    ]
+}

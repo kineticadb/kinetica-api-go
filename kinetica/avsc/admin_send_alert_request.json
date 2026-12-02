@@ -1,0 +1,54 @@
+{
+    "endpoint": "/admin/send/alert",
+    "type": "record", 
+    "name": "admin_send_alert_request",
+    "desc_name": "Administration: Send Alert",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Send an alert to the monitoring system",
+    "doc": "Sends a user generated alert to the monitoring system.",
+    "fields": [
+        {
+            "name": "message",
+            "type": "string",
+            "doc": "Alert message body.",
+            "value": { "default": "" }
+        },
+        {
+            "name": "label",
+            "type": "string",
+            "doc": "Label to add to alert message.",
+            "value": { "default": "" }
+        },
+        {
+            "name": "log_level",
+            "type": "string",
+            "doc": "Alert message logging criteria.",
+            "value":
+            {
+                "valid_choices" : 
+                { 
+                    "fatal" : { "doc" : "", "value" : {} }, 
+                    "error" : { "doc" : "", "value" : {} },
+                    "warn" : { "doc" : "", "value" : {} }, 
+                    "info" : { "doc" : "", "value" : {} }, 
+                    "debug" : { "doc" : "", "value" : {} }
+                }
+            }
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type":   "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {}
+            }
+        }
+    ]
+}

@@ -67,6 +67,27 @@ return value contains the count (i.e. the size) of the resulting view.",
                 "default" : {},
                 "valid_keys" :
                 {                
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of @{input view_name}. This is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_view_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
                         "doc": "[DEPRECATED--please specify the containing schema for the view as part of @{input view_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema for the newly created view. If the schema is non-existent, it will be automatically created.",
@@ -136,7 +157,7 @@ return value contains the count (i.e. the size) of the resulting view.",
                                 },
                                 "geos" :
                                 {
-                                    "doc" : "Use geos 1 edge per corner algorithm",
+                                    "doc" : "Use geos 1 edge per corner algorithm.",
                                     "value" : {}
                                 }
                             }

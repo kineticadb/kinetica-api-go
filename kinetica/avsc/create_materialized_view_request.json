@@ -44,11 +44,34 @@ the view.",
                         "doc": "[DEPRECATED--please specify the containing schema for the materialized view as part of @{input table_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema which is to contain the newly created view. If the schema provided is non-existent, it will be automatically created.",
                         "value" : {}
                     },
-                    "ttl" :
+                    "execute_as" :
                     {
-                        "doc" : "Sets the {TTL}@{link /concepts/ttl/} of the table specified in @{input table_name}.",
+                        "doc" : "User name to use to run the refresh job.",
                         "value" : {}
+                    },      
+                    "internal_security_token" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
+                    "build_materialized_view_policy" :
+                    {
+                        "doc" : "Sets startup materialized view rebuild scheme.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "always":    { "doc": "Rebuild as many materialized views as possible before accepting requests.", "value": {} },
+                                "lazy":      { "doc": "Rebuild the necessary materialized views at start, and load the remainder lazily.", "value": {} },
+                                "on_demand": { "doc": "Rebuild materialized views as requests use them.", "value": {} },
+                                "system":    { "doc": "Rebuild materialized views using the system-configured default.", "value": {} }
+                            },
+                            "default" : "system"
+                        }
+                    },                    
                     "persist" :
                     {
                         "doc" : "If {true}@{choice of input.key options.persist}, then the materialized view specified in @{input table_name} will be persisted and will not expire unless a {ttl}@{key of input options} is specified.   If {false}@{choice of input.key options.persist}, then the materialized view will be an in-memory table and will expire unless a {ttl}@{key of input options} is specified otherwise.",
@@ -70,6 +93,37 @@ the view.",
                             }
                         }
                     },
+                    "enable_mv_input_wrappers" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.enable_mv_input_wrappers}, each base table the view reads is accessed through a wrapper view so an in-progress out-of-place update cannot make a record momentarily disappear from the view, and a long refresh does not block updates to the base tables.  Overrides the {gaia.enable_mv_input_wrappers} configuration default when set.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "refresh_span" :
+                    {
+                        "value" : {},
+                        "doc": "Sets the future time-offset(in seconds) at which periodic refresh stops."
+                    },      
+                    "refresh_stop_time" :
+                    {
+                        "value": {},
+                        "doc" : "When {refresh_method}@{key of input options} is {periodic}@{choice of input.key options.refresh_method}, specifies the time at which a periodic refresh is stopped.  Value is a datetime string with format 'YYYY-MM-DD HH:MM:SS'."
+                    },                    
                     "refresh_method" :
                     {
                         "doc"  : "Method by which the join can be refreshed when the data in underlying member tables have changed.",
@@ -79,7 +133,7 @@ the view.",
                             {
                                 "manual" :
                                 {
-                                    "doc": "Refresh only occurs when manually requested by calling @{endpoint /alter/table} with an 'action' of 'refresh'",
+                                    "doc": "Refresh only occurs when manually requested by calling @{endpoint /alter/table} with an 'action' of 'refresh'.",
                                     "value" : {}
                                 },
                                 "on_query" :
@@ -89,13 +143,13 @@ the view.",
                                 },                                
                                 "on_change" :
                                 {
-                                    "doc": "If possible, incrementally refresh (refresh just those records added) whenever an insert, update, delete or refresh of input table is done.  A full refresh is done if an incremental refresh is not possible. ",
+                                    "doc": "If possible, incrementally refresh (refresh just those records added) whenever an insert, update, delete or refresh of input table is done.  A full refresh is done if an incremental refresh is not possible.",
                                     "value" : {}
                                 },
 
                                 "periodic" :
                                 {
-                                    "doc": "Refresh table periodically at rate specified by {refresh_period}@{key of input options}",
+                                    "doc": "Refresh table periodically at rate specified by {refresh_period}@{key of input options}.",
                                     "value" : {}
                                 }
                             }
@@ -103,7 +157,7 @@ the view.",
                     },
                     "refresh_period" :
                     {
-                        "doc"  : "When {refresh_method}@{key of input options} is {periodic}@{choice of input.key options.refresh_method}, specifies the period in seconds at which refresh occurs",
+                        "doc"  : "When {refresh_method}@{key of input options} is {periodic}@{choice of input.key options.refresh_method}, specifies the period in seconds at which refresh occurs.",
                         "value" : {} 
                     },
                     "refresh_start_time" :
@@ -111,19 +165,11 @@ the view.",
                         "doc"  : "When {refresh_method}@{key of input options} is {periodic}@{choice of input.key options.refresh_method}, specifies the first time at which a refresh is to be done.  Value is a datetime string with format 'YYYY-MM-DD HH:MM:SS'.",
                         "value" : {} 
                     },
-                    "execute_as" :
+                    "ttl" :
                     {
-                        "doc"  : "User name to use to run the refresh job",
+                        "doc" : "Sets the {TTL}@{link /concepts/ttl/} of the table specified in @{input table_name}.",
                         "value" : {}
-                    },
-                    "internal_security_token" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    }
+                    }                    
                 }
             }
         }

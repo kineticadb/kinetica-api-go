@@ -1,0 +1,42 @@
+{
+    "endpoint": "/grant/permission",
+    "type": "record",
+    "name": "grant_permission_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "principal",
+            "type": "string",
+            "doc": "Value of @{input principal}.",
+            "value": {}
+        },
+        {
+            "name": "object",
+            "type": "string",
+            "doc": "Value of @{input object}.",
+            "value": {}
+        },
+        {
+            "name": "object_type",
+            "type": "string",
+            "doc": "Value of @{input object_type}.",
+            "value": {}
+        },
+        {
+            "name": "permission",
+            "type": "string",
+            "doc": "Value of @{input permission}.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}

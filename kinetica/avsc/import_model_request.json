@@ -13,35 +13,35 @@
         {
             "name": "model_name",
             "type": "string",
-            "doc": "Name of the model to be imported" ,
+            "doc": "Name of the model to be imported.",
             "value":{}
 
         },
         {
             "name": "registry_name",
             "type": "string",
-            "doc": "Name of the registry that has the container" ,
+            "doc": "Name of the registry that has the container.",
             "value":{}
 
         },              
         {
             "name": "container",
             "type": "string",
-            "doc": "Name of the container that has the model" ,
+            "doc": "Name of the container that has the model.",
             "value":{}
 
         },       
         {
             "name": "run_function",
             "type": "string",
-            "doc": "The absolute path to the run_function" ,
+            "doc": "The absolute path to the run_function.",
             "value":{}
 
         },     
         {
             "name": "model_type",
             "type": "string",
-            "doc": "Type of the deployment" ,
+            "doc": "Type of the deployment.",
             "value":{}
 
         }, 
@@ -58,14 +58,84 @@
                 "default" : {},
                 "valid_keys" :
                 {
+                    "credential" :
+                    {
+                        "doc" : "Name of the Credential object to be used in model.",
+                        "value" : {}
+                    },
                     "memory_limit" :
                     {
-                        "doc": "Maximum memory",
+                        "doc": "Maximum memory.",
                         "value" :
                         {
                             "default": ""
                         }
-                    } 
+                    },
+                    "recreate" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "remote_model_name" :
+                    {
+                        "doc": "Name of the remote model.",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "remote_model_dimensions" :
+                    {
+                        "doc": "Default embedding dimensions for a remote model.",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "remote_model_location" :
+                    {
+                        "doc": "URL to query remote model.",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "remote_model_provider_type" :
+                    {
+                        "doc": "Name of remote provider.",
+                        "value" :
+                        {
+                            "default": "sqlgpt",
+                            "valid_choices" :
+                            {
+                                "nvidia": { "doc": "", "value": {} },
+                                "openai": { "doc": "", "value": {} },
+                                "sqlgpt": { "doc": "", "value": {} }
+                            }
+
+                        }
+                    },
+                    "remote_model_type" :
+                    {
+                        "doc": "Type of remote model.",
+                        "value" :
+                        {
+                            "default": "embedding",
+                            "valid_choices" :
+                            {
+                                "embedding": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
                 }
             }
         }

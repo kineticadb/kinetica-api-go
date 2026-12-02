@@ -26,9 +26,9 @@
                     "values": "string"
                 }
             },
-            "doc": "Optional map containing tier names and their respective attribute group limits.  The only valid attribute limit that can be set is max_memory (in bytes) for the VRAM & RAM tiers.
+            "doc": "Optional map containing tier names and their respective attribute group limits.  The only valid attribute limit that can be set is max_memory (in bytes) for the VRAM and RAM tiers.
 
-For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:  {'VRAM':{'max_memory':'1000000000'}, 'RAM':{'max_memory':'10000000000'}}",
+For instance, to set max VRAM capacity to 1GB per rank per GPU and max RAM capacity to 10GB per rank, use:  {'VRAM':{'max_memory':'1000000000'}, 'RAM':{'max_memory':'10000000000'}}",
             "value":
             {
                 "default": {},
@@ -36,7 +36,7 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
                 {
                     "max_memory" :
                     {
-                        "doc"  : "Maximum amount of memory usable in the given tier at one time for this group.",
+                        "doc"  : "Maximum amount of memory usable at one time, per rank, per GPU, for the VRAM tier; or maximum amount of memory usable at one time, per rank, for the RAM tier.",
                         "value" : {}
                     }
                 }
@@ -45,15 +45,15 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
         {
             "name": "ranking",
             "type": "string",
-            "doc": "Indicates the relative ranking among existing resource groups where this new resource group will be placed.  When using {before}@{choice of input ranking} or {after}@{choice of input ranking}, specify which resource group this one will be inserted before or after in @{input adjoining_resource_group}.",
+            "doc": "Indicates the relative ranking among existing resource groups where this new resource group will be placed.",
             "value" :
             {
                 "valid_choices":
                 {
-                    "first":  { "doc": "", "value": {} },
-                    "last":   { "doc": "", "value": {} },
-                    "before": { "doc": "", "value": {} },
-                    "after":  { "doc": "", "value": {} }
+                    "first":  { "doc": "Make this resource group the new first one in the ordering.", "value": {} },
+                    "last":   { "doc": "Make this resource group the new last one in the ordering.", "value": {} },
+                    "before": { "doc": "Place this resource group before the one specified by @{input adjoining_resource_group} in the ordering.", "value": {} },
+                    "after":  { "doc": "Place this resource group after the one specified by @{input adjoining_resource_group} in the ordering.", "value": {} }
                 }
             }
         },
@@ -81,8 +81,13 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
                 {
                     "max_cpu_concurrency" :
                     {
-                        "doc" : "Maximum number of simultaneous threads that will be used to execute a request for this group.",
+                        "doc" : "Maximum number of simultaneous threads that will be used to execute a request, per rank, for this group.",
                         "value" : {"min" : "4"}
+                    },
+                    "max_data" :
+                    {
+                        "doc" : "Maximum amount of data, per rank, in bytes, that can be used by all database objects within this group.  Set to -1 to indicate no upper limit.",
+                        "value" : {"min" : "-1"}
                     },
                     "max_scheduling_priority" :
                     {
@@ -93,6 +98,28 @@ For instance, to set max VRAM capacity to 1GB and max RAM capacity to 10GB, use:
                     {
                         "doc" : "Maximum priority of a tiered object for this group.",
                         "value": {"min" : "1", "max" : "10" }
+                    },
+                    "create_if_exists" :
+                    {
+                        "type" : "boolean",
+                        "doc" : "",
+                        "value":
+                        {
+                            "internal_option" : true,
+                            "valid_choices" :
+                            {
+                                "true" : { "doc" : "", "value" : {} },
+                                "false" : { "doc" : "", "value" : {} }
+                            }
+                        }
+                    },
+                    "group_id_key" :
+                    {
+                        "doc" : "",
+                        "value" :
+                        {
+                            "internal_option" : true
+                        }
                     }
                 }
             }

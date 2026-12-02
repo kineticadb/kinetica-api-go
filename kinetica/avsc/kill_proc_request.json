@@ -38,6 +38,14 @@
                         {
                             "default": ""
                         }
+                    },
+                    "clear_execute_at_startup": 
+                    {
+                        "doc" : "If {true}@{choice of input.key options.clear_execute_at_startup}, kill and remove the instance of the proc matching the auto-start run ID that was created to run when the database is started. The auto-start run ID was returned from @{endpoint /execute/proc} and can be retrieved using @{endpoint /show/proc}.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
+                        }
                     }
                 }
             }

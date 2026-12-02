@@ -1,0 +1,70 @@
+{
+    "endpoint": "/drop/environment",
+    "type": "record",
+    "name": "drop_environment_request",
+    "desc_name": "Drop UDF Environment",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Drop an existing UDF environment",
+    "doc": "Drop an existing {user-defined function}@{link /concepts/udf/} (UDF) environment.",
+    "fields": [
+        {
+            "name": "environment_name",
+            "type": "string",
+            "doc": "Name of the environment to be dropped. Must be an existing environment.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "no_error_if_not_exists" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.no_error_if_not_exists} and if the environment specified in @{input environment_name} does not exist, no error is returned. If {false}@{choice of input.key options.no_error_if_not_exists} and if the environment specified in @{input environment_name} does not exist, then an error is returned.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "delete_all":
+                    {
+                        "doc": "<INTERNAL> If true all environmentns are deleted.",
+                        "value":
+                        {
+                            "valid_choices" : 
+                            {
+                                "true" : 
+                                {
+                                    "doc" : "",
+                                    "value": {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value": {}
+                                }
+                            },
+                            "default":"false",
+                            "internal_option":true
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

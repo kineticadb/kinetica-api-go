@@ -25,12 +25,12 @@
                     },
                     "DONE" :
                     {
-                        "doc" : "The job execution has successfully completed and the response is included in the @{output job_response} or @{output job_response_str} field",
+                        "doc" : "The job execution has successfully completed and the response is included in the @{output job_response} or @{output job_response_str} field.",
                         "value" : {}
                     },
                     "ERROR" :
                     {
-                        "doc" : "The job was attempted, but an error was encountered.  The @{output status_map} contains the details of the error in error_message",
+                        "doc" : "The job was attempted, but an error was encountered.  The @{output status_map} contains the details of the error in error_message.",
                         "value" : {}
                     },
                     "CANCELLED" :
@@ -74,7 +74,7 @@
                     },
                     "json":
                     {
-                        "doc": "The job result is json-encoded.  It is contained in @{output job_response_str}.",
+                        "doc": "The job result is JSON-encoded.  It is contained in @{output job_response_str}.",
                         "value": {}
                     }
                 }
@@ -83,7 +83,7 @@
         {
             "name": "job_response",
             "type": "bytes",
-            "doc" : "The binary-encoded response of the job.  This field is populated only when the job has completed and @{output response_encoding} is {binary}@{choice of output response_encoding}",
+            "doc" : "The binary-encoded response of the job.  This field is populated only when the job has completed and @{output response_encoding} is {binary}@{choice of output response_encoding}.",
             "value":
             {
             } 
@@ -91,7 +91,7 @@
         {
             "name": "job_response_str",
             "type": "string",
-            "doc" : "The json-encoded response of the job.  This field is populated only when the job has completed and @{output response_encoding} is {json}@{choice of output response_encoding}",
+            "doc" : "The json-encoded response of the job.  This field is populated only when the job has completed and @{output response_encoding} is {json}@{choice of output response_encoding}.",
             "value":
             {
             } 

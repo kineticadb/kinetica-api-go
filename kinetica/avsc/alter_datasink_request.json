@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Alter an existing data sink",
-    "doc": "Alters the properties of an existing {data sink}@{link /concepts/data_sinks/}",
+    "doc": "Alters the properties of an existing {data sink}@{link /concepts/data_sinks/}.",
     "fields":
     [
         {
@@ -30,47 +30,271 @@
                 {
                     "destination":
                     {
-                        "doc": "Destination for the output data",
-                        "value": {}
-                    },
-                    "destination_type":
-                    {
-                        "doc": "Destination type for the output data",
-                        "value": {}
-                    },
-                    "user_name":
-                    {
-                        "doc": "Name of the remote system user; may be an empty string",
-                        "value": {}
-                    },
-                    "password":
-                    {
-                        "doc": "Password for the remote system user; may be an empty string",
+                        "doc": "Destination for the output data in format 'destination_type://path[:port]'.
+
+Supported destination types are 'azure', 'gcs', 'hdfs', 'http', 'https', 'jdbc', 'kafka', and 's3'.",
                         "value": {}
                     },
                     "connection_timeout":
                     {
-                        "doc": "Timeout in seconds for connecting to this sink",
+                        "doc": "Timeout in seconds for connecting to this sink.",
                         "value": {}
                     },
                     "wait_timeout":
                     {
-                        "doc": "Timeout in seconds for waiting for a response from this sink", 
+                        "doc": "Timeout in seconds for waiting for a response from this sink.",
                         "value": {}
                     },
                     "credential":
                     {
-                        "doc": "Name of the Credential object to be used in data sink",
+                        "doc": "Name of the {credential}@{link /concepts/credentials/} object to be used in this data sink.",
                         "value": {}
                     },
-                    "kafka_topic_name":
+                    "s3_bucket_name" :
                     {
-                        "doc": "Name of the Kafka topic to use as the data sink",
-                        "value": {}
+                        "doc" : "Name of the Amazon S3 bucket to use as the data sink.",
+                        "value" : {}
+                    },
+                    "s3_region" :
+                    {
+                        "doc" : "Name of the Amazon S3 region where the given bucket is located.",
+                        "value" : {}
+                    },
+                    "s3_verify_ssl" :
+                    {   
+                        "doc" : "Whether to verify SSL connections.",
+                        "value" : 
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "Connect with SSL verification.", "value": {} },
+                                "false": { "doc": "Connect without verifying the SSL connection; for testing purposes, bypassing TLS errors, self-signed certificates, etc.", "value": {} }
+                            }
+                        }
+                    },
+                    "s3_use_virtual_addressing" :
+                    {
+                        "doc" : "Whether to use virtual addressing when referencing the Amazon S3 sink.",
+                        "value" : 
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc": "The requests URI should be specified in virtual-hosted-style format where the bucket name is part of the domain name in the URL.",
+                                    "value": {}
+                                },
+                                "false":
+                                {
+                                    "doc": "Use path-style URI for requests.",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    },
+                    "s3_aws_role_arn" :
+                    {
+                        "doc" : "Amazon IAM Role ARN which has required S3 permissions that can be assumed for the given S3 IAM user.
+Assuming the role requires access keys, from the {credential}@{key of input options}, or {use_managed_credentials}@{key of input options} set to true; with neither, connecting to the bucket fails.",
+                        "value" : {}
+                    },
+                    "s3_encryption_customer_algorithm" :
+                    {
+                        "doc" : "Customer encryption algorithm used encrypting data.",
+                        "value" : {}
+                    },
+                    "s3_encryption_customer_key" :
+                    {
+                        "doc" : "Customer encryption key to encrypt or decrypt data.",
+                        "value" : {}
+                    },
+                    "s3_encryption_type" :
+                    {
+                        "doc" : "Server side encryption type.",
+                        "value" : {}
+                    },
+                    "s3_kms_key_id" :
+                    {
+                        "doc" : "KMS key.",
+                        "value" : {}
+                    },
+                    "hdfs_kerberos_keytab" :
+                    {
+                        "doc" : "Kerberos keytab file location for the given HDFS user.  This may be a KIFS file.",
+                        "value" : {}
+                    },
+                    "hdfs_delegation_token" :
+                    {
+                        "doc" : "Delegation token for the given HDFS user.",
+                        "value" : {}
+                    },
+                    "hdfs_use_kerberos" :
+                    {
+                        "doc" : "Use kerberos authentication for the given HDFS cluster.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "azure_storage_account_name" :
+                    {
+                        "doc" : "Name of the Azure storage account to use as the data sink, this is valid only if tenant_id is specified.",
+                        "value" : {}
+                    },
+                    "azure_container_name" :
+                    {
+                        "doc" : "Name of the Azure storage container to use as the data sink.",
+                        "value" : {}
+                    },
+                    "azure_tenant_id" :
+                    {
+                        "doc" : "Active Directory tenant ID (or directory ID).",
+                        "value" : {}
+                    },
+                    "azure_sas_token" :
+                    {
+                        "doc" : "Shared access signature token for Azure storage account to use as the data sink.",
+                        "value" : {}
+                    },
+                    "azure_oauth_token" :
+                    {
+                        "doc" : "OAuth token to access given storage container.",
+                        "value" : {}
+                    },
+                    "azure_use_virtual_addressing" :
+                    {
+                        "doc" : "Whether to use virtual addressing when referencing the Azure source.",
+                        "value" : 
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc": "The requests URI should be specified in virtual-hosted-style format where the bucket name is part of the domain name in the URL.",
+                                    "value": {}
+                                },
+                                "false":
+                                {
+                                    "doc": "Use path-style URI for requests.",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    },
+                    "gcs_bucket_name" :
+                    {
+                        "doc" : "Name of the Google Cloud Storage bucket to use as the data sink.",
+                        "value" : {}
+                    },
+                    "gcs_project_id" :
+                    {
+                        "doc" : "Name of the Google Cloud project to use as the data sink.",
+                        "value" : {}
+                    },
+                    "gcs_service_account_keys" :
+                    {
+                        "doc" : "Google Cloud service account keys to use for authenticating the data sink.",
+                        "value" : {}
+                    },
+                    "jdbc_driver_jar_path" :
+                    {
+                        "doc" : "JDBC driver jar file location.  This may be a KIFS file.",
+                        "value" : {}
+                    },
+                    "jdbc_driver_class_name" :
+                    {
+                        "doc" : "Name of the JDBC driver class.",
+                        "value" : {}
+                    },
+                    "kafka_url":
+                    {
+                        "doc": "The publicly-accessible full path URL to the kafka broker, e.g., 'http://172.123.45.67:9300'.",
+                        "value" : {}
+                    },
+                    "kafka_topic_name" :
+                    {
+                        "doc": "Name of the Kafka topic to use for this data sink, if it references a Kafka broker.",
+                        "value" : {}
+                    },
+                    "anonymous" :
+                    {
+                        "doc" : "Create an anonymous connection to the storage provider--DEPRECATED: this is now the default.  Specify use_managed_credentials for non-anonymous connection.",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "use_managed_credentials" :
+                    {
+                        "doc" : "When no credentials are supplied, we use anonymous access by default.  If this is set, we will use cloud provider user settings.",
+                        "value" : 
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "use_https" :
+                    {
+                        "doc" : "Use HTTPS to connect to datasink if true, otherwise use HTTP.",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "max_batch_size":
+                    {
+                        "doc": "Maximum number of records per notification message.",
+                        "value": 
+                        {
+                            "default": "1"
+                        }
+                    },
+                    "max_message_size":
+                    {
+                        "doc": "Maximum size in bytes of each notification message.",
+                        "value": 
+                        {
+                            "default": "1000000"
+                        }
+                    },
+                    "json_format":
+                    {
+                        "doc": "The desired format of JSON encoded notifications message.",
+                        "value":
+                        {
+                            "default": "flat",
+                            "valid_choices":
+                            {
+                                "flat": { "doc": "A single record is returned per message.", "value": {} },
+                                "nested": { "doc": "Records are returned as an array per message.", "value": {} }
+                            }
+                        }
                     },
                     "skip_validation":
                     {
-                        "doc": "Bypass validation of connection to remote sink.",
+                        "doc": "Bypass validation of connection to this data sink.",
                         "value":
                         {
                             "default": "false",
@@ -80,6 +304,13 @@
                                 "false": { "doc": "", "value": {} }
                             }
                         }
+                    },
+                    "schema_name" :
+                    {
+                        "doc" : "Updates the schema name.  If {schema_name}@{key of input datasink_updates_map}
+doesn't exist, an error will be thrown. If {schema_name}@{key of input datasink_updates_map} is empty, then the user's
+default schema will be used.",
+                        "value" : {}
                     }
                 }
             }

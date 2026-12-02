@@ -10,7 +10,7 @@
 restrictions, and options.
     
 IMPORTANT: It's highly recommended that you review the
-{Network Graphs & Solvers}@{link /graph_solver/network_graph_solver/}
+{Graphs and Solvers}@{link /graph_solver/network_graph_solver/}
 concepts documentation, and
 {Graph REST Tutorial}@{link /guides/graph_rest_guide/}
 before using this endpoint.",
@@ -154,9 +154,124 @@ before using this endpoint.",
                     },
                     "turn_angle": {
                         "type": "float",
-                        "doc": "Value in degrees modifies the thresholds for attributing right, left, sharp turns, and intersections. It is the vertical deviation angle from the incoming edge to the intersection node. The larger the value, the larger the threshold for sharp turns and intersections; the smaller the value, the larger the threshold for right and left turns; 0 < turn_angle < 90",
+                        "doc": "Value in degrees modifies the thresholds for attributing right, left, sharp turns, and intersections. It is the vertical deviation angle from the incoming edge to the intersection node. The larger the value, the larger the threshold for sharp turns and intersections; the smaller the value, the larger the threshold for right and left turns; 0 < turn_angle < 90.",
                         "value": {
                             "default": "60"
+                        }
+                    },
+                    "simplify": {
+                        "type": "boolean",
+                        "doc": "Simplifies the graph topology at 2-valence vertices by collapsing edges.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "use_rtree": {
+                        "doc": "Use an range tree structure to accelerate and improve the accuracy of snapping, especially to edges.",
+                        "type": "boolean",
+                        "value": {                           
+                            "default": "true",
+                            "valid_choices": {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "label_delimiter": {
+                        "type" : "string",
+                        "doc"  : "If provided the label string will be split according to this delimiter and each sub-string will be applied as a separate label onto the specified edge.",
+                        "value": {
+                            "default":""
+                        }
+                    },
+                    "export_graph_schema": {
+                        "type": "boolean",
+                        "doc": "Exports graph's schema in DOT graph file format as a string in the response's info field.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "cluster_graph_schema": {
+                        "type": "boolean",
+                        "doc": "Finds Louvain clustering on the graph schema if 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_node_labelkeys": {
+                        "type": "boolean",
+                        "doc": "Exports graph's schema by collapsing nodes based on the nodes' label keys if true. Otherwise, schema nodes are created from the node labels. This option is only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_edge_labelkeys": {
+                        "type": "boolean",
+                        "doc": "Exports graph's schema by collapsing edges based on the edges' label keys if true. Otherwise, schema edges are created from the edge labels. This option is only active when 'export_graph_schema' is true.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "schema_full_search": {
+                        "type": "boolean",
+                        "doc": "If true, performs exhaustive edge search for accurate per-combo percentages in graph schema. If false, uses single cached edge per label for faster schema generation.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "allow_multiple_edges": {
+                        "type": "boolean",
+                        "doc": "Multigraph choice; allowing multiple edges with the same node pairs if set to true, otherwise, new edges with existing same node pairs will not be inserted.",
+                        "value": {                            
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "embedding_table": {
+                        "type" : "string",
+                        "doc"  : "If table exists (should be generated by the match/graph match_embedding solver), the vector embeddings for the newly inserted nodes will be appended into this table.",
+                        "value": {
+                            "default":""
                         }
                     }
                 }

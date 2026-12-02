@@ -11,11 +11,11 @@ latitude/longitude points to an existing underlying road network graph using a
 given solution type.
     
 IMPORTANT: It's highly recommended that you review the
-{Network Graphs & Solvers}@{link /graph_solver/network_graph_solver/}
+{Graphs and Solvers}@{link /graph_solver/network_graph_solver/}
 concepts documentation, the
 {Graph REST Tutorial}@{link /guides/graph_rest_guide/},
 and/or some
-{/match/graph examples}@{link /guide-tags/graph-match/}
+{/match/graph examples}@{link /guide-tags/graph---match/}
 before using this endpoint.",
     "short_doc": "Match sample points to a graph.",
     "fields": [
@@ -75,6 +75,46 @@ Identifiers can be used with: existing column names, e.g.,
                     {
                         "doc" : "Matches closed loops (Eulerian paths) originating and ending at each graph node within min and max hops (levels).",
                         "value": {}
+                    },
+                    "match_charging_stations":
+                    {
+                        "doc": "Matches an optimal path across a number of ev-charging stations between source and target locations.",
+                        "value": {}
+                    },
+                    "match_similarity":
+                    {
+                        "doc": "Matches the intersection set(s) by computing the Jaccard similarity score between node pairs.",
+                        "value": {}
+                    },
+                    "match_pickup_dropoff":
+                    {
+                        "doc": "Matches the pickups and dropoffs by optimizing the total trip costs.",
+                        "value": {}
+                    },
+                    "match_clusters":
+                    {
+                        "doc": "Matches the graph nodes with a cluster index using Louvain clustering algorithm.",
+                        "value": {}
+                    },
+                    "match_pattern":
+                    {
+                        "doc": "Matches a pattern in the graph.",
+                        "value": {}
+                    },
+                    "match_embedding":
+                    {
+                        "doc": "Creates vector node embeddings.",
+                        "value": {}
+                    },
+                    "match_isochrone":
+                    {
+                        "doc": "Solves for isochrones for a set of input sources.",
+                        "value": {}
+                    },
+                    "match_route_detour":
+                    {
+                        "doc": "Computes detour costs for nearby stations at a mark point along each source-target route.",
+                        "value": {}
                     }
                 }
             }
@@ -82,14 +122,14 @@ Identifiers can be used with: existing column names, e.g.,
         {
             "name": "solution_table",
             "type": "string",
-            "doc": "The name of the table used to store the results, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  This table contains a {track}@{link /geospatial/geo_objects/#geospatial-tracks} of geospatial points for the matched portion of the graph, a track ID, and a score value. Also outputs a details table containing a trip ID (that matches the track ID), the latitude/longitude pair, the timestamp the point was recorded at, and an edge ID corresponding to the matched road segment. Must not be an existing table of the same name.",
+            "doc": "The name of the table used to store the results, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  This table contains a {track}@{link /location_intelligence/geo_objects/#geospatial-tracks} of geospatial points for the matched portion of the graph, a track ID, and a score value. Also outputs a details table containing a trip ID (that matches the track ID), the latitude/longitude pair, the timestamp the point was recorded at, and an edge ID corresponding to the matched road segment. Must not be an existing table of the same name.",
             "value": {
                 "default" : ""
             }
         },
         {
             "name": "options",
-            "doc": "Additional parameters",
+            "doc": "Additional parameters.",
             "type": {
                 "type": "map",
                 "values": "string"
@@ -127,28 +167,28 @@ Identifiers can be used with: existing column names, e.g.,
                     },
                     "source": {
                         "type": "string",
-                        "doc": "Optional WKT starting point from @{input sample_points} for the solver. The default behavior for the endpoint is to use time to determine the starting point.",
+                        "doc": "WKT starting point from @{input sample_points} for the solver. The default behavior for the endpoint is to use time to determine the starting point.",
                         "value": {
                             "default": "POINT NULL"
                         }
                     },
                     "destination": {
                         "type": "string",
-                        "doc": "Optional WKT ending point from @{input sample_points} for the solver. The default behavior for the endpoint is to use time to determine the destination point.",
+                        "doc": "WKT ending point from @{input sample_points} for the solver. The default behavior for the endpoint is to use time to determine the destination point.",
                         "value": {
                             "default": "POINT NULL"
                         }
                     },
                     "partial_loading": {
                         "type": "boolean",
-                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. When false (non-default), trucks do not off-load at the demand (store) side if the remainder is less than the store's need",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. When false (non-default), trucks do not off-load at the demand (store) side if the remainder is less than the store's need.",
                         "value": {
                             "default": "true",
                             "valid_choices" :
                             {
                                 "true" :
                                 {
-                                    "doc" : "Partial off-loading at multiple store (demand) locations",
+                                    "doc" : "Partial off-loading at multiple store (demand) locations.",
                                     "value" : {}
                                 },
                                 "false" :
@@ -161,29 +201,36 @@ Identifiers can be used with: existing column names, e.g.,
                     },
                     "max_combinations": {
                          "type": "long",
-                         "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. This is the cutoff for the number of generated combinations for sequencing the demand locations - can increase this up to 2M",
+                         "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. This is the cutoff for the number of generated combinations for sequencing the demand locations - can increase this up to 2M.",
+                         "value": {
+                             "default": "10000"
+                          } 
+                    },
+                    "max_supply_combinations": {
+                         "type": "long",
+                         "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. This is the cutoff for the number of generated combinations for sequencing the supply locations if/when 'permute_supplies' is true.",
                          "value": {
                              "default": "10000"
                           } 
                     },
                     "left_turn_penalty": {  
                         "type": "float",
-                        "doc": "This will add an additonal weight over the edges labelled as 'left turn' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
+                        "doc": "This will add an additional weight over the edges labeled as 'left turn' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
                         "value": {"default": "0.0"}
                     },
                     "right_turn_penalty": {  
                         "type": "float",
-                        "doc": "This will add an additonal weight over the edges labelled as' right turn' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
+                        "doc": "This will add an additional weight over the edges labeled as' right turn' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
                         "value": {"default": "0.0"}
                     },
                     "intersection_penalty": {  
                         "type": "float",
-                        "doc": "This will add an additonal weight over the edges labelled as 'intersection' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
+                        "doc": "This will add an additional weight over the edges labeled as 'intersection' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
                         "value": {"default": "0.0"}
                     },
                     "sharp_turn_penalty": {  
                         "type": "float",
-                        "doc": "This will add an additonal weight over the edges labelled as 'sharp turn' or 'u-turn' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
+                        "doc": "This will add an additional weight over the edges labeled as 'sharp turn' or 'u-turn' if the 'add_turn' option parameter of the @{endpoint /create/graph} was invoked at graph creation.",
                         "value": {"default": "0.0"}
                     },
                     "aggregated_output" : {
@@ -198,12 +245,12 @@ Identifiers can be used with: existing column names, e.g.,
                     },
                     "max_trip_cost": {  
                         "type": "float",
-                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If this constraint is greater than zero (default) then the trucks will skip travelling from one demand location to another if the cost between them is greater than this number (distance or time). Zero (default) value means no check is performed.",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} and {match_pickup_dropoff}@{choice of input solve_method} solvers only. If this constraint is greater than zero (default) then the trucks/rides will skip traveling from one demand/pick location to another if the cost between them is greater than this number (distance or time). Zero (default) value means no check is performed.",
                         "value": {"default": "0.0"}
                     },
                     "filter_folding_paths" : {
                         "type": "boolean",
-                        "doc": "For the {markov_chain}@{choice of input solve_method} solver only. When true (non-default), the paths per sequence combination is checked for folding over patterns and can significantly increase the execution time depending on the chain width and the number of gps samples.",
+                        "doc": "For the {markov_chain}@{choice of input solve_method} solver only. When true (non-default), the paths per sequence combination is checked for folding over patterns and can significantly increase the execution time depending on the chain width and the number of GPS samples.",
                         "value": {
                             "default": "false",
                             "valid_choices" :
@@ -215,7 +262,7 @@ Identifiers can be used with: existing column names, e.g.,
                                 },
                                 "false" :
                                 {
-                                    "doc" : "Do not filter out the folded paths",
+                                    "doc" : "Do not filter out the folded paths.",
                                     "value" : {}
                                 }
                             }
@@ -233,38 +280,178 @@ Identifiers can be used with: existing column names, e.g.,
                             "default": "0"
                         }
                     },
-                    "truck_service_limit": {
+                    "service_limit": {
                         "type" : "float",
-                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (greater than zero), any truck's total service cost (distance or time) will be limited by the specified value including multiple rounds (if set).",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (greater than zero), any supply actor's total service cost (distance or time) will be limited by the specified value including multiple rounds (if set).",
                         "value" : {
                             "default": "0.0"
                         }
                     },
-                    "enable_truck_reuse" : {
+                    "enable_reuse" : {
                         "type" : "boolean",
-                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (true), all trucks can be scheduled for second rounds from their originating depots.",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (true), all supply actors can be scheduled for second rounds from their originating depots.",
                         "value" :{
                             "default": "false",
                             "valid_choices" :
                             {
                                 "true" :
                                 {
-                                    "doc" : "Allows reusing trucks for scheduling again.",
+                                    "doc" : "Allows reusing supply actors (trucks, e.g.) for scheduling again.",
                                     "value" : {}
                                 },
                                 "false" :
                                 {
-                                    "doc" : "Trucks are scheduled only once from their depots.",
+                                    "doc" : "Supply actors are scheduled only once from their depots.",
                                     "value" : {}
                                 }
                             }
                         }
                     },
-                    "max_truck_stops": {
+                    "max_stops": {
                         "type": "int",
-                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (greater than zero), a truck can at most have this many stops (demand locations) in one round trip. Otherwise, it is unlimited. If 'enable_truck_reuse' is on, this condition will be applied separately at each round trip use of the same truck.",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (greater than zero), a supply actor (truck) can at most have this many stops (demand locations) in one round trip. Otherwise, it is unlimited. If 'enable_truck_reuse' is on, this condition will be applied separately at each round trip use of the same truck.",
                         "value": {
                             "default": "0"
+                        }
+                    },
+                    "service_radius": {
+                        "type" : "float",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} and {match_pickup_dropoff}@{choice of input solve_method} solvers only. If specified (greater than zero), it filters the demands/picks outside this radius centered around the supply actor/ride's originating location (distance or time).",
+                        "value" : {
+                            "default": "0.0"
+                        }
+                    },
+                    "permute_supplies" :
+                    {                       
+                        "type" : "boolean",                         
+                         "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. If specified (true), supply side actors are permuted for the demand combinations during MSDO optimization - note that this option increases optimization time significantly - use of 'max_combinations' option is recommended to prevent prohibitively long runs.",
+                        "value" :{                           
+                            "default": "true",                            
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "Generates sequences over supply side permutations if total supply is less than twice the total demand.",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "Permutations are not performed, rather a specific order of supplies based on capacity is computed.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "batch_tsm_mode" :
+                    {                       
+                         "type" : "boolean",                       
+                         "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. When enabled, it sets the number of visits on each demand location by a single salesman at each trip is considered to be (one) 1, otherwise there is no bound.",
+                         "value" : {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "Sets only one visit per demand location by a salesman (TSM mode).",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "No preset limit (usual MSDO mode).",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "round_trip" :
+                    {                       
+                         "type" : "boolean",                       
+                         "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. When enabled, the supply will have to return back to the origination location.",
+                         "value" : {
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "The optimization is done for trips in round trip manner always returning to originating locations.",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "Supplies do not have to come back to their originating locations in their routes. The routes are considered finished at the final dropoff.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "num_cycles": {
+                        "type": "int",
+                        "doc": "For the {match_clusters}@{choice of input solve_method} solver only. Terminates the cluster exchange iterations across 2-step-cycles (outer loop) when quality does not improve during iterations.",
+                        "value": {
+                            "default": "10"
+                        }
+                    },
+                    "num_loops_per_cycle": {
+                        "type": "int",
+                        "doc": "For the {match_clusters}@{choice of input solve_method} and {match_embedding}@{choice of input solve_method} solvers only. Terminates the cluster exchanges within the first step iterations of a cycle (inner loop) unless convergence is reached.",
+                        "value": {
+                            "default": "10"
+                        }
+                    },
+                    "num_output_clusters": {
+                        "type": "int",
+                        "doc": "For the {match_clusters}@{choice of input solve_method} solver only.  Limits the output to the top 'num_output_clusters' clusters based on density. Default value of zero outputs all clusters.", 
+                        "value": {
+                            "default": "0"
+                        }
+                    },
+                    "max_num_clusters": {
+                        "type": "int",
+                        "doc": "For the {match_clusters}@{choice of input solve_method} and {match_embedding}@{choice of input solve_method} solvers only. If set (value greater than zero), it terminates when the number of clusters goes below than this number. For embedding solver the default is 8.",
+                        "value": {
+                            "default": "0"
+                        }
+                    },
+                    "cluster_quality_metric": 
+                    {                        
+                        "type": "string",
+                        "doc": "For the {match_clusters}@{choice of input solve_method} solver only. The quality metric for Louvain modularity optimization solver.",
+                        "value": {
+                            "default": "girvan",
+                            "valid_choices":
+                            {
+                                "girvan":{ "doc" : "Uses the Newman Girvan quality metric for cluster solver.", "value" : {} },
+                                "spectral" : {"doc" : "Applies recursive spectral bisection (RSB) partitioning solver.", "value" : {}}
+                            }
+                        }
+                    },
+                    "parallel_clustering": {
+                        "type": "boolean",
+                        "doc": "For the {match_clusters}@{choice of input solve_method} solver only. Runs match_clusters solver in parallel mode (experimental).",
+                        "value": {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "restricted_type": {
+                        "type": "string",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. Optimization is performed by restricting routes labeled by 'MSDO_ODDEVEN_RESTRICTED' only for this supply actor (truck) type.",
+                        "value": {
+                            "default": "none",
+                            "valid_choices" :
+                            {
+                                "odd":  { "doc": "Applies odd/even rule restrictions to odd tagged vehicles.",  "value": {} },
+                                "even": { "doc": "Applies odd/even rule restrictions to even tagged vehicles.", "value": {} },
+                                "none": { "doc": "Does not apply odd/even rule restrictions to any vehicles.",  "value": {} }
+                            }
+                        }
+                    },
+                    "filter_unreachable_input": {
+                        "type": "boolean",
+                        "doc": "Filters unreachable supply and demand locations.",
+                        "value": {
+                            "default" : "true",
+                            "internal_option": true
                         }
                     },
                     "server_id": {
@@ -372,6 +559,114 @@ Identifiers can be used with: existing column names, e.g.,
                             }
                         }
                     },
+                    "svg_addlabels": {
+                        "type": "boolean",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only and applicable when 'output_tracks' option is turned on. Adds demand ids as labels in the animation.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "track_animation": {
+                        "type": "boolean",
+                        "doc": "Converts tracks data (trackid,x,y,timestamp) into svg animation html in the info field 'svg' of the response.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "use_heuristic_order": {
+                        "type": "boolean",
+                        "doc": "Sorts demands for the multiple supply demand solver based on the distance heuristic from the supply. Otherwise, it uses the random read order from the db.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "multi_step": {
+                        "type": "boolean",
+                        "doc": "For the {match_supply_demand}@{choice of input solve_method} solver only. Runs multiple supply demand solver repeatedly in a multi step cycle by switching supplies to demands until it reaches the main hub supply.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "charging_capacity" : {
+                        "type" : "float",
+                        "doc": "For the {match_charging_stations}@{choice of input solve_method} solver only. This is the maximum ev-charging capacity of a vehicle (distance in meters or time in seconds depending on the unit of the graph weights).",
+                        "value" : {
+                            "default": "300000.0"
+                        }
+                    },
+                    "charging_candidates": {
+                        "type": "int",
+                        "doc": "For the {match_charging_stations}@{choice of input solve_method} solver only. Solver searches for this many number of stations closest around each base charging location found by capacity.",  
+                        "value": {
+                            "default": "10"
+                         }
+                    },
+                    "charging_penalty" : {
+                        "type" : "float",
+                        "doc": "For the {match_charging_stations}@{choice of input solve_method} solver only. This is the penalty for full charging.",
+                        "value" : {
+                            "default": "30000.0"
+                        }
+                    },
+                    "charging_gridsize" : {
+                        "type" : "float",
+                        "doc": "For the {match_charging_stations}@{choice of input solve_method} solver only. Sets the uniform search bins cell size in angles.",
+                        "value" : {
+                            "internal_option": true,
+                            "default": "0.1"
+                        }
+                    },
+                    "detour_mark_cost": {
+                        "type": "float",
+                        "doc": "For the {match_route_detour}@{choice of input solve_method} solver only. Cost along the route at which to search for nearby stations If zero, it solves along the trip sliding the 3 SSSP cycle kernel by radius amount.",
+                        "value": {
+                            "default": "3600.0"
+                        }
+                    },
+                    "detour_reentry_factor": {
+                        "type": "float",
+                        "doc": "For the {match_route_detour}@{choice of input solve_method} solver only. Multiplier on detour_mark_cost to determine the reentry point on the route (default 1.2 means 20% further along).",
+                        "value": {
+                            "default": "1.2"
+                        }
+                    },
+                    "detour_search_radius": {
+                        "type": "float",
+                        "doc": "For the {match_route_detour}@{choice of input solve_method} solver only. Search radius around the mark point for finding nearby prospective stations (e.g. cafes, pit stops, EV charging stations).",
+                        "value": {
+                            "default": "600.0"
+                        }
+                    },
+                    "detour_search_limit": {
+                        "type": "int",
+                        "doc": "For the {match_route_detour}@{choice of input solve_method} solver only. Maximum number of nearby stations to consider within the search radius around the mark point.",
+                        "value": {
+                            "default": "10"
+                        }
+                    },
                     "keep_derived_table": {
                         "type": "boolean",
                         "doc": "",
@@ -383,6 +678,135 @@ Identifiers can be used with: existing column names, e.g.,
                                 "true": { "doc": "", "value": {} },
                                 "false": { "doc": "", "value": {} }
                             }
+                        }
+                    },
+                    "max_hops": {
+                        "type": "long",
+                        "doc": "For the {match_similarity}@{choice of input solve_method} and {match_embedding}@{choice of input solve_method} solvers only. Searches within this maximum hops for source and target node pairs to compute the Jaccard scores.",
+                        "value": {
+                            "default": "3"
+                        }
+                    },
+                    "traversal_node_limit": {
+                        "type": "long",
+                        "doc": "For the {match_similarity}@{choice of input solve_method} solver only. Limits the traversal depth if it reaches this many number of nodes.",  
+                        "value": {
+                            "default": "1000"
+                        }
+                    },
+                    "paired_similarity": {
+                        "type": "boolean",
+                        "doc": "For the {match_similarity}@{choice of input solve_method} solver only. If true, it computes Jaccard score between each pair, otherwise it will compute Jaccard from the intersection set between the source and target nodes.",
+                        "value": {
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "adaptive_markov": {
+                        "type": "boolean",
+                        "doc": "For the {markov_chain}@{choice of input solve_method} solver only and allows to change the kernel width adaptively if set to true. It'll increase width up to 12 stations.",
+                        "value": {
+                            "internal_option": true,
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "markov_search_limit": {
+                        "type": "int",
+                        "doc": "For the {markov_chain}@{choice of input solve_method} solver only. Markov chain solver will search within search_limit number of graph edges until it reaches the next consecutive GPS point.",
+                        "value": {
+                            "default": "300",
+                            "internal_option": true
+                        }
+                    },
+                    "force_undirected": {
+                        "type": "boolean",
+                        "doc": "For the {match_pattern}@{choice of input solve_method} and {match_embedding}@{choice of input solve_method} solvers only. Pattern matching will be using both pattern and graph as undirected if set to true.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "max_vector_dimension" : {
+                        "type": "int",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solver only. Limits the number of dimensions in node vector embeddings.",
+                        "value": {
+                            "default": "1000"                            
+                        }
+                    },
+                    "optimize_embedding_weights" : {
+                        "type": "boolean",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solvers only. Solves to find the optimal weights per sub feature in vector embeddings.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }                  
+                    },
+                    "embedding_weights" :
+                    {
+                        "type": "string",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solver only. User specified weights per sub feature in vector embeddings. 
+The string contains the comma separated float values for each sub-feature in the vector space. These values will ONLY be used if 'optimize_embedding_weights' is false.",
+                        "value": {
+                            "default": "1.0,1.0,1.0,1.0"                            
+                        }
+                    },
+                    "optimization_sampling_size":
+                    {
+                        "type": "int",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solver only. Sets the number of random nodes from the graph for solving the weights using stochastic gradient descent.",
+                        "value": {
+                            "default": "1000"                            
+                        }
+                    },
+                    "optimization_max_iterations":
+                    {
+                        "type": "int",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solver only. When the iterations (epochs) for the convergence of the stochastic gradient descent algorithm 
+reaches this number it bails out unless relative error between consecutive iterations is below the 'optimization_error_tolerance' option.",
+                        "value": {
+                            "default": "1000"                            
+                        }
+                    },
+                    "optimization_error_tolerance":
+                    {
+                        "type" : "float",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solver only. When the relative error between all of the weights' consecutive iterations falls below this threshold 
+the optimization cycle is interrupted unless the number of iterations reaches the limit set by the option 'max_optimization_iterations'",
+                        "value" : {
+                            "default": "0.001"
+                        }
+                    },
+                    "optimization_iteration_rate":
+                    {
+                        "type" : "float",
+                        "doc": "For the {match_embedding}@{choice of input solve_method} solver only. It is otherwise known as the learning rate, which is the proportionality constant in front of the gradient term in successive iterations.",
+                        "value" : {
+                            "default": "0.3"
+                        }
+                    },
+                    "max_radius" :
+                    {
+                        "type" : "float",
+                        "doc": "For the {match_isochrone}@{choice of input solve_method} solver only. Sets the maximal reachability limit for computing isochrones. Zero means no limit.",
+                        "value" : {
+                            "default": "0.0"
                         }
                     },
                     "internal_security_token" :

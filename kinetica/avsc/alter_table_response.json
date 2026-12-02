@@ -25,18 +25,18 @@
         {
             "name": "type_id",
             "type": "string",
-            "doc": "return the type_id (when changing a table, a new type may be created)",
+            "doc": "Return the type_id (when changing a table, a new type may be created).",
             "value": {}
         },
         {
             "name": "type_definition",
             "type": "string",
-            "doc": "return the type_definition  (when changing a table, a new type may be created)",
+            "doc": "Return the type_definition  (when changing a table, a new type may be created).",
             "value": {}
         },
         {
             "name" : "properties",
-            "doc": "return the type properties  (when changing a table, a new type may be created)",
+            "doc": "Return the type properties  (when changing a table, a new type may be created).",
             "type" :
             {
                 "type" : "map",
@@ -50,7 +50,7 @@
         },
         {
             "name" : "label",
-            "doc": "return the type label  (when changing a table, a new type may be created)",
+            "doc": "Return the type label  (when changing a table, a new type may be created).",
             "type" : "string",
             "value": {}
         },

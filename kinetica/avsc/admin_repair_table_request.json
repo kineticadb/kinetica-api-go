@@ -2,7 +2,7 @@
     "endpoint": "/admin/repair/table",
     "type": "record",
     "name": "admin_repair_table_request",
-    "desc_name": "Admin Repair Table",
+    "desc_name": "Administration: Repair Table",
     "on_prem_only": false,
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
@@ -16,6 +16,16 @@
                 "items": "string"
             },
             "doc": "List of tables to query. An asterisk returns all tables.",
+            "value": {}
+        },
+        {
+            "name": "table_types",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "ID of the type per table.",
             "value": {}
         },
         {
@@ -33,22 +43,46 @@
                 {
                     "repair_policy" :
                     {
-                        "doc" : "Corrective action to take",
+                        "doc" : "Corrective action to take.",
                         "value" :
                         {
                             "valid_choices" :
                             {
                                 "delete_chunks" :
                                 {
-                                    "doc" : "Deletes any corrupted chunks",
+                                    "doc" : "Deletes any corrupted chunks.",
                                     "value" : {}
                                 },
                                 "shrink_columns" :
                                 {
-                                    "doc" : "Shrinks corrupted chunks to the shortest column",
+                                    "doc" : "Shrinks corrupted chunks to the shortest column.",
+                                    "value" : {}
+                                },
+                                "replay_wal" :
+                                {
+                                    "doc" : "Manually invokes write-ahead log (WAL) replay on the table.",
+                                    "value" : {}
+                                },
+                                "alter_table" :
+                                {
+                                    "doc" : "Reset columns modification after incomplete alter column.",
+                                    "value" : {}
+                                },
+                                "resync_replicas" :
+                                {
+                                    "doc" : "Repairs replicated tables whose record counts differ across the worker ranks and toms: the copy with the most records is kept, and every other copy is replaced with it. That copy may include records from a load that did not complete, or records that a delete did not remove. A table whose copies all have the same number of records is not repaired, even if their contents differ. Views cannot be named in @{input table_names}; a named table that is not replicated is reported in @{output repair_status}. An asterisk selects every replicated table. The repair runs only while no other requests are running. The repaired tables are listed in the {repaired_replicated_tables}@{key of output info} entry of the response @{output info} map.",
                                     "value" : {}
                                 }
                             }
+                        }
+                    },
+                    "verify_all" :
+                    {
+                        "doc"  : "If {false}@{choice of input.key options.verify_all} only table chunk data already known to be corrupted will be repaired. Otherwise the database will perform a full table scan to check for correctness.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
                         }
                     }
                 }

@@ -2,7 +2,7 @@
     "endpoint" : "/visualize/isochrone",
     "type" : "record",
     "name" : "visualize_isochrone_response",
-    "doc"  : ".",
+    "doc"  : "",
     "fields" : [
         { 
             "name" : "width",
@@ -27,7 +27,7 @@
             "type" : "bytes",
             "doc"  : "Generated contour image data.",
             "value": {
-                "managed": true
+                "managed": "zero_copy"
             }
         },
         {

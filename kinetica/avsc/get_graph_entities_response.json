@@ -1,0 +1,72 @@
+{
+    "endpoint": "/get/graph/entities",
+    "name": "get_graph_entities_response",
+    "desc_name": "Get Graph Entities Response",
+    "is_single_table_oriented": false,
+    "type": "record",
+    "doc": "",
+    "fields": [
+        {
+            "name": "result",
+            "type": "boolean",
+            "value": {},
+            "doc": "Indicates a successful retrieval."
+        },
+        {
+            "name": "entities_int",
+            "type": {
+                "type": "array",
+                "items": "long"
+            },
+            "value": {},
+            "doc": "Flat array of entity data for integer-identifier graphs with a repeating stride. For node entities (stride 2): [node_id, label_index, ...]. For edge entities (stride 4): [edge_id, node1_id, node2_id, label_index, ...]. Populated when the graph uses integer identifiers; empty otherwise. The label_index is a 1-based index into the @{output labels} array; 0 indicates no label. When the request option 'concise_edge_connectivity' is 'true', this array is also used (regardless of graph identifier type) for edge entities and carries [edge_id, node1_index, node2_index, edge_label_index] where node1_index/node2_index are 0-based positions into the node array returned from a paired node call on the same graph."
+        },
+        {
+            "name": "entities_string",
+            "type": {
+                "type": "array",
+                "items": "string"
+            },
+            "value": {},
+            "doc": "Flat array of entity data for name-identifier (string) graphs only. For node entities (stride 2): [node_name, label_index, ...]. For edge entities (stride 4): [edge_id, node1_name, node2_name, label_index, ...]. Populated only when the graph uses string identifiers. Empty for integer-identifier graphs (data goes to @{output entities_int}) and for WKT/geo-XY graphs (data always goes to @{output entities_double} — 'POINT(x y)' strings are never emitted). The label_index is a string representation of a 1-based index into the @{output labels} array; '0' indicates no label."
+        },
+        {
+            "name": "entities_double",
+            "type": {
+                "type": "array",
+                "items": "double"
+            },
+            "value": {},
+            "doc": "Compact double-packed payload for WKT (geo/XY) graphs. WKT graphs ALWAYS use this array — 'POINT(x y)' strings are never emitted anywhere. Stride 3 for nodes: [x, y, label_index, ...]. Stride 6 for edges (non-concise): [edge_id, x0, y0, x1, y1, label_index, ...]. Empty for non-WKT graphs and when concise mode emits edges into @{output entities_int} instead. label_index/edge_id occupy double slots (representable exactly up to 2^53). When 'concise_edge_connectivity' is 'true' and entity_type is 'node', tombstoned (deleted) WKT slots emit [0.0, 0.0, 0.0] to keep position indices stable. Roughly 4x smaller on the wire than 'POINT(x y)' strings and avoids any client-side regex parse."
+        },
+        {
+            "name": "entities_weight",
+            "type": {
+                "type": "array",
+                "items": "float"
+            },
+            "value": {},
+            "doc": "Per-edge weight values, populated only when the request option 'include_weights' is 'true' and @{input options entity_type} is 'edge'. Stride 1, aligned 1:1 with the edge records emitted in @{output entities_int} or @{output entities_string} (i.e. the i-th weight corresponds to the i-th edge record). Empty when the graph has no weights component, when requesting nodes, or when the option is not set. Single-precision float matches the graph server's native weight storage."
+        },
+        {
+            "name": "labels",
+            "type": {
+                "type": "array",
+                "items": "string"
+            },
+            "value": {},
+            "doc": "Array of distinct label strings. The label_index values in @{output entities_int}, @{output entities_string}, or @{output entities_double} are 1-based indexes into this array; index 0 means no label."
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Additional information map. Contains the following keys: 'identifier_type' — describes the graph's native node identifier type: 'int', 'string', or 'wkt' (geo/XY graph). 'payload_type' — describes which array actually holds this response payload: 'int' (@{output entities_int}), 'string' (@{output entities_string}), or 'double' (@{output entities_double}). WKT graphs ALWAYS use 'double' for both nodes and edges — 'POINT(x y)' strings are never emitted. In concise edge mode payload_type is 'int' regardless of graph type. Clients should dispatch on 'payload_type', not 'identifier_type', to parse the response. 'total_count' — total number of entities available in the graph for the requested entity_type, used for pagination; this is the live (non-deleted) count by default, or the raw count (including deleted slots) when 'concise_edge_connectivity' is true for a node request. 'status_message' — set to 'Cancelled' if the request was cancelled mid-iteration (with @{output result} set to false). 'concise_edge_connectivity' — set to 'true' when the response was produced with the concise option (edges emitted as [edge_id, v0_index, v1_index, label_idx] in @{output entities_int}; WKT-graph nodes emitted as [x, y, label_idx] in @{output entities_double}; non-WKT nodes still in their native array; node output includes deleted slots to keep indices stable). 'include_weights' — set to 'true' when @{output entities_weight} is populated.",
+            "value": {}
+        }
+    ]
+}
+

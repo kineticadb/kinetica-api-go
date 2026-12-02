@@ -1,0 +1,271 @@
+{
+    "endpoint": "/export/records/tofiles",
+    "type": "record",
+    "name": "export_records_to_files_request",
+    "doc": "Export records from a table to files. All tables can be exported, in full or partial
+(see {columns_to_export}@{key of input options} and {columns_to_skip}@{key of input options}).
+Additional filtering can be applied when using export table with expression through SQL.
+Default destination is KIFS, though other storage types (Azure, S3, GCS, and HDFS) are supported
+through {datasink_name}@{key of input options}; see @{endpoint /create/datasink}.
+
+Server's local file system is not supported.  Default file format is delimited text. See options for
+different file types and different options for each file type.  Table is saved to a single file if
+within max file size limits (may vary depending on datasink type).  If not, then table is split into
+multiple files; these may be smaller than the max size limit.
+
+All filenames created are returned in the response.
+    ",
+    "short_doc": "Export records from table",
+    "desc_name": "Export Records from Table",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "fields": [
+        {
+            "name": "table_name",
+            "type": "string",
+            "doc": "The name of the table whose records are to be exported.",
+            "value": {}
+        },
+        {
+            "name": "filepath",
+            "type": "string",
+            "doc": "Path to data export target.  If @{input filepath} has a file extension, it is
+read as the name of a file. If @{input filepath} is a directory, then the source table name with a
+random UUID appended will be used as the name of each exported file, all written to that directory.
+If filepath is a filename, then all exported files will have a random UUID appended to the given
+name.  In either case, the target directory specified or implied must exist.  The names of all
+exported files are returned in the response.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type": {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value": {
+                "default": {},
+                "valid_keys":
+                {
+                    "batch_size":
+                    {
+                        "doc": "Number of records to be exported as a batch.",
+                        "value": {
+                            "default": "1000000"
+                        }
+                    },
+                    "column_formats":
+                    {
+                        "doc": "For each source column specified, applies the column-property-bound
+format.  Currently supported column properties include date, time, and datetime. The parameter value
+must be formatted as a JSON string of maps of column names to maps of column properties to their
+corresponding column formats, e.g.,
+'{ \"order_date\" : { \"date\" : \"%Y.%m.%d\" }, \"order_time\" : { \"time\" : \"%H:%M:%S\" } }'.
+
+See {default_column_formats}@{key of input options} for valid format syntax.",
+                        "value": {}
+                    },
+                    "columns_to_export":
+                    {
+                        "doc": "Specifies a comma-delimited list of columns from the source table to
+export, written to the output file in the order they are given.
+
+Column names can be provided, in which case the target file will use those names as the column
+headers as well.
+
+Alternatively, column numbers can be specified--discretely or as a range.  For example, a value of
+'5,7,1..3' will write values from the fifth column in the source table into the first column in the
+target file, from the seventh column in the source table into the second column in the target file,
+and from the first through third columns in the source table into the third through fifth columns in
+the target file.
+
+Mutually exclusive with {columns_to_skip}@{key of input options}.",
+                        "value": {}
+                    },
+                    "columns_to_skip":
+                    {
+                        "doc": "Comma-separated list of column names or column numbers to not
+export.  All columns in the source table not specified will be written to the target file in the
+order they appear in the table definition.  Mutually exclusive with
+{columns_to_export}@{key of input options}.",
+                        "value": {}
+                    },
+                    "datasink_name":
+                    {
+                        "doc": "Datasink name, created using @{endpoint /create/datasink}.",
+                        "value": {}
+                    },
+                    "default_column_formats":
+                    {
+                        "doc": "Specifies the default format to use to write data.  Currently
+supported column properties include date, time, and datetime.  This default column-property-bound
+format can be overridden by specifying a column property and format for a given source column in
+{column_formats}@{key of input options}. For each specified annotation, the format will apply to all
+columns with that annotation unless custom {column_formats}@{key of input options} for that
+annotation are specified.
+
+The parameter value must be formatted as a JSON string that is a map of column properties to their
+respective column formats, e.g., '{ \"date\" : \"%Y.%m.%d\", \"time\" : \"%H:%M:%S\" }'.  Column
+formats are specified as a string of control characters and plain text. The supported control
+characters are 'Y', 'm', 'd', 'H', 'M', 'S', and 's', which follow the Linux 'strptime()'
+specification, as well as 's', which specifies seconds and fractional seconds (though the fractional
+component will be truncated past milliseconds).
+
+Formats for the 'date' annotation must include the 'Y', 'm', and 'd' control characters. Formats for
+the 'time' annotation must include the 'H', 'M', and either 'S' or 's' (but not both) control
+characters. Formats for the 'datetime' annotation meet both the 'date' and 'time' control character
+requirements. For example, '{\"datetime\" : \"%m/%d/%Y %H:%M:%S\" }' would be used to write text
+as \"05/04/2000 12:12:11\"",
+                        "value": {}
+                    },
+                    "export_ddl":
+                    {
+                        "doc": "Save DDL to a separate file.",
+                        "value": {
+                            "default": "false"
+                        }
+                    },
+                    "external_datasink_conf":
+                    {
+                        "doc": "Internal cold_conf broadcast.",
+                        "value": {
+                            "internal_option": true,
+                            "default": ""
+                        }
+                    },
+                    "file_extension":
+                    {
+                        "doc": "Extension to give the export file.",
+                        "value": {
+                            "default": ".csv"
+                        }
+                    },
+                    "file_extention":
+                    {
+                        "doc": "Extension to give the export file.",
+                        "value": {
+                            "internal_option": true,
+                            "default": ".csv"
+                        }
+                    },
+                    "file_type":
+                    {
+                        "doc": "Specifies the file format to use when exporting data.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "delimited_text":
+                                {
+                                    "doc": "Delimited text file format; e.g., CSV, TSV, PSV, etc.",
+                                    "value": {}
+                                },
+                                "parquet":
+                                {
+                                    "doc": "",
+                                    "value": {}
+                                }
+                            },
+                            "default": "delimited_text"
+                        }
+                    },
+                    "kinetica_header":
+                    {
+                        "doc": "Whether to include a Kinetica proprietary header. Will not be
+written if {text_has_header}@{key of input options} is
+{false}@{choice of input.key options.text_has_header}.",
+                        "value": {
+                            "default": "false",
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "kinetica_header_delimiter":
+                    {
+                        "doc": "If a Kinetica proprietary header is included, then specify a
+property separator. Different from column delimiter.",
+                        "value": {
+                            "default": "|"
+                        }
+                    },
+                    "compression_type":
+                    {
+                        "doc": "File compression type. GZip can be applied to text and Parquet files.  Snappy can only be applied to Parquet files, and is the default compression for them.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "uncompressed": { "doc": "", "value": {} },
+                                "snappy": { "doc": "", "value": {} },
+                                "gzip": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "single_file":
+                    {
+                        "doc": "Save records to a single file. This option may be ignored if file
+size exceeds internal file size limits (this limit will differ on different targets).",
+                        "value": {
+                            "default": "true",
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} },
+                                "overwrite": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "single_file_max_size":
+                    {
+                        "doc": "Max file size (in MB) to allow saving to a single file. May be overridden by target limitations.",
+                        "value": {
+                            "default": ""
+                        }
+                    },
+                    "text_delimiter":
+                    {
+                        "doc": "Specifies the character to write out to delimit field values and
+field names in the header (if present).
+
+For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
+                        "value":
+                        {
+                            "default": ","
+                        }
+                    },
+                    "text_has_header":
+                    {
+                        "doc": "Indicates whether to write out a header row.
+
+For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
+                        "value":
+                        {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            },
+                            "default": "true"
+                        }
+                    },
+                    "text_null_string":
+                    {
+                        "doc": "Specifies the character string that should be written out for the null
+value in the data.
+
+For {delimited_text}@{choice of input.key options.file_type} {file_type}@{key of input options} only.",
+                        "value":
+                        {
+                                "default": "\\N"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,85 @@
+{
+    "endpoint": "/show/backup",
+    "type": "record",
+    "name": "show_backup_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Value of @{input backup_name}.",
+            "value": {}
+        },
+        {
+            "name": "backup_description",
+            "type":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "map",
+                    "values": "string"
+                }
+            },
+            "doc": "Details about the overall backup(s).",
+            "value": {}
+        },
+        {
+            "name": "backup_ids",
+            "type":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "map",
+                    "values": "string"
+                }
+            },
+            "doc": "Details about the individual snapshots contained within the backup(s).",
+            "value": {}
+        },
+        {
+            "name": "backup_contents",
+            "type":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "map",
+                    "values": "string"
+                }
+            },
+            "doc": "When {show_contents}@{key of input options} is {object_names}@{choice of input.key options.show_contents},
+the names of the backed-up objects as well as sizing detail of any backed-up tables; when
+{object_files}@{choice of input.key options.show_contents}, the names of the backed-up
+objects as well as sizing detail and associated data files of any backed-up tables.
+",
+            "value": {}
+        },
+        {
+            "name": "deleted_backup_ids",
+            "type":
+            {
+                "type": "array",
+                "items":
+                {
+                    "type": "map",
+                    "values": "string"
+                }
+            },
+            "doc": "IDs of any snapshots that have been deleted from the containing backup(s).",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}
+

@@ -28,7 +28,7 @@
                 "type": "array", 
                 "items": "string"
             }, 
-            "doc": "List of the internal job ids for the recent requests.", 
+            "doc": "List of the internal job IDs for the recent requests.", 
             "value": {}
         },
         {

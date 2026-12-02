@@ -52,28 +52,6 @@ column names with their mapped source column names.",
                 "default" : {},
                 "valid_keys" :
                 {
-                    "from_merge" :
-                    {
-                        "doc": "When called from @{endpoint /merge/records} function, some input validations can be skipped. Recommended to used this parameter only from @{endpoint /merge/records}.",
-                        "value" :
-                        {
-                            "internal_option":"true",
-                            "default":"false",
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc" : "true",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "false",
-                                    "value" : {}
-                                }
-                            }
-                        }
-                    },
                     "offset" :
                     {
                         "doc": "A positive integer indicating the number of initial results to skip from @{input source_table_name}. Default is 0. The minimum allowed value is 0. The maximum allowed value is MAX_INT.",
@@ -92,7 +70,7 @@ column names with their mapped source column names.",
                     },
                     "expression" :
                     {
-                        "doc": "Optional filter expression to apply to the @{input source_table_name}.",
+                        "doc": "Filter expression to apply to the @{input source_table_name}.",
                         "value" :
                         {
                             "default":""
@@ -106,26 +84,110 @@ column names with their mapped source column names.",
                             "default":""
                         }
                     },
-                    "update_on_existing_pk" :
+                    "error_handling" :
                     {
-                        "doc"  : "Specifies the record collision policy for inserting the source table records (specified by @{input source_table_name}) into the target table (specified by @{input table_name}) table with a {primary key}@{link /concepts/tables/#primary-keys}.  If set to {true}@{choice of input.key options.update_on_existing_pk}, any existing target table record with primary key values that match those of a source table record being inserted will be replaced by that new record.  If set to {false}@{choice of input.key options.update_on_existing_pk}, any existing target table record with primary key values that match those of a source table record being inserted will remain unchanged and the new record discarded.  If the specified table does not have a primary key, then this option is ignored.",
+                        "doc"  : "Specifies how record errors are handled while appending source table records into the target table.  Currently this governs primary-key collision behavior: {skip}@{choice of input.key options.error_handling} and {permissive}@{choice of input.key options.error_handling} drop the colliding source records and continue, while {abort}@{choice of input.key options.error_handling} rejects the batch.  Explicit {update_on_existing_pk}@{key of input options} or {ignore_existing_pk}@{key of input options} take precedence over this option.",
                         "value" :
                         {
                             "valid_choices" :
                             {
-                                "true" :
+                                "permissive" :
                                 {
-                                    "doc" : "",
+                                    "doc" : "Source records that cannot be appended (e.g. a primary-key collision) are skipped and reported; the rest of the batch is appended.",
                                     "value" : {}
                                 },
-                                "false" :
+                                "skip" :
                                 {
-                                    "doc" : "",
+                                    "doc" : "Source records that cannot be appended are skipped and reported; the rest of the batch is appended.",
+                                    "value" : {}
+                                },
+                                "abort" :
+                                {
+                                    "doc" : "A source record that cannot be appended (e.g. a primary-key collision) raises an error.  This is the default.",
                                     "value" : {}
                                 }
                             },
+                            "default": "abort"
+                        }
+                    },
+                    "update_on_existing_pk":
+                    {
+                        "doc": "Specifies the record collision policy for inserting source table
+records (specified by @{input source_table_name}) into a target table
+(specified by @{input table_name}) with a {primary key}@{link /concepts/tables/#primary-keys}. If
+set to {true}@{choice of input.key options.update_on_existing_pk}, any existing table record with
+primary key values that match those of a source table record being inserted will be replaced by that
+new record (the new data will be \"upserted\"). If set to
+{false}@{choice of input.key options.update_on_existing_pk}, any existing table record with primary
+key values that match those of a source table record being inserted will remain unchanged, while the
+source record will be rejected and an error handled as determined by
+{ignore_existing_pk}@{key of input options}.  If the specified table does not have a primary key,
+then this option has no effect.",
+                        "value": {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "Upsert new records when primary keys match existing records.", "value": {} },
+                                "false": { "doc": "Reject new records when primary keys match existing records.", "value": {} }
+                            },
                             "default": "false"
                         }
+                    },
+                    "enable_inplace_updates" :
+                    {
+                        "doc"  : "Applies only when upserting (when {update_on_existing_pk}@{key of input options} is {true}@{choice of input.key options.update_on_existing_pk}). If set to {true}@{choice of input.key options.enable_inplace_updates}, an existing record matched by primary key is modified in place. If set to {false}@{choice of input.key options.enable_inplace_updates}, it is updated by deleting the existing record and inserting a replacement (delete and insert), which prevents the change from being reflected in dependent materialized views until they are refreshed.",
+                        "value" :
+                        {
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "disable_update_lock" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" : { "internal_option": true }
+                    },
+                    "debug_phase_delay_seconds" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" : { "internal_option": true }
+                    },
+                    "ignore_existing_pk" :
+                    {
+                        "doc": "Specifies the record collision error-suppression policy for
+inserting source table records (specified by @{input source_table_name}) into a target table
+(specified by @{input table_name}) with a {primary key}@{link /concepts/tables/#primary-keys}, only
+used when not in upsert mode (upsert mode is disabled when
+{update_on_existing_pk}@{key of input options} is
+{false}@{choice of input.key options.update_on_existing_pk}).  If set to
+{true}@{choice of input.key options.ignore_existing_pk}, any source table record being inserted that
+is rejected for having primary key values that match those of an existing target table record will
+be ignored with no error generated.  If {false}@{choice of input.key options.ignore_existing_pk},
+the rejection of any source table record for having primary key values matching an existing target
+table record will result in an error being raised.  If the specified table does not have a primary
+key or if upsert mode is in effect ({update_on_existing_pk}@{key of input options} is
+{true}@{choice of input.key options.update_on_existing_pk}), then this option has no effect.",
+                        "value": {
+                            "valid_choices":
+                            {
+                                "true": { "doc": "Ignore source table records whose primary key values collide with those of target table records.", "value": {} },
+                                "false": { "doc": "Raise an error for any source table record whose primary key values collide with those of a target table record.", "value": {} }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "pk_conflict_predicate_higher": 
+                    { 
+                        "doc" : "The record with higher value for the column resolves the primary-key insert conflict.",
+                        "value": {"default": ""} 
+                    },
+                    "pk_conflict_predicate_lower": 
+                    { 
+                        "doc":"The record with lower value for the column resolves the primary-key insert conflict.",
+                        "value":{"default": ""} 
                     },
                     "truncate_strings" :
                     {
@@ -167,7 +229,7 @@ column names with their mapped source column names.",
                     },
                     "no_count" :
                     {
-                        "doc"  : "return a count of 0 for the join table for logging and for show_table. optimization needed for large overlapped equi-join stencils",
+                        "doc"  : "Return a count of 0 for the join table for logging and for show_table. Optimization needed for large overlapped equi-join stencils.",
                         "value" :
                         {
                             "default": "false",
@@ -189,6 +251,93 @@ column names with their mapped source column names.",
                         "value" :
                         {
                             "default" : "true",
+                            "internal_option": true
+                        }
+                    },
+                    "is_projection" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "is_serial_copy" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "reshard" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "replicate" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "replicated_to_sharded" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "fast_path_only" :
+                    {
+                        "doc"  : "<DEVELOPER>, has no effect anymore",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "internal_use_slow_path" :
+                    {
+                        "doc"  : "<DEVELOPER>, force slow path for benchmarking",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "max_batch_size" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "max_bulk_add_batch_size" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "reserve_record_count" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
                             "internal_option": true
                         }
                     }

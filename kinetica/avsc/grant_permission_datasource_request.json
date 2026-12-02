@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Grant a data source permission to a user or role",
-    "doc": "Grants a {data source}@{link /concepts/data_sources/} permission to a user or role.",
+    "doc": "[DEPRECATED--please use @{endpoint /grant/permission} instead]  Grants a {data source}@{link /concepts/data_sources/} permission to a user or role.",
     "fields": [
         {
             "name": "name",
@@ -18,14 +18,19 @@
         {
             "name": "permission",
             "type": "string",
-            "doc": "Permission to grant to the user or role",
+            "doc": "Permission to grant to the user or role.",
             "value":
             {
                 "valid_choices" :
                 {
+                    "admin" :
+                    {
+                        "doc" : "Admin access on the given data source.",
+                        "value" : {}
+                    },
                     "connect" :
                     {
-                        "doc" : "Connect access on the given data source",
+                        "doc" : "Connect access on the given data source.",
                         "value" : {}
                     }
                 }

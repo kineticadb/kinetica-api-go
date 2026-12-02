@@ -200,7 +200,7 @@
                         }
                     },
                     "min_max_scaled" : {
-                        "doc"  : "If this options is set to \"false\", this endpoint expects request's min/max values are not yet scaled. They will be scaled according to scale_type_x or scale_type_y for response. If this options is set to \"true\", this endpoint expects request's min/max values are already scaled according to scale_type_x/scale_type_y. Response's min/max values will be equal to request's min/max values.",
+                        "doc"  : "If this options is set to {false}@{choice of input.key style_options.min_max_scaled}, this endpoint expects request's min/max values are not yet scaled. They will be scaled according to scale_type_x or scale_type_y for response. If this options is set to {true}@{choice of input.key style_options.min_max_scaled}, this endpoint expects request's min/max values are already scaled according to scale_type_x/scale_type_y. Response's min/max values will be equal to request's min/max values.",
                         "value": {
                             "value_type" : "bool",
                             "default": "false"
@@ -225,7 +225,7 @@
                         }
                     },
                     "plot_all" : {
-                        "doc"  : "If this options is set to \"true\", all non-numeric column values are plotted ignoring min_x, max_x, min_y and max_y parameters.",
+                        "doc"  : "If this options is set to {true}@{choice of input.key style_options.plot_all}, all non-numeric column values are plotted ignoring min_x, max_x, min_y and max_y parameters.",
                         "value": {
                             "value_type" : "bool",
                             "default": "false"

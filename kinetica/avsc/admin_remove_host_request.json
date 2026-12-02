@@ -12,7 +12,7 @@
         {
             "name": "host",
             "type": "string",
-            "doc": "Identifies the host this applies to. Can be the host address, or formatted as 'hostN' where N is the host number as specified in gpudb.conf",
+            "doc": "Identifies the host this applies to. Can be the host address, or formatted as 'hostN' where N is the host number as specified in gpudb.conf.",
             "value": {}
         },
         {

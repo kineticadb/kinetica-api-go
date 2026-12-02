@@ -11,7 +11,7 @@
                 "type": "array", 
                 "items": "string"
             }, 
-            "doc": "", 
+            "doc": "The type IDs of the matching types.", 
             "value":
             {
             "semantics":
@@ -28,7 +28,7 @@
                 "type": "array", 
                 "items": "string"
             }, 
-            "doc": "", 
+            "doc": "The Avro schema strings describing each matching type.", 
             "value":
             {
             "semantics":
@@ -45,7 +45,7 @@
                 "type": "array", 
                 "items": "string"
             }, 
-            "doc": "", 
+            "doc": "The user-defined labels of each matching type.", 
             "value":
             {
                 "semantics":
@@ -70,7 +70,7 @@
                     }
                 }
             }, 
-            "doc": "", 
+            "doc": "The column properties of each matching type.", 
             "value":
             {
                 "semantics":

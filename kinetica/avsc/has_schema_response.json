@@ -7,7 +7,7 @@
         {
             "name": "schema_name", 
             "type": "string",
-            "doc": "Value of @{input schema_name}", 
+            "doc": "Value of @{input schema_name}.", 
             "value": {}
         },
         {

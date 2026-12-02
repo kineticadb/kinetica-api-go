@@ -1,0 +1,189 @@
+{
+    "endpoint": "/visualize/getfeatureinfo",
+    "type": "record",
+    "name": "visualize_get_feature_info_request",
+    "desc_name": "Visualize Get Feature Info",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Retrieve the underlying data for a pixel location on a rasterized image.",
+    "generate": "NO_DOCS",
+    "doc": "For internal use only.",
+    "fields": [
+        {
+            "name" : "table_names",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "Names of the tables containing the data to be retrieved.",
+            "value": {}
+        },
+        {
+            "name" : "x_column_names",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "For each table, name of the column containing X coordinates, if applicable, empty string otherwise.",
+            "value": {}
+        },
+        {
+            "name" : "y_column_names",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "For each table, name of the column containing Y coordinates, if applicable, empty string otherwise.",
+            "value": {}
+        },
+        {
+            "name" : "geometry_column_names",
+            "type" : { "type": "array", "items": "string" },
+            "doc"  : "For each table, name of the column containing geometry data, if applicable, empty string otherwise.",
+            "value": {}
+        },
+        {
+            "name" : "query_column_names",
+            "type" : { "type": "array", "items": { "type": "array", "items": "string" }},
+            "doc"  : "For each table, list of names of the columns to retrieve; '*' indicates all columns in the table other than the geometry column (which may be requested directly if desired).",
+            "value": {}
+        },
+        {
+            "name" : "projection",
+            "type" : "string",
+            "doc"  : "Projection of the spatial data in the image.",
+            "value":
+            {
+                "valid_choices":
+                {
+                    "plate_carree":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "web_mercator":
+                    {
+                        "doc": "",
+                        "value": {}
+                    }
+                }
+            }
+        },
+        {
+            "name" : "min_x",
+            "type" : "double",
+            "doc"  : "Lower bound of the projected X coordinates in the image.",
+            "value": {}
+        },
+        {
+            "name" : "max_x",
+            "type" : "double",
+            "doc"  : "Upper bound of the projected X coordinates in the image.",
+            "value": {}
+        },
+        {
+            "name" : "min_y",
+            "type" : "double",
+            "doc"  : "Lower bound of the projected Y coordinates in the image.",
+            "value": {}
+        },
+        {
+            "name" : "max_y",
+            "type" : "double",
+            "doc"  : "Upper bound of the projected Y coordinates in the image.",
+            "value": {}
+        },
+        {
+            "name" : "width",
+            "type" : "int",
+            "doc"  : "Width of the image in pixels.",
+            "value": {}
+        },
+        {
+            "name" : "height",
+            "type" : "int",
+            "doc"  : "Height of the image in pixels.",
+            "value": {}
+        },
+        {
+            "name"  : "x",
+            "type"  : "int",
+            "doc"   : "Pixel X coordinate within the image for which to retrieve data.",
+            "value" : {}
+        },
+        {
+            "name"  : "y",
+            "type"  : "int",
+            "doc"   : "Pixel Y coordinate within the image for which to retrieve data.",
+            "value" : {}
+        },
+        {
+            "name"  : "radius",
+            "type"  : "int",
+            "doc"   : "Radius in pixels around the X and Y coordinates for which to retrieve data.",
+            "value" : {}
+        },
+        {
+            "name" : "limit",
+            "type" : "long",
+            "doc"  : "The maximum number of results to be returned, or END_OF_SET (-9999) for the maximum allowed by the server.",
+            "value": {}
+        },
+        {
+            "name" : "encoding",
+            "type" : "string",
+            "doc"  : "Encoding for returned records.",
+            "value":
+            {
+                "valid_choices":
+                {
+                    "binary":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "json":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "geojson":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "html":
+                    {
+                        "doc": "",
+                        "value": {}
+                    }
+                }
+            }
+        },
+        {
+            "name" : "options",
+            "doc"  : "Optional parameters.",
+            "type" : { "type": "map", "values": "string" },
+            "value":
+            {
+                "default": {},
+                "valid_keys":
+                {
+                    "auto_column_selection":
+                    {
+                        "doc": "If enabled, attempt to automatically determine the spatial columns and columns to retrieve in each table (using the specified names as hints), and ignore invalid column names.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_values":
+                            {
+                                "false":
+                                {
+                                    "doc": "",
+                                    "value": {}
+                                },
+                                "true":
+                                {
+                                    "doc": "",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

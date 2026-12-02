@@ -166,7 +166,7 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
         { 
             "name" : "bg_color",
             "type" : "long",
-            "doc"  : "Background color of the generated image",
+            "doc"  : "Background color of the generated image.",
             "value": {}
         },
         {
@@ -361,6 +361,31 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
 				{
 				    "doc" : "",
 				    "value" : {}
+				},
+				"dash" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"pipe" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"plus" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"hollowsquarewithplus" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"dot" :
+				{
+				    "doc" : "",
+				    "value" : {}
 				}
 			    }
 			}
@@ -451,7 +476,7 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
             },
             "hashlinelens" :
             {
-            "doc"  : "length of hash lines in pixels.",
+            "doc"  : "Length of hash lines in pixels.",
             "value":
             {
                 "value_type" : "int",
@@ -460,7 +485,7 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
             },
             "hashlinewidths" :
             {
-            "doc"  : "width of hash lines in pixels.",
+            "doc"  : "Width of hash lines in pixels.",
             "value":
             {
                 "value_type" : "int",
@@ -563,6 +588,31 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
 				{
 				    "doc" : "",
 				    "value" : {}
+				},
+				"dash" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"pipe" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"plus" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"hollowsquarewithplus" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"dot" :
+				{
+				    "doc" : "",
+				    "value" : {}
 				}
 			    },
 			    "default": "circle"
@@ -634,6 +684,31 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
 				{
 				    "doc" : "",
 				    "value" : {}
+				},
+				"dash" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"pipe" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"plus" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"hollowsquarewithplus" :
+				{
+				    "doc" : "",
+				    "value" : {}
+				},
+				"dot" :
+				{
+				    "doc" : "",
+				    "value" : {}
 				}
 			    },
 			    "default": "hollowdiamond"
@@ -653,9 +728,19 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
             "value":
             {
                 "default": {},
-		"valid_keys" :
-		{
-	            "chunk_skipping" :
+                "valid_keys" :
+                {
+                    "alpha_blending":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "antialiasing":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "chunk_skipping" :
                     {
                         "doc"  : "<DEVELOPER>",
                         "value" :
@@ -663,8 +748,58 @@ All color values must be in the format RRGGBB or AARRGGBB (to specify the alpha 
                             "default" : "true",
                             "internal_option": true
                         }
+                    },
+                    "feather":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "order_classes":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "order_layers":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "pointcolor_attr":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "shape_renderer":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "shapefillcolor_attr":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "track_id_column_name":
+                    {
+                        "doc" : "The name of the column in which tracks should be grouped.",
+                        "value": {}
+                    },
+                    "track_order_column_name":
+                    {
+                        "doc" : "The name of the column by which tracks should be ordered.",
+                        "value": {}
+                    },
+                    "track_simplification_threshold":
+                    {
+                        "doc": "",
+                        "value": {}
+                    },
+                    "use_point_renderer":
+                    {
+                        "doc": "",
+                        "value": {}
                     }
-		}
+                }
             }
         }
     ]

@@ -51,7 +51,7 @@
         {
             "name": "total_number_of_records",
             "type": "long",
-            "doc":  "Total/Filtered number of records.",
+            "doc":  "Total/Filtered number of records.  This may be an over-estimate if a limit was applied and there are additional records (i.e., when @{output has_more_records} is true).",
             "value":
             {
                 "is_output_table_count": true
@@ -76,6 +76,11 @@
                 "default": {},
                 "valid_keys" :
                 {
+                    "count" :
+                    {
+                        "doc" : "Number of records written to the result table.  Present only when {result_table}@{key of input options} was given.  Unlike @{output total_number_of_records}, this is the post-limit/offset count, i.e. the number of records the result table actually holds.",
+                        "value" : {}
+                    },
                     "qualified_result_table_name":
                     {
                         "doc" : "The fully qualified name of the table (i.e. including the schema) used to store the results.",
@@ -83,6 +88,36 @@
                         {
                             "is_qualified_output_table_name": true
                         }
+                    },
+                    "do_sink" :
+                    {
+                        "doc" : "True if the results were sinked at rank 0.",
+                        "value": { "internal_option": true }
+                    },
+                    "use_limit_table" :
+                    {
+                        "doc" : "True if a temp table was used to limit the records at the workers.",
+                        "value": { "internal_option": true }
+                    },
+                    "use_shard_table" :
+                    {
+                        "doc" : "True if a shard table was used to reshard records at workers.",
+                        "value": { "internal_option": true }
+                    },
+                    "cut_before_routing" :
+                    {
+                        "doc" : "True if the workers could cut each chunk's groups to the first offset + limit before routing them to the shard table destinations.",
+                        "value": { "internal_option": true }
+                    },
+                    "cut_merges" :
+                    {
+                        "doc" : "True if the workers limited each merge of groups to the first offset + limit.",
+                        "value": { "internal_option": true }
+                    },
+                    "used_internal_result_table" :
+                    {
+                        "doc" : "True if the group-by was run again into an internal result table and the page asked for was read back from it.",
+                        "value": { "internal_option": true }
                     }
                 }
             }

@@ -2,11 +2,11 @@
     "endpoint": "/show/tablemonitors",
     "type": "record", 
     "name": "show_table_monitors_request",
-    "desc_name": "Show Table",
+    "desc_name": "Show Table Monitors",
     "on_prem_only": false,
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
-    "short_doc": "Shows information about table monitors",
+    "short_doc": "Show information about table monitors",
     "doc": "Show table monitors and their properties. Table monitors are created using @{endpoint /create/tablemonitor}.",
     "fields": [
         {
@@ -34,7 +34,7 @@
                 {
                     "show_all_fields":
                     {
-                        "doc": "<DEVELOPER>",
+                        "doc": "If {true}@{choice of input.key options.show_all_fields}, the @{output additional_info} map is populated with metadata for the monitors specified in @{input monitor_ids}.",
                         "value":
                         {
                             "internal_option": true,

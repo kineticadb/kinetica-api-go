@@ -1,0 +1,397 @@
+{
+    "endpoint": "/create/backup",
+    "type": "record",
+    "name": "create_backup_request",
+    "desc_name": "Create Backup",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Create a database backup",
+    "doc": "Creates a database {backup}@{link /admin/backup_restore/#database-backup}, containing a snapshot of existing objects,
+at the remote file store accessible via the {data sink}@{link /concepts/data_sinks/} specified by @{input datasink_name}.",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Name for this backup. If the backup already exists, only an incremental or differential backup can be made,
+unless {recreate}@{key of input options} is set to {true}@{choice of input.key options.recreate}.",
+            "value": {}
+        },
+        {
+            "name": "backup_type",
+            "type": "string",
+            "doc" : "Type of snapshot to create.",
+            "value":
+            {
+                "valid_choices" :
+                {
+                    "differential":
+                    {
+                        "doc" : "Snapshot of changes in the database objects and data since the last full snapshot.",
+                        "value" : {}
+                    },
+                    "full":
+                    {
+                        "doc" : "Snapshot of the given database objects and data.",
+                        "value" : {}
+                    },
+                    "incremental":
+                    {
+                        "doc" : "Snapshot of changes in the database objects and data since the last snapshot of any kind.",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
+            "name": "backup_objects_map",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Map of objects to be captured in the backup; must be specified when creating a full snapshot
+and left unspecified when creating an incremental or differential snapshot.",
+            "value":
+            {
+                "default": {},
+                "valid_keys":
+                {
+                    "all" :
+                    {
+                        "doc" : "All object types and data contained in the given {schema(s)}@{link /concepts/schemas/}.",
+                        "value" : {}
+                    },
+                    "catalog" :
+                    {
+                        "doc" : "Data Lake catalog that is external to the database.",
+                        "value" : {}
+                    },
+                    "configuration":
+                    {
+                        "doc" : "If {true}@{choice of input.key backup_objects_map.configuration}, backup the database {configuration file}@{link /config/}.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "context" :
+                    {
+                        "doc" : "{Context(s)}@{link /sql-gpt/concepts/#sql-gpt-context}.",
+                        "value" : {}
+                    },
+                    "credential" :
+                    {
+                        "doc" : "{Credential(s)}@{link /concepts/credentials/}.",
+                        "value" : {}
+                    },
+                    "datasink" :
+                    {
+                        "doc": "{Data sink(s)}@{link /concepts/data_sinks/}.",
+                        "value" : {}
+                    },
+                    "datasource" :
+                    {
+                        "doc" : "{Data source(s)}@{link /concepts/data_sources/}.",
+                        "value" : {}
+                    },
+                    "directory" :
+                    {
+                        "doc" : "KiFS {File directory(ies)}@{link /tools/kifs/}.",
+                        "value" : {}
+                    },
+                    "function_environment" :
+                    {
+                        "doc" : "{Python UDF function environment(s)}@{link /udf/python/writing/#udf-python-func-env}.",
+                        "value" : {}
+                    },
+                    "graph" :
+                    {
+                        "doc" : "{Graph}@{link /graph_solver/network_graph_solver/} definition(s). 
+Source table(s), if applicable, are required in order to restore graph objects.",
+                        "value" : {}
+                    },
+                    "monitor" :
+                    {
+                        "doc" : "{Table monitor(s)}@{link /concepts/table_monitors/} / {SQL stream(s)}@{link /sql/ddl/#create-stream}.",
+                        "value" : {}
+                    },
+                    "resource_group" :
+                    {
+                        "doc" : "{Resource group(s)}@{link /rm/concepts/#resource-groups}.",
+                        "value" : {}
+                    },
+                    "role" :
+                    {
+                        "doc" : "{Role(s)}@{link /security/sec_concepts/#roles}, role members (roles or users, recursively), and associated permissions.",
+                        "value" : {}
+                    },
+                    "secret_key" :
+                    {
+                        "doc" : "If {true}@{choice of input.key backup_objects_map.secret_key}, backup the database key for encrypting secrets.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "stored_procedure" :
+                    {
+                        "doc" : "{SQL procedure(s)}@{link /sql/procedure/}.",
+                        "value" : {}
+                    },
+                    "table" :
+                    {
+                        "doc" : "{Table(s)}@{link /concepts/tables/} and {SQL view(s)}@{link /sql/ddl/#create-view}. 
+Active subscriptions on any tables to be backed up will be temporarily suspended while the backup is active.",
+                        "value" : {}
+                    },
+                    "user" :
+                    {
+                        "doc" : "{User(s)}@{link /security/sec_concepts/#security-concepts-users} (internal and external) and associated permissions.",
+                        "value" : {}
+                    },
+                    "user_defined_function" :
+                    {
+                        "doc" : "{UDF(s)}@{link /udf_overview}.",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
+            "name": "datasink_name",
+            "type": "string",
+            "doc": "Data sink through which the backup will be stored.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "block_table_mutations":
+                    {
+                        "doc" : "Whether or not to block all mutations on target tables while they are being backed up.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Block all mutations on target tables while they are being backed up.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Only block mutations on a target table at the point a disk eviction is necessary.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "checksum":
+                    {
+                        "doc" : "Whether or not to calculate checksums for backup files.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "client_side_copy":
+                    {
+                        "doc" : "Whether or not data to be backed up that is in cold storage is first read by the server before being written to the backup data sink.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Read data in cold storage before writing to the backup data sink.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Only read data from cold storage if a server side copy is not possible.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "comment":
+                    {
+                        "doc" : "Comments to store with this backup.",
+                        "value": {}
+                    },
+                    "compression_type":
+                    {
+                        "doc" : "Compression codec.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "none",
+                            "valid_choices" :
+                            {
+                                "gzip": { "doc": "", "value": {} },
+                                "bz2": { "doc": "", "value": {} },
+                                "none": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "ddl_generation_method":
+                    {
+                        "doc" : "How object DDL is generated during a backup.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "direct",
+                            "valid_choices" :
+                            {
+                                "direct":
+                                {
+                                    "doc" : "Generate DDL directly, bypassing the SQL planner.",
+                                    "value" : {}
+                                },
+                                "planner":
+                                {
+                                    "doc" : "Generate DDL by running a SHOW statement through the SQL planner.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "ddl_only":
+                    {
+                        "doc": "Whether or not, for tables, to only backup DDL and not table data.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "For tables, only back up DDL, not data.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "For tables, back up DDL and data.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "delete_intermediate_backups":
+                    {
+                        "doc" : "Whether or not to delete any intermediate snapshots when the @{input backup_type}
+is set to {differential}@{choice of input backup_type}.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "dry_run":
+                    {
+                        "doc" : "Whether or not to perform a dry run of a backup operation.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "include_indexes":
+                    {
+                        "doc" : "Whether or not to include persistent table indexes in the backup when enabled.
+These include on-disk PK, FK, CAGRA and HNSW.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Backup all persistent indexes where available.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Skip all persistent indexes.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "max_concurrency":
+                    {
+                        "doc" : "Maximum number of file operations run at once on each rank, divided among the rank's TOMs, each of which runs at least 4.
+The default is not to limit them beyond the database's own concurrency.
+Note that thread allocation may also be limited by resource group limits, or system load.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "-1"
+                        }
+                    },
+                    "max_incremental_backups_to_keep":
+                    {
+                        "doc" : "Maximum number of incremental snapshots to keep.",
+                        "value":
+                        {
+                            "default": "-1"
+                        }
+                    },
+                    "recreate":
+                    {
+                        "doc" : "Whether or not to replace an existing backup object with a new backup with a full snapshot, if one already exists.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

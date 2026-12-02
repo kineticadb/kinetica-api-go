@@ -53,6 +53,27 @@ non-base tables (e.g., filters, views, joins, etc.).",
                 "default" : {},
                 "valid_keys" :
                 {
+                    "dependencies" :
+                    {
+                        "doc": "Include view dependencies in the output.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
                     "force_synchronous" :
                     {
                         "doc"  : "If {true}@{choice of input.key options.force_synchronous} then the table sizes will wait for read lock before returning.",
@@ -74,9 +95,135 @@ non-base tables (e.g., filters, views, joins, etc.).",
                             "default": "true"
                         }
                     },
+                    "get_access_data" :
+                    {
+                        "doc"  : "If {true}@{choice of input.key options.get_access_data} then data about the last read, write, alter and create will be returned.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "get_cached_sizes" :
+                    {
+                        "doc"  : "If {true}@{choice of input.key options.get_cached_sizes} then the number of records in each table, along with a cumulative count, will be returned; blank, otherwise. This version will return the sizes cached at rank 0, which may be stale if there is a multihead insert occurring.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
                     "get_sizes" :
                     {
                         "doc"  : "If {true}@{choice of input.key options.get_sizes} then the number of records in each table, along with a cumulative count, will be returned; blank, otherwise.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "referencing_materialized_views" :
+                    {
+                        "doc": "Include materialized views using this table as a source in the output.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "skip_additional_info" :
+                    {
+                        "doc"  : "If {true}@{choice of input.key options.skip_additional_info} then the response will not populate the additional_info field.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "no_error_if_not_exists" :
+                    {
+                        "doc"  : "If {false}@{choice of input.key options.no_error_if_not_exists} will return an error if the provided @{input table_name} does not exist. If {true}@{choice of input.key options.no_error_if_not_exists} then it will return an empty result.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false"
+                        }
+                    },
+                    "skip_temp_schemas" :
+                    {
+                        "doc"  : "If {true}@{choice of input.key options.skip_temp_schemas} then the table list will not include tables from SYS_TEMP and other system temporary schemas.  This is the default behavior for non-admin users.",
                         "value":
                         {
                             "valid_choices" :
@@ -116,6 +263,14 @@ non-base tables (e.g., filters, views, joins, etc.).",
                             "default": "true"
                         }
                     },
+                    "case_insensitive" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
                     "current_schema" :
                     {
                         "doc": "Name of a schema to use for table name resolution.  If supplied, table names will be resolved in this schema instead of the default schema for the current user.",
@@ -124,31 +279,9 @@ non-base tables (e.g., filters, views, joins, etc.).",
                             "internal_option": true
                         }
                     },
-                    "no_error_if_not_exists" :
-                    {
-                        "doc"  : "If {false}@{choice of input.key options.no_error_if_not_exists} will return an error if the provided @{input table_name} does not exist. If {true}@{choice of input.key options.no_error_if_not_exists} then it will return an empty result.",
-                        "value":
-                        {
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                }
-                            },
-                            "default": "false"
-                        }
-                    },
                     "get_column_info" :
                     {
                         "doc"  : "If {true}@{choice of input.key options.get_column_info} then column info (memory usage, etc) will be returned.",
-                        "internal_option" : "true",
                         "value":
                         {
                             "valid_choices" :
@@ -165,14 +298,6 @@ non-base tables (e.g., filters, views, joins, etc.).",
                                 }
                             },
                             "default": "false"
-                        }
-                    },
-                    "case_insensitive" :
-                    {
-                        "doc"  : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
                         }
                     },
                     "internal_security_token" :
@@ -183,11 +308,41 @@ non-base tables (e.g., filters, views, joins, etc.).",
                             "internal_option": true
                         }
                     },
-                    "dependencies" :
+                    "catalog_name" :
                     {
-                        "doc": "Include view dependencies in the output",
+                        "doc" : "<DEVELOPER>",
                         "value" :
                         {
+                            "internal_option": true
+                        }
+                    },
+                    "get_materialized_views_only" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "get_type_metadata" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default": "false",
                             "internal_option": true
                         }
                     }

@@ -16,7 +16,7 @@ with the name of the table that was cleared.",
         {
             "name": "table_name",
             "type": "string",
-            "doc": "Name of the table to be cleared, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}. Must be an existing table. Empty string clears all available tables, though this behavior is be prevented by default via gpudb.conf parameter 'disable_clear_all'.",
+            "doc": "Name of the table to be cleared, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}. Must be an existing table. Empty string clears all available tables, though this behavior is prevented by default via system configuration parameter {disable_clear_all}@{link /config/#config-main-general}.",
             "value":
             {
                 "is_input_table_name": true,
@@ -42,6 +42,69 @@ with the name of the table that was cleared.",
                 "default": {},
                 "valid_keys" :
                 {
+                    "cascade" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": false
+                        }
+                    },
+                    "checkpoint_rollback_ts" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": ""
+                        }
+                    },                
+                    "force_clear_all" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": false
+                        }
+                    },    
+                    "is_rollback" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": false
+                        }
+                    },    
+                    "keep_permissions" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": false
+                        }
+                    },
+                    "keep_view_metadata":
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": false
+                        }
+                    },
+                    "keep_table_monitors":
+                    {
+                        "doc" : "True to retain any existing monitors on the table.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "default": false
+                        }
+                    },
                     "no_error_if_not_exists" :
                     {
                         "doc" : "If {true}@{choice of input.key options.no_error_if_not_exists} and if the table specified in @{input table_name} does not exist no error is returned. If {false}@{choice of input.key options.no_error_if_not_exists} and if the table specified in @{input table_name} does not exist then an error is returned.",
@@ -61,31 +124,6 @@ with the name of the table that was cleared.",
                                     "value" : {}
                                 }
                             }
-                        }
-                    },
-                    "cascade" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    },
-                    "keep_permissions" :
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true
-                        }
-                    },
-                    "keep_view_metadata":
-                    {
-                        "doc" : "<DEVELOPER>",
-                        "value" :
-                        {
-                            "internal_option": true,
-                            "default": false
                         }
                     }
                 }

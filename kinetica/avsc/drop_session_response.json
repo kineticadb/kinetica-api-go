@@ -1,0 +1,24 @@
+{
+    "endpoint": "/drop/session",
+    "type": "record",
+    "name": "drop_session_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "session_id",
+            "type": "string",
+            "doc": "ID of the session dropped, from the X-Kinetica-Session HTTP header.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Additional information.",
+            "value": {}
+        }
+    ]
+}

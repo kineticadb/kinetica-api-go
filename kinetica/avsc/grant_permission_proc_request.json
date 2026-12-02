@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Grant a proc-level permission to a user or role",
-    "doc": "Grants a proc-level permission to a user or role.",
+    "doc": "[DEPRECATED--please use @{endpoint /grant/permission} instead]  Grants a proc-level permission to a user or role.",
     "fields": [
         {
             "name": "name",
@@ -23,6 +23,11 @@
             {
                 "valid_choices" :
                 {
+                    "proc_admin" :
+                    {
+                        "doc" : "Admin access to the proc.",
+                        "value" : {}
+                    },
                     "proc_execute" :
                     {
                         "doc" : "Execute access to the proc.",

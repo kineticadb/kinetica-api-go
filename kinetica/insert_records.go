@@ -1,245 +1,77 @@
 package kinetica
 
+// Hand-written helpers for /insert/records, built on the generated
+// InsertRecords.
+
 import (
 	"context"
-	"strconv"
+	"fmt"
 
 	"github.com/hamba/avro/v2"
-	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/multierr"
 )
 
-// NewDefaultInsertRecordsOptions
-//
-//	@return *InsertRecordsOptions
-func NewDefaultInsertRecordsOptions() *InsertRecordsOptions {
-	return &InsertRecordsOptions{
-		UpdateOnExistingPk:     false,
-		IgnoreExistingPk:       false,
-		ReturnRecordIDs:        false,
-		TruncateStrings:        false,
-		ReturnIndividualErrors: false,
-		AllowPartialBatch:      false,
+// InsertRecordsStructWithOptsReq inserts data into table with the options
+// map opts, encoding each record with hamba/avro by the table's type schema,
+// which it gets from /show/table, writing any array or map as one block.
+// Records are structs with avro tags or maps. A record that does not encode
+// fails the call before the records are sent; InsertRecordsTyped sends it
+// empty instead.
+func (kinetica *Kinetica) InsertRecordsStructWithOptsReq(ctx context.Context, table string, data []interface{}, opts map[string]string) (_ *InsertRecordsResponse, err error) {
+	ctx, span := kinetica.tracer.Start(ctx, "kinetica.InsertRecordsStructWithOptsReq()")
+	defer endSpan(span, &err)
+	if opts == nil {
+		opts = make(map[string]string)
 	}
-}
-
-// InsertRecordsRaw //
-//
-//	@receiver kinetica
-//	@param ctx
-//	@param table
-//	@param data
-//	@return *InsertRecordsResponse
-//	@return error
-func (kinetica *Kinetica) InsertRecordsRaw(
-	ctx context.Context,
-	table string, data []interface{}) (*InsertRecordsResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.InsertRecordsRaw()")
-	defer childSpan.End()
-
-	return kinetica.InsertRecordsRawWithOpts(childCtx, table, data, NewDefaultInsertRecordsOptions())
-}
-
-// InsertRecordsRawWithOpts //
-//
-//	@receiver kinetica
-//	@param ctx
-//	@param table
-//	@param data
-//	@param options
-//	@return *InsertRecordsResponse
-//	@return error
-func (kinetica *Kinetica) InsertRecordsRawWithOpts(
-	ctx context.Context,
-	table string, data []interface{}, options *InsertRecordsOptions) (*InsertRecordsResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-		errors    []error
-		// insertRecordsMutex *sync.Mutex
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.InsertRecordsRawWithOpts()")
-	defer childSpan.End()
-	// insertRecordsMutex = &sync.Mutex{}
-
-	showTableResult, err := kinetica.ShowTableRawWithOpts(context.TODO(), table, &ShowTableOptions{
-		ForceSynchronous:   true,
-		GetSizes:           false,
-		ShowChildren:       false, // needs to be false for tables
-		NoErrorIfNotExists: false,
-		GetColumnInfo:      true,
-	})
+	showTableResp, err := kinetica.ShowTable(withOwnRead(ctx), &ShowTableRequest{TableName: table, Options: map[string]string{"get_column_info": "true"}})
 	if err != nil {
 		return nil, err
 	}
-
-	typeSchema := showTableResult.TypeSchemas[0]
-	recordSchema, recordErr := avro.Parse(typeSchema)
-	if recordErr != nil {
-		return nil, err
+	if len(showTableResp.TypeSchemas) == 0 || showTableResp.TypeSchemas[0] == "" {
+		return nil, NewError(KindAPI, fmt.Sprintf("Table %s does not exist.", table))
+	}
+	recordSchema, err := avro.Parse(showTableResp.TypeSchemas[0])
+	if err != nil {
+		return nil, newErrorWithCause(KindAvro, encodeFailurePrefix+err.Error(), err)
 	}
 
-	// Convert the records into a byte array according to the Avro schema
 	buffer := make([][]byte, len(data))
-	for i := 0; i < len(data); i++ {
-		buf, err := avro.Marshal(recordSchema, data[i])
+	for i, item := range data {
+		buf, err := oneBlockAvroAPI.Marshal(recordSchema, item)
 		if err != nil {
-			errors = append(errors, err)
+			return nil, newErrorWithCause(KindAvro, fmt.Sprintf("%srecord %d :: %v", encodeFailurePrefix, i, err), err)
 		}
 		buffer[i] = buf
 	}
-
-	// insertRecordsMutex.Lock()
-	mapOptions := kinetica.buildInsertRecordsOptionsMap(childCtx, options)
-
-	response := InsertRecordsResponse{}
-	request := InsertRecordsRequest{
-		TableName:    table,
-		List:         buffer,
-		ListString:   [][]string{},
-		ListEncoding: "binary",
-		Options:      *mapOptions,
-	}
-	// insertRecordsMutex.Unlock()
-
-	err = kinetica.submitRawRequest(
-		childCtx, "/insert/records",
-		&Schemas.insertRecordsRequest, &Schemas.insertRecordsResponse,
-		&request, &response)
-	if err != nil {
-		errors = append(errors, err)
-	}
-
-	if len(errors) > 0 {
-		return nil, multierr.Combine(errors...)
-	}
-	return &response, nil
+	req := &InsertRecordsRequest{TableName: table, List: buffer, ListEncoding: "binary", Options: opts}
+	return kinetica.InsertRecords(ctx, req)
 }
 
-func (kinetica *Kinetica) buildInsertRecordsOptionsMap(ctx context.Context, options *InsertRecordsOptions) *map[string]string {
-	var (
-		// childCtx context.Context
-		childSpan trace.Span
-	)
-
-	_, childSpan = kinetica.tracer.Start(ctx, "kinetica.buildInsertRecordsOptionsMap()")
-	defer childSpan.End()
-
-	mapOptions := make(map[string]string)
-
-	mapOptions["update_on_existing_pk"] = strconv.FormatBool(options.UpdateOnExistingPk)
-	mapOptions["ignore_existing_pk"] = strconv.FormatBool(options.IgnoreExistingPk)
-	mapOptions["return_record_ids"] = strconv.FormatBool(options.ReturnRecordIDs)
-	mapOptions["truncate_strings"] = strconv.FormatBool(options.TruncateStrings)
-	mapOptions["return_individual_errors"] = strconv.FormatBool(options.ReturnIndividualErrors)
-	mapOptions["allow_partial_batch"] = strconv.FormatBool(options.AllowPartialBatch)
-
-	return &mapOptions
+// InsertRecordsRawWithOpts inserts data into table with options.
+func (kinetica *Kinetica) InsertRecordsRawWithOpts(ctx context.Context, table string, data []interface{}, options *InsertRecordsOptions) (*InsertRecordsResponse, error) {
+	return kinetica.InsertRecordsStructWithOptsReq(ctx, table, data, options.ToMap())
 }
 
-// InsertRecordsMap //
-//
-//	@receiver kinetica
-//	@param ctx
-//	@param table
-//	@param data
-//	@return *InsertRecordsResponse
-//	@return error
-func (kinetica *Kinetica) InsertRecordsMap(
-	ctx context.Context,
-	table string, data []interface{}) (*InsertRecordsResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.GetRecordsMap()")
-	defer childSpan.End()
-
-	return kinetica.InsertRecordsMapWithOpts(childCtx, table, data, NewDefaultInsertRecordsOptions())
+// InsertRecordsRaw inserts data into table with no options.
+func (kinetica *Kinetica) InsertRecordsRaw(ctx context.Context, table string, data []interface{}) (*InsertRecordsResponse, error) {
+	return kinetica.InsertRecordsStructWithOptsReq(ctx, table, data, nil)
 }
 
-// InsertRecordsMapWithOpts
-//
-//	@receiver kinetica
-//	@param ctx
-//	@param table
-//	@param data
-//	@param options
-//	@return *InsertRecordsResponse
-//	@return error
-func (kinetica *Kinetica) InsertRecordsMapWithOpts(
-	ctx context.Context,
-	table string, data []interface{}, options *InsertRecordsOptions) (*InsertRecordsResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.InsertRecordsMapWithOpts()")
-	defer childSpan.End()
-
-	raw, err := kinetica.InsertRecordsRawWithOpts(childCtx, table, data, options)
-	if err != nil {
-		return nil, err
-	}
-	// start := time.Now()
-	return raw, nil
-	// TODO
+// InsertRecordsMapWithOpts inserts data into table with options.
+func (kinetica *Kinetica) InsertRecordsMapWithOpts(ctx context.Context, table string, data []interface{}, options *InsertRecordsOptions) (*InsertRecordsResponse, error) {
+	return kinetica.InsertRecordsRawWithOpts(ctx, table, data, options)
 }
 
-// InsertRecordsStruct
-//
-//	@receiver kinetica
-//	@param ctx
-//	@param table
-//	@param data
-//	@return *InsertRecordsResponse
-//	@return error
-func (kinetica *Kinetica) InsertRecordsStruct(
-	ctx context.Context,
-	table string, data []interface{}) (*InsertRecordsResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
-
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.InsertRecordsStruct()")
-	defer childSpan.End()
-
-	return kinetica.InsertRecordsStructWithOpts(childCtx, table, data, NewDefaultInsertRecordsOptions())
+// InsertRecordsMap inserts data into table with no options.
+func (kinetica *Kinetica) InsertRecordsMap(ctx context.Context, table string, data []interface{}) (*InsertRecordsResponse, error) {
+	return kinetica.InsertRecordsRawWithOpts(ctx, table, data, nil)
 }
 
-// InsertRecordsStructWithOpts
-//
-//	@receiver kinetica
-//	@param ctx
-//	@param table
-//	@param data
-//	@param options
-//	@return *InsertRecordsResponse
-//	@return error
-func (kinetica *Kinetica) InsertRecordsStructWithOpts(
-	ctx context.Context,
-	table string, data []interface{}, options *InsertRecordsOptions) (*InsertRecordsResponse, error) {
-	var (
-		childCtx  context.Context
-		childSpan trace.Span
-	)
+// InsertRecordsStructWithOpts inserts data into table with options.
+func (kinetica *Kinetica) InsertRecordsStructWithOpts(ctx context.Context, table string, data []interface{}, options *InsertRecordsOptions) (*InsertRecordsResponse, error) {
+	return kinetica.InsertRecordsRawWithOpts(ctx, table, data, options)
+}
 
-	childCtx, childSpan = kinetica.tracer.Start(ctx, "kinetica.InsertRecordsStructWithOpts()")
-	defer childSpan.End()
-
-	response, err := kinetica.InsertRecordsMapWithOpts(childCtx, table, data, options)
-	if err != nil {
-		return nil, err
-	}
-
-	return response, nil
+// InsertRecordsStruct inserts data into table with no options.
+func (kinetica *Kinetica) InsertRecordsStruct(ctx context.Context, table string, data []interface{}) (*InsertRecordsResponse, error) {
+	return kinetica.InsertRecordsRawWithOpts(ctx, table, data, nil)
 }

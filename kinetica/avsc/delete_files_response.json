@@ -5,6 +5,16 @@
     "doc": "", 
     "fields": [
         {
+            "name": "file_names",
+            "type": 
+            {
+                "type": "array",
+                "items": "string"
+            },
+            "doc": "Names of the files deleted from KiFS.",
+            "value" : {}
+        },
+        {
             "name": "info",
             "type":
             {

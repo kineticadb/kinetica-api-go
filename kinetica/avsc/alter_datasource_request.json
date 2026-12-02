@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Alter an existing data source",
-    "doc": "Alters the properties of an existing {data source}@{link /concepts/data_sources/}",
+    "doc": "Alters the properties of an existing {data source}@{link /concepts/data_sources/}.",
     "fields":
     [
         {
@@ -33,17 +33,17 @@
                         "doc" : "Location of the remote storage in
 'storage_provider_type://[storage_path[:storage_port]]' format.
 
-Supported storage provider types are 'hdfs' and 's3'.",
+Supported storage provider types are 'azure', 'gcs', 'hdfs', 'jdbc', 'kafka', 'confluent', and 's3'.",
                         "value" : {}
                     },
                     "user_name" :
                     {
-                        "doc" : "Name of the remote system user; may be an empty string",
+                        "doc" : "Name of the remote system user; may be an empty string.",
                         "value" : {}
                     },
                     "password" :
                     {
-                        "doc" : "Password for the remote system user; may be an empty string",
+                        "doc" : "Password for the remote system user; may be an empty string.",
                         "value" : {}
                     },
                     "skip_validation" :
@@ -61,47 +61,92 @@ Supported storage provider types are 'hdfs' and 's3'.",
                     },
                     "connection_timeout" :
                     {
-                        "doc" : "Timeout in seconds for connecting to this storage provider",
+                        "doc" : "Timeout in seconds for connecting to this storage provider.",
                         "value" : {}
                     },
                     "wait_timeout" :
                     {
-                        "doc" : "Timeout in seconds for reading from this storage provider", 
+                        "doc" : "Timeout in seconds for reading from this storage provider.",
                         "value" : {}
                     },
                     "credential" :
                     {
-                        "doc" : "Name of the Credential object to be used in data source",
+                        "doc" : "Name of the {credential}@{link /concepts/credentials} object to be used in data source.",
                         "value" : {}
                     },
                     "s3_bucket_name" :
                     {
-                        "doc" : "Name of the Amazon S3 bucket to use as the data source",
+                        "doc" : "Name of the Amazon S3 bucket to use as the data source.",
                         "value" : {}
                     },
                     "s3_region" :
                     {
-                        "doc" : "Name of the Amazon S3 region where the given bucket is located",
+                        "doc" : "Name of the Amazon S3 region where the given bucket is located.",
                         "value" : {}
+                    },
+                    "s3_verify_ssl" :
+                    {   
+                        "doc" : "Whether to verify SSL connections.",
+                        "value" : 
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "Connect with SSL verification.", "value": {} },
+                                "false": { "doc": "Connect without verifying the SSL connection; for testing purposes, bypassing TLS errors, self-signed certificates, etc.", "value": {} }
+                            }
+                        }
+                    },
+                    "s3_use_virtual_addressing" :
+                    {
+                        "doc" : "Whether to use virtual addressing when referencing the Amazon S3 source.",
+                        "value" : 
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc": "The requests URI should be specified in virtual-hosted-style format where the bucket name is part of the domain name in the URL.",
+                                    "value": {}
+                                },
+                                "false":
+                                {
+                                    "doc": "Use path-style URI for requests.",
+                                    "value": {}
+                                }
+                            }
+                        }
                     },
                     "s3_aws_role_arn" :
                     {
-                        "doc" : "Amazon IAM Role ARN which has required S3 permissions that can be assumed for the given S3 IAM user",
+                        "doc" : "Amazon IAM Role ARN which has required S3 permissions that can be assumed for the given S3 IAM user.
+Assuming the role requires access keys, from the {credential}@{key of input options} or the {user_name}@{key of input options} and {password}@{key of input options}, or {use_managed_credentials}@{key of input options} set to true; with neither, connecting to the bucket fails.",
+                        "value" : {}
+                    },
+                    "s3_encryption_customer_algorithm" :
+                    {
+                        "doc" : "Customer encryption algorithm used encrypting data.",
+                        "value" : {}
+                    },
+                    "s3_encryption_customer_key" :
+                    {
+                        "doc" : "Customer encryption key to encrypt or decrypt data.",
                         "value" : {}
                     },
                     "hdfs_kerberos_keytab" :
                     {
-                        "doc" : "Kerberos keytab file location for the given HDFS user",
+                        "doc" : "Kerberos keytab file location for the given HDFS user.  This may be a KIFS file.",
                         "value" : {}
                     },
                     "hdfs_delegation_token" :
                     {
-                        "doc" : "Delegation token for the given HDFS user",
+                        "doc" : "Delegation token for the given HDFS user.",
                         "value" : {}
                     },
                     "hdfs_use_kerberos" :
                     {
-                        "doc" : "Use kerberos authentication for the given HDFS cluster",
+                        "doc" : "Use kerberos authentication for the given HDFS cluster.",
                         "value" :
                         {
                             "default" : "false",
@@ -114,43 +159,102 @@ Supported storage provider types are 'hdfs' and 's3'.",
                     },
                     "azure_storage_account_name" :
                     {
-                        "doc" : "Name of the Azure storage account to use as the data source, this is valid only if tenant_id is specified",
+                        "doc" : "Name of the Azure storage account to use as the data source, this is valid only if tenant_id is specified.",
                         "value" : {}
                     },
                     "azure_container_name" :
                     {
-                        "doc" : "Name of the Azure storage container to use as the data source",
+                        "doc" : "Name of the Azure storage container to use as the data source.",
                         "value" : {}
                     },
                     "azure_tenant_id" :
                     {
-                        "doc" : "Active Directory tenant ID (or directory ID)",
+                        "doc" : "Active Directory tenant ID (or directory ID).",
                         "value" : {}
                     },
                     "azure_sas_token" :
                     {
-                        "doc" : "Shared access signature token for Azure storage account to use as the data source",
+                        "doc" : "Shared access signature token for Azure storage account to use as the data source.",
                         "value" : {}
                     },
                     "azure_oauth_token" :
                     {
-                        "doc" : "Oauth token to access given storage container",
+                        "doc" : "OAuth token to access given storage container.",
+                        "value" : {}
+                    },
+                    "azure_use_virtual_addressing" :
+                    {
+                        "doc" : "Whether to use virtual addressing when referencing the Azure source.",
+                        "value" : 
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc": "The requests URI should be specified in virtual-hosted-style format where the bucket name is part of the domain name in the URL.",
+                                    "value": {}
+                                },
+                                "false":
+                                {
+                                    "doc": "Use path-style URI for requests.",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    },
+                    "gcs_bucket_name" :
+                    {
+                        "doc" : "Name of the Google Cloud Storage bucket to use as the data source.",
+                        "value" : {}
+                    },
+                    "gcs_project_id" :
+                    {
+                        "doc" : "Name of the Google Cloud project to use as the data source.",
+                        "value" : {}
+                    },
+                    "gcs_service_account_keys" :
+                    {
+                        "doc" : "Google Cloud service account keys to use for authenticating the data source.",
+                        "value" : {}
+                    },
+                    "jdbc_driver_jar_path" :
+                    {
+                        "doc" : "JDBC driver jar file location.  This may be a KIFS file.",
+                        "value" : {}
+                    },
+                    "jdbc_driver_class_name" :
+                    {
+                        "doc" : "Name of the JDBC driver class.",
                         "value" : {}
                     },
                     "kafka_url":
                     {
-                        "doc": "The publicly-accessible full path URL to the kafka broker, e.g., 'http://172.123.45.67:9300'.",
+                        "doc": "The publicly-accessible full path URL to the Kafka broker, e.g., 'http://172.123.45.67:9300'.",
                         "value" : {}
                     },
                     "kafka_topic_name" :
                     {
-                        "doc" : "Name of the Kafka topic to use as the data source",
+                        "doc" : "Name of the Kafka topic to use as the data source.",
                         "value" : {}
                     },
                     "anonymous" :
                     {
-                        "doc" : "Create an anonymous connection to the storage provider",
+                        "doc" : "Create an anonymous connection to the storage provider--DEPRECATED: this is now the default.  Specify use_managed_credentials for non-anonymous connection.",
                         "value" :
+                        {
+                            "default" : "true",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "use_managed_credentials" :
+                    {
+                        "doc" : "When no credentials are supplied, we use anonymous access by default.  If this is set, we will use cloud provider user settings.",
+                        "value" : 
                         {
                             "default" : "false",
                             "valid_choices" :
@@ -162,7 +266,7 @@ Supported storage provider types are 'hdfs' and 's3'.",
                     },
                     "use_https" :
                     {
-                        "doc" : "Use https to connect to datasource if true, otherwise use http",
+                        "doc" : "Use HTTPS to connect to datasource if true, otherwise use HTTP.",
                         "value" :
                         {
                             "default" : "true",
@@ -172,6 +276,38 @@ Supported storage provider types are 'hdfs' and 's3'.",
                                 "false": { "doc": "", "value": {} }
                             }
                         }
+                    },
+                    "schema_name" :
+                    {
+                        "doc" : "Updates the schema name.  If {schema_name}@{key of input datasource_updates_map}
+doesn't exist, an error will be thrown. If {schema_name}@{key of input datasource_updates_map} is empty, then the user's
+default schema will be used.",
+                        "value" : {}
+                    },
+                    "schema_registry_connection_retries" :
+                    {
+                        "doc": "Confluent Schema registry connection timeout (in secs).",
+                        "value" : {}
+                    },
+                    "schema_registry_connection_timeout" :
+                    {
+                        "doc": "Confluent Schema registry connection timeout (in secs).",
+                        "value" : {}
+                    },
+                    "schema_registry_credential" :
+                    {
+                        "doc": "Confluent Schema Registry {credential}@{link /concepts/credentials} object name.",
+                        "value" : {}
+                    },
+                    "schema_registry_location" :
+                    {
+                        "doc": "Location of Confluent Schema Registry in '[storage_path[:storage_port]]' format.",
+                        "value" : {}
+                    },
+                    "schema_registry_port" :
+                    {
+                        "doc": "Confluent Schema Registry port (optional).",
+                        "value" : {}
                     }
                 }
             }

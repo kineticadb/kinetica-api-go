@@ -24,7 +24,7 @@
                 {
                     "rebuild_on_error" :
                     {
-                        "doc" : "",
+                        "doc" : "[DEPRECATED]  Use the Rebuild DB feature of GAdmin instead.",
                         "value" :
                         {
                             "valid_choices" :
@@ -45,7 +45,7 @@
                     },
                     "verify_nulls" :
                     {
-                        "doc" : "When enabled, verifies that null values are set to zero",
+                        "doc" : "When {true}@{choice of input.key options.verify_nulls}, verifies that null values are set to zero.",
                         "value" :
                         {
                             "valid_choices" :
@@ -66,7 +66,7 @@
                     },
                     "verify_persist" :
                     {
-                        "doc" : "",
+                        "doc" : "When {true}@{choice of input.key options.verify_persist}, persistent objects will be compared against their state in memory and workers will be checked for orphaned table data in persist. To check for orphaned worker data, either set {concurrent_safe}@{key of input options} in @{input options} to {true}@{choice of input.key options.concurrent_safe} or place the database offline.",
                         "value" :
                         {
                             "valid_choices" :
@@ -87,7 +87,7 @@
                     },
                     "concurrent_safe" :
                     {
-                        "doc" : "When enabled, allows this endpoint to be run safely with other concurrent database operations. Other operations may be slower while this is running.",
+                        "doc" : "When {true}@{choice of input.key options.concurrent_safe}, halts other jobs while the verify operation runs.",
                         "value" :
                         {
                             "valid_choices" :
@@ -108,7 +108,49 @@
                     },
                     "verify_rank0" :
                     {
-                        "doc" : "When enabled, compares rank0 table meta-data against workers meta-data",
+                        "doc" : "If {true}@{choice of input.key options.verify_rank0}, compare rank0 table metadata against workers' metadata.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
+                    "delete_orphaned_tables" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.delete_orphaned_tables}, orphaned table directories found on workers for which there is no corresponding metadata will be deleted. It is recommended to run this while the database is offline OR set {concurrent_safe}@{key of input options} in @{input options} to {true}@{choice of input.key options.concurrent_safe}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
+                    "verify_orphaned_tables_only" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.verify_orphaned_tables_only}, only the presence of orphaned table directories will be checked, all persistence and table consistency checks will be skipped.",
                         "value" :
                         {
                             "valid_choices" :
@@ -129,7 +171,7 @@
                     },
                     "refresh_dependent_tables" :
                     {
-                        "doc" : "Refreshes filter views, joins, etc as part of processing",
+                        "doc" : "Refreshes filter views, joins, etc as part of processing.",
                         "value" :
                         {
                             "valid_choices" :
@@ -146,12 +188,12 @@
                                 }
                             },
                             "default" : "false",
-                            "internal_option": "true"
+                            "internal_option": true
                         }
                     },
                     "kifs_full_verify" :
                     {
-                        "doc" : "When verifying kifs, checks for existence of the real files on the backing server (expensive), plus another other deeper checks",
+                        "doc" : "When verifying kifs, checks for existence of the real files on the backing server (expensive), plus other deeper checks.",
                         "value" :
                         {
                             "valid_choices" :
@@ -168,8 +210,40 @@
                                 }
                             },
                             "default" : "false",
-                            "internal_option": "true"
+                            "internal_option": true
                         }
+                    },
+                    "repair_replicated_tables" :
+                    {
+                        "doc" : "When {true}@{choice of input.key options.repair_replicated_tables}, replicated tables whose record counts differ across the worker ranks and toms are repaired: the copy with the most records is kept, and every other copy is replaced with it. That copy may include records from a load that did not complete, or records that a delete did not remove. A table whose copies all have the same number of records is not detected, even if their contents differ. The @{output verified_ok} flag and @{output error_list} still report the inconsistencies found before the repair; run the verification again to confirm the repair. Only the tables selected by {table_includes}@{key of input options} or {table_excludes}@{key of input options} are repaired. Requires {concurrent_safe}@{key of input options} to be {true}@{choice of input.key options.concurrent_safe}, and cannot be used with {verify_orphaned_tables_only}@{key of input options}. The repaired tables are listed in the {repaired_replicated_tables}@{key of output info} entry of the response @{output info} map.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "table_includes" :
+                    {
+                        "doc": "Comma-separated list of table names to include when verifying table consistency on workers. Cannot be used simultaneously with {table_excludes}@{key of input options}.",
+                        "value" : {}
+                    },
+                    "table_excludes" :
+                    {
+                        "doc": "Comma-separated list of table names to exclude when verifying table consistency on workers. Cannot be used simultaneously with {table_includes}@{key of input options}.",
+                        "value" : {}
                     }
                 }
             }

@@ -8,7 +8,7 @@
         {
             "name": "type_id", 
             "type": "string", 
-            "doc": "An identifier representing the created type. This type_id can be used in subsequent calls to {create a table}@{endpoint /create/table}", 
+            "doc": "An identifier representing the created type. This type_id can be used in subsequent calls to {create a table}@{endpoint /create/table}.", 
             "value":
             {
                 "semantics" :

@@ -39,17 +39,17 @@
                 {
                     "data_rerouted" :
                     {
-                        "doc" : "When present, indicates that data inserted in a multi-head insert was rerouted internally due to shard assignments changing. The value will be the shard array version used to re-route",
+                        "doc" : "When present, indicates that data inserted in a multi-head insert was rerouted internally due to shard assignments changing. The value will be the shard array version used to re-route.",
                         "value": { "internal_option": "true" }
                     },
                     "bad_record_indices" :
                     {
-                        "doc" : "If return_individual_errors option is specified or implied, returns a comma-separated list of invalid indices (0-based)",
+                        "doc" : "If return_individual_errors option is specified or implied, returns a comma-separated list of invalid indices (0-based).",
                         "value": {}
                     },
                     "error_N" :
                     {
-                        "doc" : "Error message for record at index N (0-based)",
+                        "doc" : "Error message for record at index N (0-based).",
                         "value": {}
                     }
                 }

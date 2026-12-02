@@ -71,6 +71,11 @@ for all modes except {search}@{choice of input mode}. For
                     {
                         "doc": "Full regular expression search (not accelerated). If the column is a string type (non-charN) and the number of records is too large, it will return 0.",
                         "value": {}
+                    },
+                    "search_stats":
+                    {
+                        "doc": "Cross-shard BM25 corpus statistics for one (column, query) pair. Returns the merged BM25 statistics (max_doc, doc_count, sum_total_term_freq, per-term doc_freq / total_term_freq) needed by callers that score documents themselves (e.g. text_match_bm25_global SQL function pre-pass). Requires {column_names}@{key of input column_names} to contain exactly one column with text search enabled. The {view_name}@{key of input view_name} field is ignored — this mode does not produce a result table.",
+                        "value": {}
                     }
                 }
             }
@@ -97,6 +102,27 @@ for all modes except {search}@{choice of input mode}. For
                 "default" : {},
                 "valid_keys":
                 {
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of @{input view_name}. This is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_view_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
                         "doc": "[DEPRECATED--please specify the containing schema for the view as part of @{input view_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema for the newly created view. If the schema is non-existent, it will be automatically created.",

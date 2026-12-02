@@ -73,6 +73,27 @@ constant-based functions
                 "default": {},
                 "valid_keys" :
                 {
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of @{input projection_name}. If {persist}@{key of input options} is {false}@{choice of input.key options.persist} (or unspecified), then this is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_projection_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
                         "doc": "[DEPRECATED--please specify the containing schema for the projection as part of @{input projection_name} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema for the projection. If the schema is non-existent, it will be automatically created.",
@@ -110,12 +131,20 @@ constant-based functions
                             }
                         }
                     },
+                    "offset" :
+		    {
+            		"doc"  : "The number of initial results to skip (this can be useful for paging through the results).",
+            		"value" :
+            		{
+                	    "default": "0"
+            		}
+        	    },
                     "limit" :
                     {
                         "doc": "The number of records to keep.",
                         "value" :
                         {
-                            "default": ""
+                            "default": "-9999"
                         }
                     },
                     "order_by" :
@@ -142,6 +171,11 @@ constant-based functions
                     "chunk_column_max_memory" :
                     {
                         "doc"  : "Indicates the target maximum data size for each column in a chunk to be used for this projection.",
+                        "value" : {}
+                    },
+                    "chunk_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for all columns in a chunk to be used for this projection.",
                         "value" : {}
                     },
                     "create_indexes" :
@@ -220,7 +254,7 @@ constant-based functions
                             "internal_option": true
                         }
                     },
-                    "retain_chunks" :
+		    "retain_chunks" :
                     {
                         "doc"  : "<DEVELOPER>",
                         "value" :
@@ -263,13 +297,89 @@ constant-based functions
                             }
                         }
                     },
+                    "partition_type" :
+                    {
+                        "doc" : "{Partitioning}@{link /concepts/tables/#partitioning} scheme to use.",
+                        "value":
+                        {
+                            "valid_choices" :
+                            {
+                                "RANGE" :
+                                {
+                                    "doc" : "Use {range partitioning}@{link /concepts/tables/#partitioning-by-range}.",
+                                    "value" : {}
+                                },
+                                "INTERVAL" :
+                                {
+                                    "doc" : "Use {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}.",
+                                    "value" : {}
+                                },
+                                "LIST" :
+                                {
+                                    "doc" : "Use {list partitioning}@{link /concepts/tables/#partitioning-by-list}.",
+                                    "value" : {}
+                                },
+                                "HASH" :
+                                {
+                                    "doc" : "Use {hash partitioning}@{link /concepts/tables/#partitioning-by-hash}.",
+                                    "value" : {}
+                                },
+                                "SERIES" :
+                                {
+                                    "doc" : "Use {series partitioning}@{link /concepts/tables/#partitioning-by-series}.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "partition_keys" :
+                    {
+                        "doc" : "Comma-separated list of partition keys, which are the columns or column expressions by which records will be assigned to partitions defined by {partition_definitions}@{key of input options}.",
+                        "value": {}
+                    },
+                    "partition_definitions" :
+                    {
+                        "doc" : "Comma-separated list of partition definitions, whose format depends on the choice of {partition_type}@{key of input options}.  See {range partitioning}@{link /concepts/tables/#partitioning-by-range}, {interval partitioning}@{link /concepts/tables/#partitioning-by-interval}, {list partitioning}@{link /concepts/tables/#partitioning-by-list}, {hash partitioning}@{link /concepts/tables/#partitioning-by-hash}, or {series partitioning}@{link /concepts/tables/#partitioning-by-series} for example formats.",
+                        "value": {}
+                    },
+                    "is_automatic_partition" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.is_automatic_partition}, a new partition will be created for values which don't fall into an existing partition.  Currently only supported for {list partitions}@{link /concepts/tables/#partitioning-by-list}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "view_id" :
                     {
-                        "doc"  : "ID of view of which this projection is a member",
+                        "doc"  : "ID of view of which this projection is a member.",
                         "value" :
                         {
                             "default": ""
                         }
+                    },
+                    "strategy_definition":
+                    {
+                        "doc" : "The {tier strategy}@{link /rm/concepts/#tier-strategies} for the table and its columns.",
+                        "value": {}
+                    },
+                    "compression_codec" :
+                    {
+                        "doc"  : "The default {compression codec}@{link /concepts/column_compression/} for the projection's columns.",
+                        "value" : {}
                     },
                     "internal_security_token" :
                     {
@@ -298,7 +408,7 @@ constant-based functions
                     },
                     "no_count" :
                     {
-                        "doc"  : "return a count of 0 for the join table for logging and for show_table. optimization needed for large overlapped equi-join stencils",
+                        "doc"  : "Return a count of 0 for the join table for logging and for show_table.  Optimization needed for large overlapped equi-join stencils.",
                         "value" :
                         {
                             "default": "false",
@@ -325,7 +435,7 @@ constant-based functions
                     },
                     "in_initialize_materialized_view":
                     {
-                        "doc"  :  "option set internally to indicate to worker the join table is part of a persisted materialized view being created at startup - in combination with throw_error:on_worker_restart will cause worker to throw an error",
+                        "doc"  :  "Option set internally to indicate to worker the join table is part of a persisted materialized view being created at startup - in combination with throw_error:on_worker_restart will cause worker to throw an error.",
                         "value" :
                         {
                             "internal_option": true,
@@ -342,32 +452,32 @@ constant-based functions
                             {
                                 "on_worker_creation":
                                 {
-                                    "doc": "throw an error from the worker when the table is initially created",
+                                    "doc": "Throw an error from the worker when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_worker_refresh" :
                                 {
-                                    "doc": "throw an error from the worker when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the worker when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_worker_restart" :
                                 {
-                                    "doc": "throw an error from the worker when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the worker when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_creation":
                                 {
-                                    "doc": "throw an error from the head node when the table is initially created",
+                                    "doc": "Throw an error from the head node when the table is initially created.",
                                     "value" : {}
                                 },
                                 "on_head_node_refresh" :
                                 {
-                                    "doc": "throw an error from the head node when refreshing the table - only applies to materialized view members",
+                                    "doc": "Throw an error from the head node when refreshing the table - only applies to materialized view members.",
                                     "value" : {}
                                 },
                                 "on_head_node_restart" :
                                 {
-                                    "doc": "throw an error from the head node when initializing the view member at restart.  only applies to materialized view members.",
+                                    "doc": "Throw an error from the head node when initializing the view member at restart - only applies to materialized view members.",
                                     "value" : {}
                                 }
                             }
@@ -380,6 +490,65 @@ constant-based functions
                         {
                             "default" : "false",
                             "internal_option": true
+			}
+		    },
+		    "join_window_functions":
+                    {
+                        "doc"  :  "If set, window functions which require a reshard will be computed separately and joined back together, if the width of the projection is greater than the join_window_functions_threshold.",
+                        "value" :
+                        {
+                            "default": "true"
+                        }
+                    },
+                    "join_window_functions_threshold":
+                    {
+                        "doc"  :  "If the projection is greater than this width (in bytes), then window functions which require a reshard will be computed separately and joined back together.",
+                        "value" :
+                        {
+                            "default": ""
+                        }
+                    },
+                    "top_values_search_by_index" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },                      
+                    "top_values_index_filter" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "internal_option": true
+                        }
+                    },
+                    "max_bulk_add_batch_size" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_wf_partitioning" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "default" : "true",
+                            "internal_option": true
+                        }
+                    },
+                    "qualify_filter" :
+                    {
+                        "doc"  : "An optional filter {expression}@{link /concepts/expressions/} applied to the projection after window function evaluation, equivalent to a SQL QUALIFY clause.  May reference window function aliases as well as any other column in the projection.  Rows for which the expression evaluates to false (or NULL) are removed from the projection.",
+                        "value" :
+                        {
+                            "default": ""
                         }
                     }
                 }

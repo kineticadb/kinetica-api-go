@@ -13,7 +13,7 @@
         {
             "name": "type_id",
             "type": "string",
-            "doc": "return the type_id (when changing a table, a new type may be created)",
+            "doc": "Return the type_id (when changing a table, a new type may be created).",
             "value":
             {
             }
@@ -21,14 +21,14 @@
         {
             "name": "type_definition",
             "type": "string",
-            "doc": "return the type_definition  (when changing a table, a new type may be created)",
+            "doc": "Return the type_definition  (when changing a table, a new type may be created).",
             "value":
             {
             }
         },
         {
             "name" : "properties",
-            "doc": "return the type properties  (when changing a table, a new type may be created)",
+            "doc": "Return the type properties  (when changing a table, a new type may be created).",
             "type" : {
                 "type" : "map",
                 "values" : {
@@ -42,7 +42,7 @@
         },
         {
             "name" : "label",
-            "doc": "return the type label  (when changing a table, a new type may be created)",
+            "doc": "Return the type label  (when changing a table, a new type may be created).",
             "type" : "string",
             "value":
             {
@@ -61,7 +61,7 @@
             },
             "value": {},
 
-            "doc": "List of alter table add/delete/change column requests - all for the same table. Each request is a map that includes 'column_name', 'action' and the options specific for the action. Note that the same options as in alter table requests but in the same map as the column name and the action. For example: [{'column_name':'col_1','action':'change_column','rename_column':'col_2'},{'column_name':'col_1','action':'add_column', 'type':'int','default_value':'1'}]",
+            "doc": "List of alter table add/delete/change column requests - all for the same table. Each request is a map that includes 'column_name', 'action' and the options specific for the action. Note that the same options as in alter table requests but in the same map as the column name and the action. For example: [{'column_name':'col_1','action':'change_column','rename_column':'col_2'},{'column_name':'col_1','action':'add_column', 'type':'int','default_value':'1'}].",
             "default" : {}
         },
         {

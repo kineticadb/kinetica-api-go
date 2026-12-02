@@ -46,30 +46,6 @@
                             "default": {},
                             "valid_keys" :
                             {
-				"execute_start_time" :
-			        {
-				    "doc" : "The initial date/time that periodic execution began.",
-		                    "value":
-			            {
-					   "default": ""
-			            }
-				},
-				"execute_interval" :
-				{
-				    "doc" : "The periodic execution interval in seconds.",
-				    "value":
-			            {
-				        "default": ""
-			            } 
-				},
-                                "request_avro_json" :
-                                {
-                                    "doc" : "The JSON representation of request creating this procedure.",
-			            "value" :
-			            {
-				        "internal_option": true
-				    }
-                                },
                                 "execute_as":
                                 {
                                     "doc" : "The periodic execution impersonate user.",
@@ -77,13 +53,44 @@
                                     {
                                         "default": ""
                                     }
+                                },
+                                "execute_interval" :
+                                {
+                                    "doc" : "The periodic execution interval in seconds.",
+                                    "value": 
+                                    {
+                                        "default": ""
+                                    } 
+                                },
+                                "execute_start_time" :
+                                {
+                                    "doc" : "The initial date/time that periodic execution began.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "execute_stop_time" :
+                                {
+                                    "doc" : "Time at which the periodic execution stops.",
+                                    "value":
+                                    {
+                                        "default": ""
+                                    }
+                                },
+                                "request_avro_json" :
+                                {
+                                    "doc" : "The JSON representation of request creating this procedure.",
+                                    "value" : 
+                                    {
+                                        "internal_option": true
+                                    }
                                 }
-
-			   } 
-		         }
-		       }
-		   }
-           }
+			                } 
+		                }
+		            }
+		        }
+            }
         },  
         {
             "name": "info",

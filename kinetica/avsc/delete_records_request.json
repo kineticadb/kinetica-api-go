@@ -72,6 +72,11 @@
                             "default": "false"
                         }
                     },
+                   "record_id_field" :
+                   {
+                       "doc": "<DEVELOPER>",
+                       "value":  { "internal_option": true }
+                   },
                    "view_name" :
                    {
                        "doc": "<DEVELOPER>",

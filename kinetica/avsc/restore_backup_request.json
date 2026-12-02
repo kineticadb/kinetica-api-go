@@ -1,0 +1,533 @@
+{
+    "endpoint": "/restore/backup",
+    "type": "record",
+    "name": "restore_backup_request",
+    "desc_name": "Restore Backup",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Restores a backup",
+    "doc": "Restores database objects from a {backup}@{link /admin/backup_restore/#database-backup}
+accessible via the {data source}@{link /concepts/data_sources/} specified by @{input datasource_name}.",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Name of the backup to restore from, which must refer to an existing backup.",
+            "value": 
+            {
+                "default": ""
+            }
+        },
+        {
+            "name": "restore_objects_map",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Map of database objects to be restored from the backup.",
+            "value":
+            {
+                "valid_keys":
+                {
+                    "all" :
+                    {
+                        "doc" : "All object types and data contained in the given {schema(s)}@{link /concepts/schemas/}.",
+                        "value" : {}
+                    },
+                    "catalog" :
+                    {
+                        "doc" : "Data Lake catalog that is external to the database.",
+                        "value" : {}
+                    },
+                    "configuration" :
+                    {
+                        "doc" : "If {true}@{choice of input.key restore_objects_map.configuration}, restore the database {configuration file}@{link /config/}.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "context" :
+                    {
+                        "doc" : "{Context(s)}@{link /sql-gpt/concepts/#sql-gpt-context}.",
+                        "value" : {}
+                    },
+                    "credential" :
+                    {
+                        "doc" : "{Credential(s)}@{link /concepts/credentials/}.",
+                        "value" : {}
+                    },
+                    "datasink" :
+                    {
+                        "doc": "{Data sink(s)}@{link /concepts/data_sinks/}.",
+                        "value" : {}
+                    },
+                    "datasource" :
+                    {
+                        "doc" : "{Data source(s)}@{link /concepts/data_sources/}.",
+                        "value" : {}
+                    },
+                    "directory" :
+                    {
+                        "doc" : "KiFS {File directory(ies)}@{link /tools/kifs/}.",
+                        "value" : {}
+                    },
+                    "function_environment" :
+                    {
+                        "doc" : "{Python UDF function environment(s)}@{link /udf/python/writing/#udf-python-func-env}.",
+                        "value" : {}
+                    },
+                    "graph" :
+                    {
+                        "doc" : "{Graph}@{link /graph_solver/network_graph_solver/} definition(s). 
+Source table(s), if applicable, are required in order to restore graph objects.",
+                        "value" : {}
+                    },
+                    "monitor" :
+                    {
+                        "doc" : "{Table monitor(s)}@{link /concepts/table_monitors/} / {SQL stream(s)}@{link /sql/ddl/#create-stream}.",
+                        "value" : {}
+                    },
+                    "resource_group" :
+                    {
+                        "doc" : "{Resource group(s)}@{link /rm/concepts/#resource-groups}.",
+                        "value" : {}
+                    },
+                    "role" :
+                    {
+                        "doc" : "{Role(s)}@{link /security/sec_concepts/#roles}, role members (roles or users, recursively), and associated permissions.",
+                        "value" : {}
+                    },
+                    "secret_key" :
+                    {
+                        "doc" : "If {true}@{choice of input.key restore_objects_map.secret_key}, restore the database key for encrypting secrets.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "stored_procedure" :
+                    {
+                        "doc" : "{SQL procedure(s)}@{link /sql/procedure/}.",
+                        "value" : {}
+                    },
+                    "table" :
+                    {
+                        "doc" : "{Table(s)}@{link /concepts/tables/} and {SQL view(s)}@{link /sql/ddl/#create-view}. 
+Tables with subscriptions will by default be restored in the state they were in at the time of the snapshot. 
+See {restore_subscriptions}@{key of input options} for options to override the default behavior.",
+                        "value" : {}
+                    },
+                    "user" :
+                    {
+                        "doc" : "{User(s)}@{link /security/sec_concepts/#security-concepts-users} (internal and external) and associated permissions.",
+                        "value" : {}
+                    },
+                    "user_defined_function" :
+                    {
+                        "doc" : "{UDF(s)}@{link /udf_overview}.",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
+            "name": "datasource_name",
+            "type": "string",
+            "doc": "Data source through which the backup will be restored.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+             {
+                "default": {},
+                "valid_keys" :
+                {
+                    "backup_id":
+                    {
+                        "doc": "ID of the snapshot to restore. Leave empty to restore the most recent snapshot in the backup.",
+                        "value" :
+                        {
+                            "default" : ""
+                        }
+                    },
+                    "checksum":
+                    {
+                        "doc" : "Whether or not to verify checksums for backup files when restoring.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "client_side_copy":
+                    {
+                        "doc" : "Whether or not data to be restored to cold storage is first read by the server from the backup data source.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Read data from the backup data source before restoring to cold storage.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Only read data from the backup data source if a server side copy is not possible.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "cascade_foreign_keys":
+                    {
+                        "doc" : "Whether to drop live foreign-key-referencing tables that are not themselves part of the
+backup, when the table they reference is being replaced. Only applies when {restore_policy}@{key of input options} is {replace}@{choice of input.key options.restore_policy}.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Drop any live table whose foreign key references a table being replaced, even when that table is not in the backup and therefore will not be restored.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Fail the restore of a table that is referenced by a live foreign-key table which is not part of the backup, rather than destroying data the backup cannot restore.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "clean_delay_ms_per_drop":
+                    {
+                        "doc" : "For testing only: with a {restore_policy}@{key of input options} of {clean}@{choice of input.key options.restore_policy} or
+{clean_all}@{choice of input.key options.restore_policy}, wait this many milliseconds before each drop of the clean.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "0"
+                        }
+                    },
+                    "clean_delay_ms_per_listing":
+                    {
+                        "doc" : "For testing only: with a {restore_policy}@{key of input options} of {clean}@{choice of input.key options.restore_policy} or
+{clean_all}@{choice of input.key options.restore_policy}, wait this many milliseconds before each check for a cancel while the clean lists
+the objects to drop.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "0"
+                        }
+                    },
+                    "clean_fail_after_drops":
+                    {
+                        "doc" : "For testing only: with a {restore_policy}@{key of input options} of {clean}@{choice of input.key options.restore_policy} or
+{clean_all}@{choice of input.key options.restore_policy}, fail the clean once this many objects have been dropped, as if the next drop had failed.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "-1"
+                        }
+                    },
+                    "create_schema_if_not_exist":
+                    {
+                        "doc" : "Behavior to apply when the schema containing any database object to restore does not already exist.",
+                        "value":
+                        {
+                            "default": "true",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "If the schema containing any restored object does not exist, create it automatically.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "If the schema containing any restored object does not exist, return an error.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "ddl_only":
+                    {
+                        "doc": "Behavior to apply when restoring tables.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc": "Restore table DDL, but do not restore data.",
+                                    "value": {}
+                                },
+                                "false":
+                                {
+                                    "doc": "Restore tables and their data.",
+                                    "value": {}
+                                }
+                            }
+                        }
+                    },
+                    "dry_run":
+                    {
+                        "doc": "Whether or not to perform a dry run of the restoration operation.
+With a {restore_policy}@{key of input options} of {clean}@{choice of input.key options.restore_policy} or
+{clean_all}@{choice of input.key options.restore_policy}, a dry run lists the objects the clean would drop in the
+{clean_dropped_objects}@{key of output info} entry of the response @{output info} map and drops nothing, and fails as
+the restore would if the clean is refused.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    },
+                    "max_concurrency":
+                    {
+                        "doc" : "Maximum number of file operations run at once on each rank, divided among the rank's TOMs, each of which runs at least 4.
+The default is not to limit them beyond the database's own concurrency.
+Note that thread allocation may also be limited by resource group limits, or system load.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "-1"
+                        }
+                    },
+                    "restore_indexes":
+                    {
+                        "doc" : "Whether or not to restore persistent table indexes in the backup when enabled.
+These include on-disk PK, FK, CAGRA and HNSW.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Restore all persistent indexes where available.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Skip all persistent indexes and rebuild where necessary.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "restore_subscriptions":
+                    {
+                        "doc" : "Behavior to apply when restoring datasource subscriptions on tables.",
+                        "value":
+                        {
+                            "default": "resume",
+                            "valid_choices" :
+                            {
+                                "resume":
+                                {
+                                    "doc" : "Resume subscriptions that were active when the backup was made.",
+                                    "value" : {}
+                                },
+                                "pause":
+                                {
+                                    "doc" : "Pause subscriptions that were active when the backup was made.",
+                                    "value" : {}
+                                },
+                                "cancel":
+                                {
+                                    "doc" : "Cancel active subscriptions.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "reingest":
+                    {
+                        "doc" : "Behavior to apply when restoring table data.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Restore table data by re-ingesting it.  This is the default behavior if the cluster topology differs from that of the contained backup.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Restore the persisted data files directly.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "renamed_objects_schema":
+                    {
+                        "doc" : "If the {restore_policy}@{key of input options} is {rename}@{choice of input.key options.restore_policy},
+use this schema for relocated existing objects instead of the default generated one.",
+                        "value":
+                        {
+                            "default": ""
+                        }
+                    },
+                    "restore_all_permissions":
+                    {
+                        "doc" : "Whether or not all permissions of restored principals should be restored or scoped to the restored objects.
+When {restore_policy}@{key of input options} is {clean}@{choice of input.key options.restore_policy} or
+{clean_all}@{choice of input.key options.restore_policy}, the default is {true}@{choice of input.key options.restore_all_permissions}:
+the clean drops each principal in scope along with all of its permissions, including those on objects it does not drop.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Restore all permissions.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Restore only permissions on restored objects.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "restore_policy":
+                    {
+                        "doc" : "Behavior to apply when any database object to restore already exists.",
+                        "value":
+                        {
+                            "default": "none",
+                            "valid_choices" :
+                            {
+                                "none":
+                                {
+                                    "doc" : "If an object to be restored already exists with the same name, abort and return error.",
+                                    "value" : {}
+                                },
+                                "replace":
+                                {
+                                    "doc" : "If an object to be restored already exists with the same name, replace it with the backup version.
+Only objects in the backup are dropped; existing objects that are not in the backup are kept, so the result is a merge of
+the backup into the database. To drop those as well, use {clean}@{choice of input.key options.restore_policy}.",
+                                    "value" : {}
+                                },
+                                "rename":
+                                {
+                                    "doc" : "If an object to be restored already exists with the same name, move that existing one to
+the schema specified by {renamed_objects_schema}@{key of input options}. This policy does not apply to non-schema objects.",
+                                    "value" : {}
+                                },
+                                "clean":
+                                {
+                                    "doc" : "Before restoring, drop every existing object of each object type being restored, whether or not
+that object is in the backup, including objects that are not persisted; object types not being restored are left
+untouched, and schemas are not dropped. Unlike {replace}@{choice of input.key options.restore_policy}, the clean is
+scoped by object type, not by name: restoring a single table drops every table in the database first, and the response
+warns when the objects to restore name specific objects of a type rather than all of them. Use
+{dry_run}@{key of input options} to list the objects that would be dropped. The restore is refused, before anything is
+dropped, if an object that would be dropped is still used by an object of a type that is not being restored, or cannot
+be dropped, such as a table locked by a backup in progress. As graphs, contexts, table monitors and stored procedures
+all depend on tables, restoring tables requires restoring each of those types of which any objects exist. A data sink
+generated for a monitor is dropped along with the monitor, and a home directory only along with its user. Objects
+created by other sessions while the restore runs are not dropped. If the restore fails after the clean, the dropped
+objects are not put back. System objects, the data source being restored from and its credential, the
+calling user and admin, with their default schemas, home directories and resource groups, and the calling user's
+roles are never dropped, nor are the schemas holding any of these. Requires system administrator permission.",
+                                    "value" : {}
+                                },
+                                "clean_all":
+                                {
+                                    "doc" : "Before restoring, drop every existing object in the database, regardless of which objects are
+being restored, including users, roles, non-system schemas and objects that are not persisted. The restore is refused,
+before anything is dropped, if an object cannot be dropped, such as a table locked by a backup in progress, or is still
+used by an object the clean keeps, such as a resource group a system user is in; it also
+requires {create_schema_if_not_exist}@{key of input options} to be
+{true}@{choice of input.key options.create_schema_if_not_exist}. If the restore fails after the clean, the dropped
+objects are not put back. System objects, the data source being restored from and its credential, the
+calling user and admin, with their default schemas, home directories and resource groups, and the calling user's
+roles are never dropped, nor are the schemas holding any of these. Requires system administrator permission.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "restore_to_persist":
+                    {
+                        "doc" : "Whether or not data that was in cold storage when backed up will instead be restored directly to persist.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true":
+                                {
+                                    "doc" : "Restore all data to persist.",
+                                    "value" : {}
+                                },
+                                "false":
+                                {
+                                    "doc" : "Restore data to original tier.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "target_schema_map":
+                    {
+                        "doc": "Restore schema-based objects to alternate schema. Value is a comma delimitted list of key:value pairs mapping
+the original (source) schema name as it exists in the backup to a target (destination) schema namespace: 
+\"src: dst [, src: dst [, ...]]\". Note that schema names are case sensitive and must adhere to the database 
+schema {naming criteria}@{link /concepts/schemas/}.",
+                        "value" :
+                        {
+                            "default" : ""
+                        }
+                    }
+                }
+             }
+        }
+    ]
+}

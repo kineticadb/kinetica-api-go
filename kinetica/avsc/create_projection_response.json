@@ -24,7 +24,7 @@
                 {
                     "count" :
                     {
-                        "doc": "Number of records in the final table",
+                        "doc": "Number of records in the final table.",
                         "value" : {}
                     },
                     "qualified_projection_name":
@@ -34,8 +34,32 @@
                         {
                             "is_qualified_output_table_name": true
                         }
+                    },
+                    "is_replicated" :
+                    {
+                        "doc" : "True if the projection is replicated.",
+                        "value": { "internal_option": true }
+                    },
+                    "reshard_count" :
+                    {
+                        "doc" : "Gives a count of reshard steps that will be executed.",
+                        "value": { "internal_option": true }
+                    },
+                    "reshard_plan" :
+                    {
+                        "doc" : "Describes the resharding steps that will be executed.",
+                        "value": { "internal_option": true }
+                    },
+                    "is_joined_result" :
+                    {
+                        "doc" : "True if the projection is created by joining intermediate tables.",
+                        "value": { "internal_option": true }
+                    },
+                    "window_prefilter_dropped" :
+                    {
+                        "doc" : "Number of source rows dropped before the window function reshard because the qualify filter would remove them.  Present only when the pre-filter ran.",
+                        "value": { "internal_option": true }
                     }
-
                 }
             }                     
         }

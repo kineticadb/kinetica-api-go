@@ -13,14 +13,14 @@ distributed (as much as possible) across all the ranks.
 
 The database must be offline for this operation, see @{endpoint /admin/offline}
 
-* If @{endpoint /admin/rebalance} is invoked after a change is made to the
-  cluster, e.g., a host was added or removed,
+* If @{endpoint /admin/rebalance} is invoked after a change is
+  made to the cluster, e.g., a host was added or removed,
   {sharded data}@{link /concepts/tables/#sharding} will be
   evenly redistributed across the cluster by number of shards per rank
   while unsharded data will be redistributed across the cluster by data
   size per rank
-* If @{endpoint /admin/rebalance} is invoked at some point when unsharded
-  data (a.k.a.
+* If @{endpoint /admin/rebalance}
+  is invoked at some point when unsharded data (a.k.a.
   {randomly-sharded}@{link /concepts/tables/#random-sharding})
   in the cluster is unevenly distributed over time, sharded data will
   not move while unsharded data will be redistributed across the
@@ -170,6 +170,17 @@ endpoint asynchronously via @{endpoint /create/job}.
                         }
                     },
 
+                    "restart_expected" :
+                    {
+                        "doc" : "Internal option, when set to true we expect a restart after the rebalance and before the db goes back online.
+                                 This allows the database to skip regenerating certain things (fk constraints, materialized views)",
+                        "value" :
+                        {
+                            "internal_option" : true,
+                            "default" : false
+                        }
+                    },
+
                     "ranks_with_data" :
                     {
                         "doc" : "The rank number(s) of the ranks that will hold data after the rebalance.  Applies to sharded and unsharded data.",
@@ -188,7 +199,7 @@ endpoint asynchronously via @{endpoint /create/job}.
                     },
                     "random_seed":
                     {
-                        "doc" : "Seed for random rebalance, type is an unsigned long.  Do not use the max value for an unsigned long, it will be treated as not set and your seed will be random",
+                        "doc" : "Seed for random rebalance, type is an unsigned long.  Do not use the max value for an unsigned long, it will be treated as not set and your seed will be random.",
                         "value" :
                         {
                             "internal_option" : true
@@ -204,27 +215,34 @@ endpoint asynchronously via @{endpoint /create/job}.
                     },
                     "compaction_threshold" :
                     {
-                        "doc" : "compaction threshold, see config file for definition",
+                        "doc" : "Compaction threshold, see code for usage.",
                         "value" :
                         {
                             "internal_option" : true
                         }
                     },
-                    "rollback_mode" :
+                    "testing_flags" :
                     {
-                        "doc"  : "<DEVELOPER> A bitmask that tests rollback by simulating failures during rebalance. Supported options are 0 (disable rollback), 1 (enable rollback), 2 (insert failure), 4 (gather failure), 8 (rollback failure).",
+                        "doc"  : "For simulating failures and other behavioral tweaks.",
                         "value" :
                         {
                             "internal_option": true,
                             "default" : "0"
                         }
                     },
-                    "tuning_flags" :
+                   "rollback_mode" :
                     {
-                        "doc"  : "Flags for tuning rebalance performance as we try to optimize it, value will be converted to long treated as a bitmask.
-                                  Supported options are 1 (sender grabs records from memory vice indexed if possible and nothing evicted), 
-                                                        2 (sender calls decode objects and sends data over using bulk insert request).",
+                        "doc"  : "[DEPRECATED].",
                         "value" :
+                        {
+                            "internal_option": true,
+                            "default" : "0"
+                        }
+                    },
+                    "tuning_flags":
+                    {
+                        "doc" : "[DEPRECATED].",
+                        "value":
                         {
                             "internal_option": true,
                             "default" : "0"

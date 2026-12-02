@@ -22,16 +22,6 @@
             {
                 "valid_keys":
                 {
-                    "sm_omp_threads" :
-                    {
-                        "doc": "Set the number of OpenMP threads that will be used to service filter & aggregation requests to the specified integer value.",
-                        "value": {}
-                    },
-                    "kernel_omp_threads" :
-                    {
-                        "doc": "Set the number of kernel OpenMP threads to the specified integer value.",
-                        "value": {}
-                    },
                     "concurrent_kernel_execution" :
                     {
                         "doc": "Enables concurrent kernel execution if the value is {true}@{choice of input.key property_updates_map.concurrent_kernel_execution} and disables it if the value is {false}@{choice of input.key property_updates_map.concurrent_kernel_execution}.",
@@ -54,7 +44,7 @@
                     },
                     "subtask_concurrency_limit" :
                     {
-                        "doc" : "Sets the maximum number of simultaneous threads allocated to a given request, on each rank. Note that thread allocation may also be limted by resource group limits and/or system load.",
+                        "doc" : "Sets the maximum number of simultaneous threads allocated to a given request, on each rank. Note that thread allocation may also be limited by resource group limits and/or system load.",
                         "value":  {}
                     },
                     "chunk_size" :
@@ -67,35 +57,100 @@
                         "doc": "Sets the target maximum data size for each column in a chunk to be used for all new tables.",
                         "value": {}
                     },
+                    "chunk_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for all columns in a chunk to be used for all new tables.",
+                        "value" : {}
+                    },
                     "evict_columns" :
                     {
                         "doc": "Attempts to evict columns from memory to the persistent store.  Value string is a semicolon separated list of entries, each entry being a table name optionally followed by a comma and a comma separated list of column names to attempt to evict.  An empty value string will attempt to evict all tables and columns.",
-                        "value": {}
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "execution_mode" :
                     {
-                        "doc": "Sets the execution_mode for kernel executions to the specified string value. Possible values are host, device, default (engine decides) or an integer value that indicates max chunk size to exec on host",
+                        "doc": "Sets the execution_mode for kernel executions to the specified string value. Possible values are host, device, default (engine decides) or an integer value that indicates max chunk size to exec on host.",
                         "value": {}
                     },
                     "external_files_directory" :
                     {
-                        "doc" : "Sets the root directory path where external table data files are accessed from.  Path must exist on the head node",
+                        "doc" : "Sets the root directory path where external table data files are accessed from.  Path must exist on the head node.",
                         "value": {}
                     },
                     "flush_to_disk" :
                     {
-                        "doc": "Flushes any changes to any tables to the persistent store.  These changes include updates to the vector store, object store, and text search store, Value string is ignored",
-                        "value": {}
+                        "doc": "Flushes any changes to any tables to the persistent store.  These changes include updates to the vector store, object store, and text search store.  Value string can be 'true', 'false' or 'text_search' to flush the text search store only.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "clear_cache" :
                     {
                         "doc": "Clears cached results.  Useful to allow repeated timing of endpoints.  Value string is the name of the table for which to clear the cached results, or an empty string to clear the cached results for all tables.",
-                        "value": {}
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "communicator_test" :
                     {
-                        "doc": "Invoke the communicator test and report timing results. Value string is is a semicolon separated list of [key]=[value] expressions.  Expressions are: num_transactions=[num] where num is the number of request reply transactions to invoke per test; message_size=[bytes] where bytes is the size in bytes of the messages to send; check_values=[enabled] where if enabled is true the value of the messages received are verified.",
-                        "value": {}
+                        "doc": "Invoke the communicator test and report timing results. Value string is a semicolon separated list of [key]=[value] expressions.  Expressions are: num_transactions=[num] where num is the number of request reply transactions to invoke per test; message_size=[bytes] where bytes is the size in bytes of the messages to send; check_values=[enabled] where if enabled is true the value of the messages received are verified.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "disable_gpu" :
+                    {
+                        "doc": "<DEVELOPER> - For gpu enabled builds, setting disable_gpu to true will execute all queries on the host.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_equi_join_lazy_result_store" :
+                    {
+                        "doc": "<DEVELOPER> - lazy result store enabled for equi-joins.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_predicate_equi_join_lazy_result_store" :
+                    {
+                        "doc": "<DEVELOPER> - lazy result store enabled for predicate-equi-joins.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "suppress_fk_index_bg_sync" :
+                    {
+                        "doc": "<DEVELOPER> - suppress the periodic background foreign-key index sync (persist + stale cleanup) so a test can observe a stale fk-index before an explicit flush_to_disk reclaims it. Value 'true' or 'false'.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "enable_persist_fk_indices" :
+                    {
+                        "doc": "Enable or disable foreign-key index persistence at runtime ('true' or 'false'). Turning it off deletes every persisted foreign-key index (files and metadata) and rebuilds indexes in memory only; turning it on resumes persistence.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "max_join_concurrency" :
+                    {
+                        "doc": "<DEVELOPER> - limit concurrency of join filter-plan steps",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "print_communicator_statistics" :
                     {
@@ -129,32 +184,76 @@
                             "internal_option": true
                         }
                     },
-                    "get_sql_plan_cache_state" :
+                    "get_consumer_info" :
                     {
-                        "doc": "Return statistics, in JSON format, about the SQL Plan Cache",
+                        "doc": "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },                    
+                    "get_consumer_offsets" :
+                    {
+                        "doc": "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },                    
+                    "get_job_id" :
+                    {
+                        "doc": "<DEVELOPER> - get a job id that can be used as a unique test identifier",
                         "value" :
                         {
                             "internal_option": true
                         }
                     },
-                    "set_message_timers_enabled" :
+                    "arm_job_trace" :
                     {
-                        "doc": "Enables the communicator test to collect additional timing statistics when the value string is {true}@{choice of input.key property_updates_map.set_message_timers_enabled}. Disables collecting statistics when the value string is {false}@{choice of input.key property_updates_map.set_message_timers_enabled}",
-                        "value":
+                        "doc": "<DEVELOPER> - arm per-job tracing on this rank for the job number given as the value (KOLAP-6026).",
+                        "value" :
                         {
-                            "valid_choices" :
-                            {
-                                "true" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                },
-                                "false" :
-                                {
-                                    "doc" : "",
-                                    "value" : {}
-                                }
-                            }
+                            "internal_option": true
+                        }
+                    },
+                    "collect_job_trace" :
+                    {
+                        "doc": "<DEVELOPER> - drain and return the currently-traced job's captured events, keyed by rank, and disarm tracing (KOLAP-6026).",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "trace_all" :
+                    {
+                        "doc": "<DEVELOPER> - 'true' arms tracing of every job on every rank, 'false' disarms it (KOLAP-6026). Collect the captured events with collect_job_trace, which also disarms.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "get_sql_plan_cache_state" :
+                    {
+                        "doc": "Return statistics, in JSON format, about the SQL Plan Cache.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "purge_plan_cache" :
+                    {
+                        "doc": "Remove every entry from the SQL Plan Cache (plan cache, result cache, and seen-queries tracker). Value is ignored. Locking is handled so that in-flight sessions block briefly during the purge and continue safely afterwards.",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "get_parser_cache_statistics" :
+                    {
+                        "doc": "Return statistics about the RPN expression parser cache.",
+                        "value" :
+                        {
+                            "internal_option": true
                         }
                     },
                     "bulk_add_test" :
@@ -167,7 +266,10 @@
                     "network_speed" :
                     {
                         "doc": "Invoke the network speed test and report timing results. Value string is a semicolon-separated list of [key]=[value] expressions.  Valid expressions are: seconds=[time] where time is the time in seconds to run the test; data_size=[bytes] where bytes is the size in bytes of the block to be transferred; threads=[number of threads]; to_ranks=[space-separated list of ranks] where the list of ranks is the ranks that rank 0 will send data to and get data from. If to_ranks is unspecified then all worker ranks are used.",
-                        "value": {}
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
                     },
                     "request_timeout" :
                     {
@@ -182,13 +284,41 @@
                     },
                     "max_get_records_size" :
                     {
-                        "doc": "The maximum number of records the database will serve for a given data retrieval call",
+                        "doc": "The maximum number of records the database will serve for a given data retrieval call.",
                         "value":
                         {
                             "value_type" : "int",
                             "default": 20000,
                             "min" : 0,
                             "max" : 1000000
+                        }
+                    },
+                    "sql_session_idle_timeout" :
+                    {
+                        "doc": "Number of minutes after its last request that a client session is automatically dropped, along with its session temp tables (tables named #name in SQL).  Use 0 to keep sessions until they are explicitly dropped with @{endpoint /drop/session}.",
+                        "value":
+                        {
+                            "value_type" : "int",
+                            "default": 60,
+                            "min" : 0
+                        }
+                    },
+                    "allow_alternate_date_formats" :
+                    {
+                        "doc": "Accept additional date formats when ingesting and casting strings to dates, datetimes, and timestamps: 'YYYYMMDD', 'YYYY/MM/DD', and month-name forms like 'Aug 20 2026' or '20 August 2026', each optionally followed by a time of day.  Explicit formats given to TO_DATE(), etc. are unaffected.",
+                        "value":
+                        {
+                            "value_type" : "boolean",
+                            "default": "false"
+                        }
+                    },
+                    "max_grbc_batch_size" :
+                    {
+                        "doc" :"<DEVELOPER>", 
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "value_type" : "long"
                         }
                     },
                     "enable_audit" :
@@ -223,9 +353,17 @@
                             "value_type" : "boolean"
                         }
                     },
+                    "audit_response" :
+                    {
+                        "doc" : "Enable or disable auditing of response information.",
+                        "value" :
+                        {
+                            "value_type" : "boolean"
+                        }
+                    },
                     "shadow_cube_enabled" :
                     {
-                        "doc" : "Enable chunk level query caching. Flushes the chunk cache when value is false",
+                        "doc" : "Enable chunk level query caching. Flushes the chunk cache when value is false.",
                         "value" :
                         {
                             "internal_option": true,
@@ -234,66 +372,110 @@
                     },
                     "shadow_agg_size" :    
                     {
-                        "doc" : "Size of the shadow aggregate chunk cache in bytes.",
+                        "doc" : "[DEPRECATED--use {shadow_cube_size}@{key of input property_updates_map} instead] Size of the shadow aggregate chunk cache in bytes.",
                         "value" :
                         {
-                            "value_type" : "int",
-                            "default": 10000000,
+                            "value_type" : "long",
                             "min" : 0,
-                            "max" : 2147483647
+                            "max" : 16000000000
                         }
                     },
                     "shadow_filter_size" :
                     {
-                        "doc" : "Size of the shdow filter chunk cache in bytes.",
+                        "doc" : "[DEPRECATED--use {shadow_cube_size}@{key of input property_updates_map} instead] Size of the shadow filter chunk cache in bytes.",
+                        "value" :
+                        {
+                            "value_type" : "long",
+                            "min" : 0,
+                            "max" : 16000000000
+                        }
+                    },
+                    "shadow_cube_size" :
+                    {
+                        "doc" : "Size of the shadow cube chunk cache in bytes, shared by aggregate and filter responses. Replaces the deprecated {shadow_agg_size}@{key of input property_updates_map} / {shadow_filter_size}@{key of input property_updates_map} options.",
+                        "value" :
+                        {
+                            "value_type" : "long",
+                            "default": 1000000000,
+                            "min" : 0,
+                            "max" : 32000000000
+                        }
+                    },
+                    "shadow_cube_probation_percent" :
+                    {
+                        "doc" : "Shadow cube probation segment memory ceiling, as a percent of the protected byte budget; the probation entry cap is derived from it.",
                         "value" :
                         {
                             "value_type" : "int",
-                            "default": 10000000,
-                            "min" : 0,
-                            "max" : 2147483647
+                            "default": 5,
+                            "min" : 1,
+                            "max" : 10
                         }
                     },
                     "shadow_cube_replacement_policy" :
                     {
-                        "doc" : "Sets cache replacement policy",
+                        "doc" : "Sets the shadow cube protected-segment replacement policy. Switching resets the cache.",
                         "value" :
                         {
                             "internal_option" : true,
                             "value_type" : "string",
-                            "default": "LEAST_PRECIOUS"
+                            "default": "LEAST_PRECIOUS",
+                            "valid_choices" :
+                            {
+                                "LEAST_PRECIOUS" :
+                                {
+                                    "doc" : "Evict the entry with the lowest preciousness: seconds of compute saved per second of life, per byte.",
+                                    "value" : {}
+                                },
+                                "LRU" :
+                                {
+                                    "doc" : "Evict the least-recently-used entry.",
+                                    "value" : {}
+                                }
+                            }
                         }
                     },                    
-                    "synchronous_compression" :                    {
-                        "doc" : "compress vector on set_compression (instead of waiting for background thread)",
-                        "value" :
-                        {
-                            "value_type" : "boolean",
-                            "default": "false"
-                        }
-                    },
                     "enable_overlapped_equi_join" :                    
                     {
-                        "doc" : "Enable overlapped-equi-join filter",
+                        "doc" : "Enable overlapped-equi-join filter.",
                         "value" :
                         {
                             "value_type" : "boolean",
                             "default": "true"
                         }
                     },
-                    "http_keep_alive" :
+                    "enable_one_step_compound_equi_join" :
                     {
-                        "doc" : "Enable HTTP keep alive",
+                        "doc" : "Enable the one_step compound-equi-join algorithm.",
+                        "value" :
+                        {
+                            "value_type" : "boolean",
+                            "default": "true"
+                        }
+                    },
+                    "skip_empty_chunks" :
+                    {
+                        "doc" : "Skip processing empty joined-set-chunks.",
                         "value" :
                         {
                             "internal_option" : true,
                             "value_type" : "boolean",
-                            "default" : "false"
+                            "default": "true"
+                        }
+                    },
+                    "enable_http_keep_alive" :
+                    {
+                        "doc" : "Enable HTTP keep alive.",
+                        "value" :
+                        {
+                            "internal_option" : true,
+                            "value_type" : "boolean",
+                            "default" : "true"
                         }
                     },
                     "kafka_batch_size" :
                     {
-                        "doc": "Maximum number of records to be read in a single kafka batched request",
+                        "doc": "Maximum number of records to be ingested in a single batch.",
                         "value":
                         {
                             "value_type" : "int",
@@ -302,9 +484,20 @@
                             "max" : 10000000
                         }
                     },
+                    "kafka_poll_timeout" :
+                    {
+                        "doc": "Maximum time (milliseconds) for each poll to get records from Kafka.",
+                        "value":
+                        {
+                            "value_type" : "int",
+                            "default": 0,
+                            "min" : 0,
+                            "max" : 1000
+                        }
+                    },
                     "kafka_wait_time" :
                     {
-                        "doc": "Maximum number of seconds to wait in a single kafka batched request",
+                        "doc": "Maximum time (seconds) to buffer records received from Kafka before ingestion.",
                         "value":
                         {
                             "value_type" : "int",
@@ -313,15 +506,310 @@
                             "max" : 120
                         }
                     },
-                    "kafka_timeout" :
+                    "datalake_table_metadata_cache_enabled" :
                     {
-                        "doc": "Number of seconds after which kakfa poll will timeout if datasource has no records",
+                        "doc": "Enable caching of datalake table metadata.",
+                        "value": {}
+                    },
+                    "datalake_table_metadata_cache_size" :
+                    {
+                        "doc": "Maximum number of datalake table metadata entries to cache.",
+                        "value": {}
+                    },
+                    "datalake_table_metadata_cache_ttl" :
+                    {
+                        "doc": "Time-to-live (seconds) for cached datalake table metadata entries.",
+                        "value": {}
+                    },
+                    "datalake_table_metadata_cache_snapshot_check" :
+                    {
+                        "doc": "When enabled, check the current datalake snapshot on cache hits and invalidate entries that have changed.",
+                        "value": {}
+                    },
+                    "datalake_catalog_connection_cache_size" :
+                    {
+                        "doc": "Maximum number of cached datalake REST catalog connections.",
+                        "value": {}
+                    },
+                    "iceberg_manifest_cache_enabled" :
+                    {
+                        "doc": "Enable caching of parsed Iceberg manifest and manifest-list files.",
+                        "value": {}
+                    },
+                    "create_metadata":
+                    {
+                        "doc": "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "get_auto_view_updators":
+                    {
+                        "doc": "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "egress_parquet_compression" :
+                    {
+                        "doc": "Parquet file compression type.",
+                        "value":
+                        {
+                            "value_type" : "string",
+                            "valid_choices":
+                            {
+                                "uncompressed": { "doc": "", "value": {} },
+                                "snappy": { "doc": "", "value": {} },
+                                "gzip": { "doc": "", "value": {} }
+                            },
+                            "default": "snappy"
+                        }
+                    },
+                    "egress_single_file_max_size" :
+                    {
+                        "doc": "Max file size (in MB) to allow saving to a single file. May be overridden by target limitations.",
                         "value":
                         {
                             "value_type" : "int",
-                            "default": 5,
+                            "default": 10000,
                             "min" : 1,
-                            "max" : 30
+                            "max" : 200000
+                        }
+                    },
+                    "max_concurrent_kernels" :                    
+                    {
+                        "doc": "Sets the {max_concurrent_kernels}@{link /config/#config-main-general} value of the conf.",
+                        "value" :
+                        {
+                            "value_type" : "int",
+                            "min" : 0,
+                            "max" : 256
+                        }
+                    },
+                    "system_metadata_retention_period" :
+                    {
+                        "doc": "Sets the {system_metadata.retention_period}@{link /config/#config-main-external-files} value of the conf.",
+                        "value":
+                        {
+                            "value_type" : "int",
+                            "min" : 1
+                        }
+                    },
+                    "tcs_per_tom" :
+                    {
+                        "doc": "Size of the worker rank data calculation thread pool.  This is primarily used for computation-based operations such as aggregates and record retrieval.",
+                        "value":
+                        {
+                            "value_type" : "int",
+                            "min" : 2,
+                            "max" : 8192
+                        }
+                    },
+                    "tps_per_tom" :
+                    {
+                        "doc": "Size of the worker rank data processing thread pool.  This includes operations such as inserts, updates, and deletes on table data.  Multi-head inserts are not affected by this limit.",
+                        "value":
+                        {
+                            "value_type" : "int",
+                            "min" : 2,
+                            "max" : 8192
+                        }
+                    },
+                    "remote_io_threads" :
+                    {
+                        "doc": "Size of the worker rank IO thread pool. This is used for blocking IO operations such as reads from object storage or external file systems.",
+                        "value": { "value_type" : "int" }
+                    },
+                    "background_worker_threads" :
+                    {
+                        "doc": "Size of the worker rank background thread pool. This includes background operations such as watermark evictions catalog table updates.",
+                        "value":
+                        {
+                            "value_type" : "int",
+                            "min" : 1,
+                            "max" : 8192
+                        }
+                    },
+                    "backtraces" :
+                    {
+                        "doc": "Dumps backtraces of the given type for all thread types currently supported (BaseTaskRunnable, TBB, Poco HTTP, and UDF).",
+                        "value" :
+                        {
+                            "internal_option" : true,
+                            "valid_choices" :
+                            {
+                                "silent" :
+                                {
+                                    "doc" : "Does not resolve symbols or output backtraces.",
+                                    "value" : {}
+                                },
+                                "rank_logs" :
+                                {
+                                    "doc" : "Dumps backtraces for each rank to its own log.",
+                                    "value" : {}
+                                },
+                                "rank0_log" :
+                                {
+                                    "doc" : "Dumps backtraces for all ranks to the rank0 log.",
+                                    "value" : {}
+                                },
+                                "response" :
+                                {
+                                    "doc" : "Returns backtraces for all ranks in the response.",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "message_queue" :
+                    {
+                        "doc": "Dumps the list of outstanding responses of the rank0 message queue.",
+                        "value" :
+                        {
+                            "internal_option" : true
+                        }
+                    },
+                    "log_debug_job_info" :
+                    {
+                        "doc": "Outputs various job-related information to the rank logs. Used for troubleshooting.",
+                        "value": {}
+                    },
+                    "enable_thread_hang_logging" :
+                    {
+                        "doc" : "Log a stack trace for any thread that runs longer than a defined threshold. Used for troubleshooting.",
+                        "value" : { "value_type" : "boolean", "default": "true" }
+                    },
+                    "ai_enable_rag":
+                    {
+                        "doc" : "Enable RAG.",
+                        "value" :
+                        {
+                            "value_type" : "boolean",
+                            "default" : "false"
+                        }
+                    },
+                    "ai_api_provider": 
+                    {
+                        "doc": "AI API provider type.",
+                        "value": {}
+                    },
+                    "ai_api_url": 
+                    {
+                        "doc": "AI API URL.",
+                        "value": {}
+                    },
+                    "ai_api_key": 
+                    {
+                        "doc": "AI API key.",
+                        "value": {}
+                    },
+                    "ai_api_connection_timeout":
+                    {
+                        "doc": "AI API connection timeout in seconds.",
+                        "value": {}
+                    },
+                    "ai_api_embeddings_model":
+                    {
+                        "doc": "AI API model name.",
+                        "value": {}
+                    },
+                    "telm_persist_query_metrics" :
+                    {
+                        "doc" : "Enable or disable persisting of query metrics.",
+                        "value" : { "value_type" : "boolean" }
+                    },    
+                    "telm_force_metrics_duration" :
+                    {
+                        "doc" : "Capture metrics for any query exceeding this duration in seconds.",
+                        "value" : {}
+                    },    
+                    "telm_max_meters_per_query" :
+                    {
+                        "doc" : "Maximum number of telemetry meters a single query may hold per rank; once reached, the query's further workers run unmetered, so its metrics are incomplete. Use 0 for no limit.",
+                        "value" :
+                        {
+                            "value_type" : "long",
+                            "default" : 100000,
+                            "min" : 0
+                        }
+                    },
+                    "postgres_proxy_idle_connection_timeout":
+                    {
+                        "doc": "Idle connection timeout in seconds.",
+                        "value": {} 
+                    },
+                    "postgres_proxy_keep_alive" :
+                    {
+                        "doc" : "Enable PostgreSQL proxy keep alive.",
+                        "value" :
+                        {
+                            "value_type" : "boolean",
+                            "default" : "false"
+                        }
+                    },
+                    "postgres_proxy_max_queued_connections" :
+                    {
+                        "doc" : "Maximum number of PostgreSQL proxy connections queued while waiting for a server thread; connections arriving while the queue is full are refused.  Takes effect immediately for new connections.",
+                        "value" :
+                        {
+                            "value_type" : "int",
+                            "default" : 64,
+                            "min" : 1
+                        }
+                    },
+                    "top_n_use_ratio" :
+                    {
+                        "doc" : "When to use the Top-N algorighm; 1 - always, 1000000 - never.",
+                        "value" :
+                        {
+                            "internal_option": true,
+                            "value_type" : "int",
+                            "default": 4,
+                            "min" : 1,
+                            "max" : 1000000
+                        }
+                    },
+                    "kifs_directory_data_limit":
+                    {
+                        "doc" : "The default maximum capacity to apply when creating a KiFS directory (bytes).",
+                        "value" :
+                        {
+                            "value_type" : "long",
+                            "min" : -1
+                        }
+                    },
+                    "compression_codec":
+                    {
+                        "doc" : "The default {compression algorithm}@{link /concepts/column_compression/} applied to any column without a column-level or table-level default compression specified at the time it was created.",
+                        "value": {} 
+                    },
+                    "disk_auto_optimize_timeout":
+                    {
+                        "doc" : "Time interval in seconds after which the database will apply optimizations/transformations to persisted data, such as compression.",
+                        "value" :
+                        {
+                            "value_type" : "long",
+                            "min" : 0
+                        }
+                    },
+                    "ha_consumer_replay_offset":
+                    {
+                        "doc" : "Initializes HA replay from the given timestamp (as milliseconds since unix epoch).",
+                        "value" :
+                        {
+                            "value_type" : "long",
+                            "min" : -1
+                        }
+                    },
+                    "admin_access_only":
+                    {
+                        "doc" : "Restricts access to system admin users only.",
+                        "value" :
+                        {
+                            "value_type" : "boolean",
+                            "default" : "false"
                         }
                     }
                 }
@@ -338,8 +826,33 @@
             "value":
             {
                 "default": {},
-		"valid_keys" :
-		{
+                "valid_keys" :
+                {
+                    "evict_to_cold" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.evict_to_cold} and evict_columns is specified, the given objects will be evicted to cold storage (if such a tier exists).",
+                        "value":
+                        {
+                            "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
+                        }
+                    },
+                    "persist" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.persist} the system configuration will be written to disk upon successful application of this request. This will commit the changes from this request and any additional in-memory modifications.",
+                        "value":
+                        {
+                            "default": "true",
+                            "valid_choices" : { "true" : { "doc" : "", "value" : {} }, "false" : { "doc" : "", "value" : {} } }
+                        }
+                    },
+                    "rank" :
+                    {
+                        "doc" : "<DEVELOPER>",
+                        "value":
+                        {
+                            "internal_option" : true
+                        }
+                    },
                     "request_timeout_seconds" :
                     {
                         "doc": "<DEVELOPER>",
@@ -362,7 +875,7 @@
                             }
                         }
                     }
-		}
+                }
             }
         }
     ]

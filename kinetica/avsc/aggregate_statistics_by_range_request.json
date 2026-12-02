@@ -90,7 +90,7 @@ build to service this request.",
                 "type": "map", 
                 "values": "string"
             }, 
-            "doc": "Map of optional parameters:", 
+            "doc": "Optional parameters.", 
             "value": 
             { 
                 "default": {},

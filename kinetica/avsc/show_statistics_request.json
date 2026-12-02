@@ -15,7 +15,9 @@
                 "type": "array",
                 "items": "string"
             },
-            "doc": "Names of tables whose metadata will be fetched, each in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.  All provided tables must exist, or an error is returned.",
+            "doc": "Names of tables whose metadata will be fetched, each in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution}.
+All provided tables must exist, or an error is returned.  A single entry of '*' expands to every user table the caller may read (excluding system schemas, views, and temporary tables);
+when used it must be the only entry.",
             "value": {}
         },
         {
@@ -28,7 +30,24 @@
             "doc": "Optional parameters.",
             "value":
             {
-                "default": {}
+                "default": {},
+                "valid_keys" :
+                {
+                    "no_error_if_not_exists":
+                    {
+                        "doc" : "If {true}@{choice of input.key options.no_error_if_not_exists} and if the table names specified in @{input table_names} does not exist, no error is returned.
+If {false}@{choice of input.key options.no_error_if_not_exists} and if the table names specified in @{input table_names} does not exist, then an error is returned.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+               }
             }
        }
     ]

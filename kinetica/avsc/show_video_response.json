@@ -73,7 +73,7 @@
                 "type": "array",
                 "items": "long"
             },
-            "doc"  : "Percent completion of each video's rendering process (0-100)",
+            "doc"  : "Percent completion of each video's rendering process (0-100).",
             "value": {}
         },
         {

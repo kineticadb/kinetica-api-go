@@ -15,16 +15,11 @@ the values will be in @{output binary_encoded_response}. Otherwise if
 @{output json_encoded_response}.  The results can be paged via @{input offset}
 and @{input limit} parameters.
 
-Columns marked as {store-only}@{link /concepts/types/#data-handling}
-are unable to be used with this function.
 
-To get the first 10 unique values sorted in descending order @{input options}
-would be::
-
-{\"limit\":\"10\",\"sort_order\":\"descending\"}.
+    {\"limit\":\"10\",\"sort_order\":\"descending\"}
 
 The response is returned as a dynamic schema. For details see:
-{dynamic schemas documentation}@{link /api/#dynamic-schemas}.
+{dynamic schemas documentation}@{link /api/concepts/#dynamic-schemas}.
 
 If a {result_table}@{key of input options} name is specified in the
 @{input options}, the results are stored in a new table with that name--no
@@ -68,7 +63,12 @@ unrestricted-length string.",
         {
             "name" : "limit",
             "type" : "long",
-            "doc"  : "A positive integer indicating the maximum number of results to be returned. Or END_OF_SET (-9999) to indicate that the max number of results should be returned.  The number of records returned will never exceed the server's own limit, defined by the {max_get_records_size}@{link /config/#general} parameter in the server configuration.  Use @{output has_more_records} to see if more records exist in the result to be fetched, and @{input offset} & @{input limit} to request subsequent pages of results.",
+            "doc"  : "A positive integer indicating the maximum number of results to be returned, or
+END_OF_SET (-9999) to indicate that the maximum number of results allowed by the server should be
+returned.  The number of records returned will never exceed the server's own limit, defined by the
+{max_get_records_size}@{link /config/#config-main-general} parameter in the server configuration.
+Use @{output has_more_records} to see if more records exist in the result to be fetched, and
+@{input offset} and @{input limit} to request subsequent pages of results.",
             "value" :
             {
                 "default": -9999
@@ -89,7 +89,12 @@ unrestricted-length string.",
                     },
                     "json" :
                     {
-                        "doc": "Indicates that the returned records should be json encoded.",
+                        "doc": "Indicates that the returned records should be JSON-encoded.",
+                        "value" : {}
+                    },
+                    "arrow" :
+                    {
+                        "doc": "Indicates that the returned records should be encoded as an Arrow IPC stream, returned in @{output binary_encoded_response}.",
                         "value" : {}
                     }
                 },
@@ -112,6 +117,27 @@ unrestricted-length string.",
                 "default": {},
                 "valid_keys" :
                 {
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of {result_table}@{key of input options}. If {result_table_persist}@{key of input options} is {false}@{choice of input.key options.result_table_persist} (or unspecified), then this is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_result_table_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
                     "collection_name" :
                     {
                         "doc": "[DEPRECATED--please specify the containing schema as part of {result_table}@{key of input options} and use @{endpoint /create/schema} to create the schema if non-existent]  Name of a schema which is to contain the table specified in {result_table}@{key of input options}. If the schema provided is non-existent, it will be automatically created.",
@@ -119,7 +145,7 @@ unrestricted-length string.",
                     },
                     "expression" :
                     {
-                        "doc"  : "Optional filter expression to apply to the table.",
+                        "doc"  : "Filter expression to apply to the table.",
                         "value" : {}
                     },
                     "sort_order" :
@@ -141,6 +167,14 @@ unrestricted-length string.",
                                     "value" : {}
                                 }
                             }
+                        }
+                    },
+                    "order_by" :
+                    {
+                        "doc": "Comma-separated list of the columns to be sorted by as well as the sort direction, e.g., 'timestamp asc, x desc'.",
+                        "value" :
+                        {
+                            "default": ""
                         }
                     },
                     "result_table":
@@ -229,6 +263,16 @@ unrestricted-length string.",
                         "doc"  : "Indicates the target maximum data size for each column in a chunk to be used for the result table. Must be used in combination with the {result_table}@{key of input options} option.",
                         "value" : {}
                     },
+                    "chunk_max_memory" :
+                    {
+                        "doc"  : "Indicates the target maximum data size for all columns in a chunk to be used for the result table. Must be used in combination with the {result_table}@{key of input options} option.",
+                        "value" : {}
+                    },
+                    "compression_codec" :
+                    {
+                        "doc"  : "The default {compression codec}@{link /concepts/column_compression/} for the result table's columns.",
+                        "value" : {}
+                    },
                     "refresh" :
                     {
                         "doc"  : "<DEVELOPER>",
@@ -239,7 +283,7 @@ unrestricted-length string.",
                     },
                     "view_id" :
                     {
-                        "doc"  : "ID of view of which the result table will be a member",
+                        "doc"  : "ID of view of which the result table will be a member.",
                         "value" :
                         {
                             "default": ""

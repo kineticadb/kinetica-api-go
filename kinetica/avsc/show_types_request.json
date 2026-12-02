@@ -57,7 +57,7 @@
                     },
                     "include_inferred" :
                     {
-                        "doc" : "If true, show information regarding types inferred during file or payload ingest",
+                        "doc" : "If true, show information regarding types inferred during file or payload ingest.",
                         "value" :
                         {
                             "default":"false",

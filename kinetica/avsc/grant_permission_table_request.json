@@ -7,7 +7,7 @@
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
     "short_doc": "Grant a table-level permission to a user or role",
-    "doc": "Grants a table-level permission to a user or role.",
+    "doc": "[DEPRECATED--please use @{endpoint /grant/permission} instead]  Grants a table-level permission to a user or role.",
     "fields": [
         {
             "name": "name",
@@ -78,7 +78,7 @@
                 {
                     "columns" :
                     {
-                        "doc" : "Apply security to these columns, comma-separated",
+                        "doc" : "Apply security to these columns, comma-separated.",
                         "value" :
                         {
                             "default" : ""
@@ -92,7 +92,6 @@
                             "internal_option": true
                         }
                     }
-
                 }
             }
         }

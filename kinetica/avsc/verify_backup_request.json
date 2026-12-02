@@ -1,0 +1,69 @@
+{
+    "endpoint": "/verify/backup",
+    "type": "record",
+    "name": "verify_backup_request",
+    "desc_name": "Verify Backup",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Shows detailed information about corrupt backups",
+    "doc": "Inspects the requested database {backup(s)}@{link /admin/backup_restore/#database-backup} for conformity 
+at the remote file store accessible via the {data source}@{link /concepts/data_sources/} specified by @{input datasource_name}.
+By default all snapshots are inspected unless the option {backup_id}@{key of input options} is used to target a specific 
+instance.",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Name of the backup. An empty string or '*' will check all existing backups.
+Any text followed by a '*' will inspect backups whose name starts with that text.",
+            "value": 
+            {
+                "default": ""
+            }
+        },
+        {
+            "name": "datasource_name",
+            "type": "string",
+            "doc": "Data source through which the backup is accessible.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+            {
+                "default": {},
+                "valid_keys" :
+                {
+                    "backup_id":
+                    {
+                        "doc": "ID of the snapshot to verify. Set to '-1' to verify all snapshots in the backup. 
+Leave empty to verify only the most recent snapshot.",
+                        "value" :
+                        {
+                            "default" : "-1"
+                        }
+                    },
+                    "max_concurrency":
+                    {
+                        "doc" : "Maximum number of file operations run at once.
+The default is half of the database's internal backup threads, up to 16; a larger value is capped at the database's internal backup threads.
+Note that thread allocation may also be limited by resource group limits, or system load.",
+                        "value":
+                        {
+                            "internal_option": true,
+                            "default": "-1"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
+

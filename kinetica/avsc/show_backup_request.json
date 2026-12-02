@@ -1,0 +1,124 @@
+{
+    "endpoint": "/show/backup",
+    "type": "record",
+    "name": "show_backup_request",
+    "desc_name": "Show Backup",
+    "on_prem_only": false,
+    "is_host_manager_endpoint": false,
+    "is_single_table_oriented": false,
+    "short_doc": "Show information about backups.",
+    "doc": "Shows information about one or more {backups}@{link /admin/backup_restore/#database-backup}
+accessible via the {data source}@{link /concepts/data_sources/} specified by @{input datasource_name}.",
+    "fields": [
+        {
+            "name": "backup_name",
+            "type": "string",
+            "doc": "Name of the backup. An empty string or '*' will show all existing backups.
+Any text followed by a '*' will show backups whose name starts with that text.",
+            "value": 
+            {
+                "default": ""
+            }
+        },
+        {
+            "name": "datasource_name",
+            "type": "string",
+            "doc": "Data source through which the backup is accessible.",
+            "value": {}
+        },
+        {
+            "name": "options",
+            "type":
+            {
+                "type": "map",
+                "values": "string"
+            },
+            "doc": "Optional parameters.",
+            "value":
+             {
+                "default": {},
+                "valid_keys" :
+                {
+                    "backup_id":
+                    {
+                        "doc": "ID of the snapshot to show. Leave empty to show information from the most recent snapshot in the backup.",
+                        "value" :
+                        {
+                            "default" : ""
+                        }
+                    },
+                    "backup_type":
+                    {
+                        "doc": "Show backups by type. This option is ignored if {backup_id}@{key of input options} is non-empty.",
+                        "value" :
+                        {
+                            "default" : "all",
+                            "valid_choices" :
+                            {
+                                "all": 
+                                {
+                                    "doc": "Show all backup types.", 
+                                    "value": {}
+                                },
+                                "full": 
+                                {
+                                    "doc": "Show full backups only.", 
+                                    "value": {}
+                                },
+                                "incremental":
+                                {
+                                    "doc": "Show incremental backups only.", 
+                                    "value": {} 
+                                },
+                                "differential": 
+                                {
+                                    "doc": "Show differential backups only.", 
+                                    "value": {} 
+                                }
+                            }
+                        }
+                    },
+                    "show_contents":
+                    {
+                        "doc": "Show the contents of the backed-up snapshots.",
+                        "value" :
+                        {
+                            "default" : "none",
+                            "valid_choices" :
+                            {
+                                "none": 
+                                {
+                                    "doc": "Don't show snapshot contents.", 
+                                    "value": {}
+                                },
+                                "object_names":
+                                {
+                                    "doc": "Show backed-up object names, and for tables, sizing detail.", 
+                                    "value": {} 
+                                },
+                                "object_files": 
+                                {
+                                    "doc": "Show backed-up object names, and for tables, sizing detail and associated files.", 
+                                    "value": {} 
+                                }
+                            }
+                        }
+                    },
+                    "no_error_if_not_exists" :
+                    {
+                        "doc"  : "Whether or not to suppress the error if the specified backup does not exist.",
+                        "value":
+                        {
+                            "default": "false",
+                            "valid_choices" :
+                            {
+                                "true": { "doc": "", "value": {} },
+                                "false": { "doc": "", "value": {} }
+                            }
+                        }
+                    }
+                }
+             }
+        }
+    ]
+}

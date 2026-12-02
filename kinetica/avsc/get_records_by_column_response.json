@@ -74,7 +74,17 @@
                 "values" : "string"
             }, 
             "doc": "Additional information.", 
-            "value": {}
+            "value": 
+	    {
+                "valid_keys" :
+                {
+                    "sort_algorithm" :
+                    {
+                        "doc" : "Describes the algorithm used to sort the data, either top_values_sort or histogram_sort.",
+                        "value": { "internal_option": "true" }
+                    }
+		}
+	    }
         }
     ]
 }

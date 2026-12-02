@@ -8,7 +8,7 @@
     "is_single_table_oriented": false,
     "short_doc" : "Request to reserve a resource (e.g. memory) on a gpudb node",
     "generate" : "NO_DOCS",
-    "doc": "Request for a component reserve a resource on a gpudb node. Currently only memory is supported",
+    "doc": "Request for a component reserve a resource on a gpudb node. Currently only memory is supported.",
     "fields": 
     [
         {
@@ -18,10 +18,63 @@
             "value": {}
         },
         {
+            "name": "name",
+            "type": "string",
+            "doc": "Identifier for the resource.",
+            "value": {}
+        },
+        {
+            "name": "action",
+            "type": "string",
+            "doc": "Modification operation to be applied.",
+            "value":
+            {
+                "valid_choices" :
+                {
+                    "get_size" :
+                    {
+                        "doc" : "Returns the size of the requested object, if it exists.",
+                        "value" : {}
+                    },
+                    "notify_untiered" :
+                    {
+                        "doc" : "Notifies the server of an object which is tracked by the client but cannot be tiered due to capacity limitations.",
+                        "value" : {}
+                    },
+                    "tier" :
+                    {
+                        "doc" : "Requests an object be added to or resized in the tier.",
+                        "value" : {}
+                    },
+                    "evict" :
+                    {
+                        "doc" : "Notifies the server of an object which is tracked but now removed from the tier.",
+                        "value" : {}
+                    },
+                    "delete" :
+                    {
+                        "doc" : "Notifies the server to delete the given object.",
+                        "value" : {}
+                    },
+                    "change_owner" :
+                    {
+                        "doc" : "Notifies the server of an object which is tracked but now removed from the tier.",
+                        "value" : {}
+                    }
+                }
+            }
+        },
+        {
             "name": "bytes_requested",
             "type": "long",
-            "doc": "Absolute number of bytes requested for the reservation.",
-            "value" : {}
+            "doc": "Absolute number of bytes requested for the reservation. Not used for evicted/deleted statuses.",
+            "value" : { "default" : 0 }
+        },
+        {
+            "name": "owner_id",
+            "type": "long",
+            "doc": "Owner identifier. Only needed for new resources or change owner.",
+            "value" : { "default" : 0 }
         },
         {
             "name": "options", 

@@ -39,6 +39,36 @@
                     {
                         "doc" : "For insert_table/delete_table events, the ttl of the table.",
                         "value" : {}
+                    },
+                    "insert_topic_id":
+                    {
+                        "doc" : "The topic id for 'insert' {event}@{key of input options} in @{input options}.",
+                        "value" : {}
+                    },
+                    "update_topic_id":
+                    {
+                        "doc" : "The topic id for 'update' {event}@{key of input options} in @{input options}.",
+                        "value" : {}
+                    },
+                    "delete_topic_id":
+                    {
+                        "doc" : "The topic id for 'delete' {event}@{key of input options} in @{input options}.",
+                        "value" : {}
+                    },
+                    "insert_type_schema":
+                    {
+                        "doc" : "The JSON Avro schema of the table in @{output table_name}.",
+                        "value" : {}
+                    },
+                    "update_type_schema":
+                    {
+                        "doc" : "The JSON Avro schema for 'update' events.",
+                        "value" : {}
+                    },
+                    "delete_type_schema":
+                    {
+                        "doc" : "The JSON Avro schema for 'delete' events.",
+                        "value" : {}
                     }
                 }
             }

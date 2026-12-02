@@ -19,11 +19,16 @@
         {
             "name": "action",
             "type": "string",
-            "doc": "Modification operation to be applied",
+            "doc": "Modification operation to be applied.",
             "value":
             {
                 "valid_choices" :
                 {
+                    "add_comment" :
+                    {
+                        "doc" : "Adds a comment describing the schema.",
+                        "value" : {}
+                    },
                     "rename_schema" :
                     {
                         "doc" : "Renames a schema to @{input value}. Has the same naming restrictions as {tables}@{link /concepts/tables/}.",

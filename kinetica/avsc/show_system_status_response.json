@@ -11,7 +11,7 @@
                 "values": "string"
             }, 
             "doc": "A map of server configuration and health related status.", 
-            "value": {}
+            "value": {"semantics": {"encoding": "json", "type": "none"}}
         },
         {
             "name": "info",

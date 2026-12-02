@@ -19,11 +19,15 @@
         {
             "name": "action",
             "type": "string",
-            "doc": "Operation to be applied",
+            "doc": "Operation to be applied.",
             "value": {
                 "valid_choices": {
                     "container": {
                         "doc": "Container that has the model implementation.",
+                        "value": {}
+                    },
+                    "credential": {
+                        "doc": "Credential name.",
                         "value": {}
                     },
                     "registry": {
@@ -31,7 +35,27 @@
                         "value": {}
                     },
                     "refresh":  {
-                         "doc": "Re-import the model using the new configuration",
+                         "doc": "Re-import the model using the new configuration.",
+                         "value": {}
+                    },
+                    "remote_model_name": {
+                        "doc": "Name of the remote model.",
+                        "value": {}
+                    },
+                    "remote_model_location":  {
+                         "doc": "URl of remote model.",
+                         "value": {}
+                    },
+                    "remote_model_provider_type": {
+                        "doc": "Name of remote provider.",
+                         "value": {}
+                    },
+                    "remote_model_type":  {
+                        "doc": "Type of remote model.",
+                         "value": {}
+                    },
+                    "stop_deployment":  {
+                         "doc": "Stops a continuous model deployment.",
                          "value": {}
                     }
                 }

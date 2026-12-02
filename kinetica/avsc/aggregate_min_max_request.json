@@ -39,7 +39,7 @@
                 {
                     "execution_mode" :
                     {
-                        "doc": "String indicating how to decide if kernel executes on host or device",
+                        "doc": "String indicating how to decide if kernel executes on host or device.",
                         "value" : {
                             "internal_option": true,
                             "default" : "default",
@@ -47,17 +47,17 @@
                             {
                                 "default" :
                                 {
-                                    "doc" : "Engine decides based on gpudb.conf parameter 'execution_mode'",
+                                    "doc" : "Engine decides based on gpudb.conf parameter 'execution_mode'.",
                                     "value" : {}
                                 },
                                 "host" :
                                 {
-                                    "doc" : "Kernel executes on host (cpu)",
+                                    "doc" : "Kernel executes on host (CPU).",
                                     "value" : {}
                                 },
                                 "device" :
                                 {
-                                    "doc" : "Kernel executes on device (gpu)",
+                                    "doc" : "Kernel executes on device (GPU).",
                                     "value" : {}
                                 }
                             }

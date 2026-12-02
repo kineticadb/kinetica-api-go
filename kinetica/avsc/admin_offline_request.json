@@ -45,7 +45,7 @@
                 {
                     "flush_to_disk" :
                     {
-                        "doc" : "Flush to disk when going offline",
+                        "doc" : "Flush to disk when going offline.",
                         "value" : {
                             "valid_choices" :
                             {

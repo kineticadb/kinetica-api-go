@@ -1,0 +1,19 @@
+{
+    "endpoint": "/admin/ha/refresh",
+    "type": "record",
+    "name": "admin_ha_refresh_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            }, 
+            "doc": "Additional information.", 
+            "value": {}
+        }
+    ]
+}
+

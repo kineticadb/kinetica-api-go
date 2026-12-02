@@ -27,7 +27,7 @@
             "type" : "bytes",
             "doc"  : "The generated image data.",
             "value": {
-                "managed": true
+                "managed": "zero_copy"
             }
         },
         {

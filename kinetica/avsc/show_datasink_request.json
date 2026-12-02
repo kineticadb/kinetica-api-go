@@ -6,8 +6,8 @@
     "on_prem_only": false,
     "is_host_manager_endpoint": false,
     "is_single_table_oriented": false,
-    "short_doc": "Show information about a data datasink.",
-    "doc": "Shows information about a specified {data datasink}@{link /concepts/data_sinks/} or all data datasink.",
+    "short_doc": "Show information about a data sinks.",
+    "doc": "Shows information about a specified {data sink}@{link /concepts/data_sinks/} or all data sinks.",
     "fields": [
         {
             "name": "name",

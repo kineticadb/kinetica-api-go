@@ -76,9 +76,71 @@ build to service this request.",
                     {
                         "doc"  : "Number of times to run the k-means algorithm with a different randomly selected starting points - helps avoid local minimum. Default is 1.",
                         "value" : {}
+                    },
+		    "initial_centroids" :
+                    {
+                        "doc"  : "<DEVELOPER>",
+                        "value" :
+                        {
+                            "internal_option": true
+                        }
+                    },
+                    "create_temp_table" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.create_temp_table}, a unique temporary table name will be generated in the sys_temp schema and used in place of {result_table}@{key of input options}. If {result_table_persist}@{key of input options} is {false}@{choice of input.key options.result_table_persist} (or unspecified), then this is always allowed even if the caller does not have permission to create tables. The generated name is returned in {qualified_result_table_name}@{key of output info}.",
+                        "value" :
+                        {
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            },
+                            "default" : "false"
+                        }
+                    },
+                    "result_table":
+                    {
+                        "doc" : "The name of a table used to store the results, in [schema_name.]table_name format, using standard {name resolution rules}@{link /concepts/tables/#table-name-resolution} and meeting {table naming criteria}@{link /concepts/tables/#table-naming-criteria}.  If this option is specified, the results are not returned in the response.",
+                        "value" :
+                        {
+                            "is_output_table_name": true
+                        }
+                    },
+                    "result_table_persist" :
+                    {
+                        "doc" : "If {true}@{choice of input.key options.result_table_persist}, then the result table specified in {result_table}@{key of input options} will be persisted and will not expire unless a {ttl}@{key of input options} is specified.   If {false}@{choice of input.key options.result_table_persist}, then the result table will be an in-memory table and will expire unless a {ttl}@{key of input options} is specified otherwise.",
+                        "value" :
+                        {
+                            "default" : "false",
+                            "valid_choices" :
+                            {
+                                "true" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                },
+                                "false" :
+                                {
+                                    "doc" : "",
+                                    "value" : {}
+                                }
+                            }
+                        }
+                    },
+                    "ttl" :
+                    {
+                        "doc" : "Sets the {TTL}@{link /concepts/ttl/} of the table specified in {result_table}@{key of input options}.",
+                        "value" : {}
                     }
                 }
-
             }
         }
     ]

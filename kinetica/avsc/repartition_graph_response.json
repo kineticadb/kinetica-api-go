@@ -1,0 +1,26 @@
+{
+    "endpoint": "/repartition/graph",
+    "name": "repartition_graph_response",
+    "desc_name": "Rebalance Graph",
+    "is_single_table_oriented": false,
+    "type": "record",
+    "doc": "",
+    "fields": [
+        {
+            "name": "result",
+            "type": "boolean",
+            "value": {},
+            "doc": "Indicates a successful rebalancing on all servers."
+        },        
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Additional information.",
+            "value": {}
+        }
+    ]
+}

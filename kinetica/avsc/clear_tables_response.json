@@ -1,0 +1,24 @@
+{
+    "endpoint": "/clear/tables",
+    "type": "record",
+    "name": "clear_tables_response",
+    "doc": "",
+    "fields": [
+        {
+            "name": "tables",
+            "type": {"type": "map", "values": "string"},
+            "doc": "For each table in @{input table_names}, any error from the clear operation, or an empty string if successful.",
+            "value": {}
+        },
+        {
+            "name": "info",
+            "type":
+            {
+                "type" : "map",
+                "values" : "string"
+            },
+            "doc": "Additional information.",
+            "value": {}
+        }
+    ]
+}

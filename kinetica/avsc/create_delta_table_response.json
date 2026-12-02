@@ -9,7 +9,7 @@
         {
             "name": "delta_table_name", 
             "type": "string", 
-            "doc": "Value of @{delta_table_name}.", 
+            "doc": "Value of @{input delta_table_name}.", 
             "value": {}
         },
         {
